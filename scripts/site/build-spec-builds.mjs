@@ -36,6 +36,8 @@ const files = [
   "manifest.webmanifest", "sw.js", "favicon.ico", "opengraph-image.jpg", "twitter-image.jpg",
   "spec-builds", "sky", "basis", "ai", "audio", "cars/f12026/model", "cars/lc25",
   "lc26/thumb.webp", "lc26/thumbs",
+  ...["amg-gt3-evo", "lc-lmdh"].flatMap((folder) =>
+    ["model", "thumb.webp", "thumbs"].map((asset) => `cars/${folder}/${asset}`)),
   ...(await readdir("out")).filter((name) => name.startsWith("__next.") && name.endsWith(".txt")),
 ];
 const circuits = ["kuwait_motor_town", "rwanda_official", "rwanda_official_short"];
@@ -45,6 +47,7 @@ if (index.length !== circuits.length) throw new Error("The public circuit catalo
 await writeFile(join(stage, "tracks/index.json"), JSON.stringify(index) + "\n");
 for (const file of ["LICENSE", "CREDITS.md", "THIRD_PARTY_NOTICES.md", "TRADEMARK.md"])
   await copy(file, "notices/" + file.replace(/\.md$/, "") + ".txt");
+await copy("docs/car-roster.md", "notices/CAR_ROSTER.txt");
 for (const file of await readdir("src/app/fonts"))
   if (/ofl|license/i.test(file)) await copy(join("src/app/fonts", file), "notices/fonts/" + file);
 

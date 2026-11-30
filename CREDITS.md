@@ -2,9 +2,11 @@
 
 LibreCorsa is an independent, non-commercial, open-source web simulator built with Next.js, React, Three.js, and the Web Audio API.
 
-## Spec Builds circuit addition
+## Spec Builds additions
 
 Kuwait Motor Town is an independent Spec Builds reconstruction using © OpenStreetMap contributors data under ODbL 1.0, public-domain NASA/USGS terrain and CC0 Poly Haven surface scans. [Circuit asset notice and attribution](public/tracks/kuwait_motor_town/NOTICE.txt)
+
+The Spec Builds garage uses four original LibreCorsa models. Its permissions review credits the Mercedes-AMG GT3 Evo and LC-LMDH model creators and covers the rendered garage images and synthesized V8 audio. [Vehicle permissions review](docs/car-roster.md)
 
 ## Code contributors
 

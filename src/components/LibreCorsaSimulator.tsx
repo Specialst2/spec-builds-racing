@@ -2041,8 +2041,9 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
       // After the session reset, so the swap finds no replay or AI field to carry over (as a multiplayer race's)
       const weeklyRace = race && !isPermanentChallenge(trial) ? trial.race : null;
       const rules = weeklyRace ?? trial;
-      // A mod car is never a challenge car, whatever its vehicle model
-      if (vehicleModelRef.current !== rules.vehicle || rules.car !== undefined || carById(carIdRef.current).mod) changeCar(weekCar(rules).id);
+      // Online events prescribe a car. A local time trial uses the player's current car and physics.
+      if (!local && (vehicleModelRef.current !== rules.vehicle || rules.car !== undefined || carById(carIdRef.current).mod))
+        changeCar(weekCar(rules).id);
       if (weeklyRace && session) {
         // The field for the car now on track, over the week's race distance
         const field = session.takeAiField();
@@ -2865,7 +2866,7 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
           trackId={trackId}
           onSelectTrack={onSelectTrack}
           onLocalTimeTrial={trackId === "kuwait_motor_town" ? () => driveChallenge({
-            id: "kuwait-gp", permanent: true, fixedSetup: true, trackId, vehicle: "lc26", assists: "semi_pro", realism: "standard",
+            id: "kuwait-gp", permanent: true, fixedSetup: true, trackId, vehicle: vehicleModel, assists: "semi_pro", realism: "standard",
           }, false, true) : undefined}
           challengePanel={
             boardOn

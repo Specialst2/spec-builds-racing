@@ -23,7 +23,7 @@ import { LC_LMDH_SKINS } from "./lmdh-skins";
 import { LIANA_SKINS } from "./liana-skins";
 import type { PortedSkin } from "@/lib/car-builder-2026";
 import { overtakingRulesForSeason, type OvertakingRules } from "@/lib/sim/overtaking-rules";
-import { carListed, HOSTED_CONTENT, REPO_CAR_IDS } from "@/lib/hosted-content";
+import { carListed, HOSTED_CONTENT } from "@/lib/hosted-content";
 import type { ModOrigin } from "@/lib/track-registry";
 import type { CarSimProfile } from "@/lib/sim/f12026-car/F12026CarSim";
 
@@ -436,7 +436,7 @@ const BUILT_IN_CARS: readonly CarDefinition[] = [
       ...CC_BY_NC_SA,
       note: "In the Red Bull Racing livery of toddeppe's and VTX's versions of it.",
     },
-    tyreCredit: SAGATRON_GT_TYRES,
+    ...(HOSTED_CONTENT && { tyreCredit: SAGATRON_GT_TYRES }),
     physics: "amg-gt3",
     // The model's title gives no year: the Evo's homologation year
     year: 2020,
@@ -504,10 +504,9 @@ const BUILT_IN_CARS: readonly CarDefinition[] = [
       note: "Cut to the simulator's budget, its marks removed and repainted",
       ...CC_BY,
     },
-    tyreCredit: SAGATRON_GT_TYRES,
     // Its engine sound (on librecorsa.org only) was given to LibreCorsa by its author, credited as they asked (CREDITS.md)
     ...(HOSTED_CONTENT
-      ? { soundCredit: { author: "bimbalanch", url: "https://ko-fi.com/bimbalanch", engineSound: "Engine Lab" } }
+      ? { tyreCredit: SAGATRON_GT_TYRES, soundCredit: { author: "bimbalanch", url: "https://ko-fi.com/bimbalanch", engineSound: "Engine Lab" } }
       : {}),
     physics: "lc-lmdh",
     year: 2026,
@@ -653,7 +652,7 @@ export const BUILT_IN_CAR_IDS: ReadonlySet<string> = new Set(BUILT_IN_CARS.map((
 /** Every car the game knows: its own, then those of the installed mod packages (refilled by `registerModCars`) */
 const ALL_CARS: CarDefinition[] = [...BUILT_IN_CARS];
 
-/** The cars this copy can drive: all of them on librecorsa.org, the 2026 prototype in a clone of the repository, and mod cars */
+/** Cars available in this build and installed mod packages. */
 const KNOWN_CARS: CarDefinition[] = ALL_CARS.filter((c) => c.mod || carListed(c.id));
 
 /** The cars this copy lists: the ones it can drive, less the previews (`CarDefinition.preview`) */

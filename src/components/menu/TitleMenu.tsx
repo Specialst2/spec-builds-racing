@@ -301,7 +301,7 @@ const Credits: React.FC = () => {
   const tx = useTranslations("menu.credits");
   return (
     <div className="flex flex-col gap-4.5">
-      <p className="m-0 max-w-[760px] text-[18px] leading-snug font-semibold text-lc-chalk sm:text-[20px]">{SPEC_BUILDS_RELEASE ? "Spec Builds Racing is based on LibreCorsa by Alp Yalay and contributors. This edition includes Kuwait Motor Town, both RISE layouts and two Formula cars." : tx("intro")}</p>
+      <p className="m-0 max-w-[760px] text-[18px] leading-snug font-semibold text-lc-chalk sm:text-[20px]">{SPEC_BUILDS_RELEASE ? "Drive Kuwait Motor Town and both RISE layouts in the LC26, LC25, Mercedes-AMG GT3 Evo or LC-LMDH. Spec Builds Racing is based on LibreCorsa by Alp Yalay and contributors." : tx("intro")}</p>
       {SPEC_BUILDS_RELEASE && <a href={withBasePath("/credits")} target="_blank" rel="noreferrer" className={linkClass}>Release credits and source code</a>}
 
       <ModderSupport />
@@ -828,7 +828,7 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
       badge: props.races?.entry.state === "joined" ? t("multiplayerEntered") : lobbyPlayers > 1 ? t("multiplayerInLobby", { count: lobbyPlayers }) : undefined,
     },
     ...(props.onLocalTimeTrial ? [{
-      id: "local-trial", label: t("timeTrials"), detail: `LC26 · ${track.name}`,
+      id: "local-trial", label: t("timeTrials"), detail: `${vehicle.title} · ${track.name}`,
       icon: "challenge" as const, run: props.onLocalTimeTrial,
     } satisfies MenuItem] : []),
     ...(props.challengePanel && props.challengePanel.trials.length > 0

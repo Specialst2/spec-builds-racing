@@ -1,0 +1,260 @@
+{
+  "source": "Spec Builds original synthesis (scripts/audio/synth_spec_v8.py)",
+  "license": "AGPL-3.0-or-later",
+  "sampleRate": 48000,
+  "loopSeconds": 1.6,
+  "engine": {
+    "ext": [
+      {
+        "file": "engine_ext_on_2000.ogg",
+        "channels": 1,
+        "rms": 0.1761,
+        "rpm": 2000,
+        "layer": "on"
+      },
+      {
+        "file": "engine_ext_on_3600.ogg",
+        "channels": 1,
+        "rms": 0.185,
+        "rpm": 3600,
+        "layer": "on"
+      },
+      {
+        "file": "engine_ext_on_5400.ogg",
+        "channels": 1,
+        "rms": 0.195,
+        "rpm": 5400,
+        "layer": "on"
+      },
+      {
+        "file": "engine_ext_on_7000.ogg",
+        "channels": 1,
+        "rms": 0.2039,
+        "rpm": 7000,
+        "layer": "on"
+      },
+      {
+        "file": "engine_ext_on_8300.ogg",
+        "channels": 1,
+        "rms": 0.2111,
+        "rpm": 8300,
+        "layer": "on"
+      },
+      {
+        "file": "engine_ext_off_2000.ogg",
+        "channels": 1,
+        "rms": 0.1211,
+        "rpm": 2000,
+        "layer": "off"
+      },
+      {
+        "file": "engine_ext_off_3600.ogg",
+        "channels": 1,
+        "rms": 0.13,
+        "rpm": 3600,
+        "layer": "off"
+      },
+      {
+        "file": "engine_ext_off_5400.ogg",
+        "channels": 1,
+        "rms": 0.14,
+        "rpm": 5400,
+        "layer": "off"
+      },
+      {
+        "file": "engine_ext_off_7000.ogg",
+        "channels": 1,
+        "rms": 0.1489,
+        "rpm": 7000,
+        "layer": "off"
+      },
+      {
+        "file": "engine_ext_off_8300.ogg",
+        "channels": 1,
+        "rms": 0.1561,
+        "rpm": 8300,
+        "layer": "off"
+      }
+    ],
+    "int": [
+      {
+        "file": "engine_int_on_2000.ogg",
+        "channels": 1,
+        "rms": 0.1761,
+        "rpm": 2000,
+        "layer": "on"
+      },
+      {
+        "file": "engine_int_on_3600.ogg",
+        "channels": 1,
+        "rms": 0.185,
+        "rpm": 3600,
+        "layer": "on"
+      },
+      {
+        "file": "engine_int_on_5400.ogg",
+        "channels": 1,
+        "rms": 0.195,
+        "rpm": 5400,
+        "layer": "on"
+      },
+      {
+        "file": "engine_int_on_7000.ogg",
+        "channels": 1,
+        "rms": 0.2039,
+        "rpm": 7000,
+        "layer": "on"
+      },
+      {
+        "file": "engine_int_on_8300.ogg",
+        "channels": 1,
+        "rms": 0.2111,
+        "rpm": 8300,
+        "layer": "on"
+      },
+      {
+        "file": "engine_int_off_2000.ogg",
+        "channels": 1,
+        "rms": 0.1211,
+        "rpm": 2000,
+        "layer": "off"
+      },
+      {
+        "file": "engine_int_off_3600.ogg",
+        "channels": 1,
+        "rms": 0.13,
+        "rpm": 3600,
+        "layer": "off"
+      },
+      {
+        "file": "engine_int_off_5400.ogg",
+        "channels": 1,
+        "rms": 0.14,
+        "rpm": 5400,
+        "layer": "off"
+      },
+      {
+        "file": "engine_int_off_7000.ogg",
+        "channels": 1,
+        "rms": 0.1489,
+        "rpm": 7000,
+        "layer": "off"
+      },
+      {
+        "file": "engine_int_off_8300.ogg",
+        "channels": 1,
+        "rms": 0.1561,
+        "rpm": 8300,
+        "layer": "off"
+      }
+    ]
+  },
+  "throttleCurve": {
+    "ext": [
+      [
+        0,
+        0
+      ],
+      [
+        0.15,
+        0.32
+      ],
+      [
+        0.5,
+        0.79
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "int": [
+      [
+        0,
+        0
+      ],
+      [
+        0.15,
+        0.32
+      ],
+      [
+        0.5,
+        0.79
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "turbo": [
+    {
+      "file": "turbo_on.ogg",
+      "channels": 1,
+      "rms": 0.045,
+      "boost": 1.1,
+      "layer": "on"
+    },
+    {
+      "file": "turbo_off.ogg",
+      "channels": 1,
+      "rms": 0.045,
+      "boost": 1.1,
+      "layer": "off"
+    }
+  ],
+  "transmission": [
+    {
+      "file": "gears_on.ogg",
+      "channels": 1,
+      "rms": 0.038,
+      "drivetrainSpeed": 150,
+      "layer": "on"
+    },
+    {
+      "file": "gears_off.ogg",
+      "channels": 1,
+      "rms": 0.038,
+      "drivetrainSpeed": 150,
+      "layer": "off"
+    }
+  ],
+  "oneshots": [
+    {
+      "file": "gear_up.ogg",
+      "role": "gear_up",
+      "channels": 1,
+      "seconds": 0.1,
+      "peak": 0.73
+    },
+    {
+      "file": "gear_down.ogg",
+      "role": "gear_down",
+      "channels": 1,
+      "seconds": 0.14,
+      "peak": 0.73
+    },
+    {
+      "file": "limiter.ogg",
+      "role": "limiter",
+      "channels": 1,
+      "seconds": 0.4,
+      "peak": 0.73
+    }
+  ],
+  "shift": {
+    "style": "sequential",
+    "cutS": 0.035
+  },
+  "mgu": {
+    "file": "motor.ogg",
+    "channels": 1,
+    "rms": 0.08,
+    "baseRpm": 6000,
+    "fullKw": 50,
+    "gain": {
+      "int": 0.46,
+      "ext": 0.2
+    }
+  }
+}

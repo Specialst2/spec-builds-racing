@@ -1,0 +1,18 @@
+LC-LMDH
+
+Porsche 963 LMDh Hypercar by kilianhoffmann13, CC BY 4.0.
+https://sketchfab.com/3d-models/porsche-963-lmdh-hypercar-d786aa263a804254aa92543dda11dba0
+https://creativecommons.org/licenses/by/4.0/
+
+LibreCorsa removed the original livery, markings and air-jack animation,
+repainted the body, simplified the meshes and rigged the steering and
+wheels. The playable car is called LC-LMDH. Spec Builds distributes
+this adaptation and its rendered thumbnails under CC BY 4.0.
+
+Source of the port used here
+https://librecorsa.org/cars/lc-lmdh/model/lc-lmdh.glb
+SHA-256 c755092796b7308f6d6dfd7ff112d985237baacf45765a7081722e90b596091d
+
+The Spec Builds engine, gearbox, turbo and electric motor sounds were
+synthesized from scratch and are licensed under AGPL-3.0-or-later.
+Their generator is scripts/audio/synth_spec_v8.py.

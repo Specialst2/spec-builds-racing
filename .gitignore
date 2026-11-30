@@ -73,6 +73,16 @@ UI-RESEARCH-*.md
 /public/cars/*
 !/public/cars/f12026/
 !/public/cars/lc25/
+!/public/cars/amg-gt3-evo/
+!/public/cars/lc-lmdh/
+/public/cars/amg-gt3-evo/*
+/public/cars/lc-lmdh/*
+!/public/cars/amg-gt3-evo/model/
+!/public/cars/lc-lmdh/model/
+!/public/cars/amg-gt3-evo/thumb.webp
+!/public/cars/lc-lmdh/thumb.webp
+!/public/cars/amg-gt3-evo/thumbs/
+!/public/cars/lc-lmdh/thumbs/
 /public/gt3/
 # The soundtrack (src/lib/audio/music-catalog.ts): hosted like the circuits, never committed
 /public/music/

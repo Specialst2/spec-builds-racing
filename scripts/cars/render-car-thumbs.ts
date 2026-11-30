@@ -110,6 +110,7 @@ async function main(): Promise<void> {
     define: {
       "process.env.NEXT_PUBLIC_BASE_PATH": '""',
       "process.env.NEXT_PUBLIC_HOSTED_CONTENT": '"1"',
+      "process.env.NEXT_PUBLIC_SPEC_BUILDS_RELEASE": JSON.stringify(process.env.NEXT_PUBLIC_SPEC_BUILDS_RELEASE ?? "0"),
       "process.env.NODE_ENV": '"production"',
     },
     logLevel: "warning",

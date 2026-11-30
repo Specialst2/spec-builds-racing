@@ -4,6 +4,7 @@
  * and Full presets as every other car does, so its fronts don't lock under a driver used to ABS. Off is off.
  */
 import type { BuiltTrackData } from '@/lib/track-data';
+import { HOSTED_CONTENT } from '@/lib/hosted-content';
 import type * as THREE from 'three';
 import { type CarSimProfile, F12026CarSim } from '../f12026-car/F12026CarSim';
 import { LC_LMDH_CONFIG, LC_LMDH_ELECTRONICS as E, LC_LMDH_LONG_CONFIG } from './LcLmdhConfig';
@@ -20,7 +21,7 @@ import type { SpeedProfileCarModel } from '../speed-profile';
  */
 export const LC_LMDH_SOUND: CarSoundSource = {
   id: 'lc-lmdh',
-  assetDir: '/cars/lc-lmdh/audio/',
+  assetDir: HOSTED_CONTENT ? '/cars/lc-lmdh/audio/' : '/spec-builds/engines/lc-lmdh/',
   limiterRpm: LC_LMDH_CONFIG.gearbox.gears.redline_rpm,
 };
 

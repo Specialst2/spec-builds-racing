@@ -8,6 +8,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import * as THREE from "three";
 import { CARS, carById, carsInClass, isCarId, type CarId } from "../../src/lib/cars/car-registry";
+import { HOSTED_CONTENT } from "../../src/lib/hosted-content";
 import { BMW_M4_GT3_SOUND } from "../../src/lib/sim/CarAudio";
 import { AMG_GT3_SOUND } from "../../src/lib/sim/gt3/AmgGt3Sim";
 import { loadGlbGeometry } from "../lib/glb-geometry";
@@ -79,15 +80,20 @@ const MAX_GLB_BYTES = 15 * 1024 * 1024;
 console.log("\n=== 1. Car Registry & Credits ===");
 {
   const gt3Cars = carsInClass("gt3");
+  const expectedIds = HOSTED_CONTENT ? ["amg-gt3", "bmw-m4-gt3"] : ["amg-gt3"];
   check(
-    "GT3 class is the amg-gt3 followed by the bmw-m4-gt3",
-    gt3Cars.length === 2 && gt3Cars[0].id === "amg-gt3" && gt3Cars[1].id === "bmw-m4-gt3",
+    "GT3 class lists the cars available in this build, in registry order",
+    gt3Cars.map((c) => c.id).join(",") === expectedIds.join(","),
     gt3Cars.map((c) => c.id).join(", ")
   );
 
   const credits = readFileSync(resolve(process.cwd(), "CREDITS.md"), "utf8");
 
   for (const spec of PORTED_GT3_SPEC) {
+    if (!expectedIds.includes(spec.id)) {
+      check(`${spec.id} is unavailable in this build`, !isCarId(spec.id));
+      continue;
+    }
     check(`${spec.id} is a valid CarId`, isCarId(spec.id));
     const def = carById(spec.id);
     check(`${spec.id} title is "${spec.title}"`, def.title === spec.title, def.title);

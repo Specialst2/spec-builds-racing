@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { existsSync, readFileSync } from 'node:fs';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { getActiveTrackData } from '../../src/lib/track-data';
 import { FlatGroundQuery } from '../../src/lib/sim/f12026-car/TrackColliderQuery';
 import { VehiclePhysics, type VehicleInputs } from '../../src/lib/sim/f12026-car/VehiclePhysics';
@@ -864,15 +865,12 @@ console.log('\n== What the sound hears: driveshaft and motor telemetry');
 
 console.log('\n== Registry: listed, on its own body and sound');
 {
-  if (!HOSTED_CONTENT) {
-    console.log('SKIP  (NEXT_PUBLIC_HOSTED_CONTENT is not 1: this copy lists only the repository\'s car)');
-  } else {
-    const def = carById('lc-lmdh');
-    check('Reached by its link, on its own physics', resolveCarId('lc-lmdh') === 'lc-lmdh' && def.physics === 'lc-lmdh' && carForVehicle('lc-lmdh').id === 'lc-lmdh', '');
-    check('Listed with the prototypes', !def.preview && def.classId === 'proto' && CARS.some((c) => c.id === 'lc-lmdh'), `${CARS.length} cars listed`);
-    check('Its own body and sound bank', def.modelUrl === '/cars/lc-lmdh/model/lc-lmdh.glb' && def.sound === LC_LMDH_SOUND && LC_LMDH_SOUND.assetDir === '/cars/lc-lmdh/audio/' && LC_LMDH_SOUND.limiterRpm === C.gearbox.gears.redline_rpm,
-      `limiter ${LC_LMDH_SOUND.limiterRpm} rpm`);
-  }
+  const def = carById('lc-lmdh');
+  const audioDir = HOSTED_CONTENT ? '/cars/lc-lmdh/audio/' : '/spec-builds/engines/lc-lmdh/';
+  check('Reached by its link, on its own physics', resolveCarId('lc-lmdh') === 'lc-lmdh' && def.physics === 'lc-lmdh' && carForVehicle('lc-lmdh').id === 'lc-lmdh', '');
+  check('Listed with the prototypes', !def.preview && def.classId === 'proto' && CARS.some((c) => c.id === 'lc-lmdh'), `${CARS.length} cars listed`);
+  check('Its own body and sound bank', def.modelUrl === '/cars/lc-lmdh/model/lc-lmdh.glb' && def.sound === LC_LMDH_SOUND && LC_LMDH_SOUND.assetDir === audioDir && LC_LMDH_SOUND.limiterRpm === C.gearbox.gears.redline_rpm,
+    `limiter ${LC_LMDH_SOUND.limiterRpm} rpm`);
 }
 
 console.log('\n== Autopilot round RISE Motordrome against the other prototype');
@@ -941,7 +939,7 @@ async function bodyChecks(): Promise<void> {
   json.copy(out, 20);
   rest.copy(out, 20 + json.length);
   const scene = await new Promise<THREE.Group>((resolve, reject) =>
-    new GLTFLoader().parse(out.buffer.slice(out.byteOffset, out.byteOffset + out.length) as ArrayBuffer, '', (g) => resolve(g.scene), reject)
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(out.buffer.slice(out.byteOffset, out.byteOffset + out.length) as ArrayBuffer, '', (g) => resolve(g.scene), reject)
   );
   scene.updateMatrixWorld(true);
   const root = portedCarRoot(scene);

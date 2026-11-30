@@ -4,6 +4,7 @@
  * default switch positions in the TC + ABS preset, the most intrusive TC and a tighter ABS in assisted, off in pro.
  */
 import type { BuiltTrackData } from '@/lib/track-data';
+import { HOSTED_CONTENT } from '@/lib/hosted-content';
 import type * as THREE from 'three';
 import { type CarSimProfile, F12026CarSim } from '../f12026-car/F12026CarSim';
 import { AMG_GT3_CONFIG, AMG_GT3_ELECTRONICS as E } from './AmgGt3Config';
@@ -35,7 +36,7 @@ export const AMG_GT3_POP_TUNING: Partial<SoundBankPopTuning> = {
 /** Sound bank configuration for the GT3 */
 export const AMG_GT3_SOUND: CarSoundSource = {
   id: 'amg-gt3',
-  assetDir: '/gt3/audio/',
+  assetDir: HOSTED_CONTENT ? '/gt3/audio/' : '/spec-builds/engines/amg-gt3/',
   limiterRpm: AMG_GT3_CONFIG.gearbox.gears.redline_rpm,
   popTuning: AMG_GT3_POP_TUNING,
 };
