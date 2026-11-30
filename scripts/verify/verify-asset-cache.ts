@@ -326,7 +326,16 @@ async function main() {
   site.mode = "up";
 
   // --- Offline, slow, broken ---
+  const specSounds = ["/spec-builds/engines/amg-gt3/manifest.json", "/spec-builds/engines/lc-lmdh/motor.ogg"];
+  for (const file of specSounds) {
+    site.put(file, 8 * KB, 6);
+    await sw.get(file, { client: "page6" });
+  }
   site.mode = "offline";
+  for (const file of specSounds) {
+    const cached = await sw.get(file, { client: "page7" });
+    check(`The downloaded Spec Builds bank plays offline (${file})`, cached.intercepted && same(cached.body, site.files.get(file)!.body));
+  }
   r = await sw.get(GLB, { client: "page7" });
   check("Offline: the kept copy", r.res?.status === 200 && same(r.body, site.files.get(GLB)!.body));
   site.mode = "hang";
