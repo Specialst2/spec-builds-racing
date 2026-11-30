@@ -668,6 +668,12 @@ export const frameRate = choice("segmented", {
   initial: () => String(defaultPlayerSettings().graphics.fpsCap),
 });
 
+export const fpsCounter = toggle({
+  id: "fpsCounter",
+  get label() { return rt("fpsCounter.label"); },
+  ...hud("fpsCounter"),
+});
+
 export const autoQuality = toggle({
   id: "autoQuality",
   get label() { return rt("autoQuality.label"); },

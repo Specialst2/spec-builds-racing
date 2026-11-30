@@ -19,6 +19,33 @@ const MAX_INTERVAL_MS = 2000;
 /** A drawn frame this long is a long frame */
 const LONG_FRAME_MS = 50;
 
+/** Short, non-overlapping samples for the driver's counter. The first draw starts a new sample. */
+export class HudFrameRate {
+  private startMs: number | undefined;
+  private frames = 0;
+  fps: number | undefined;
+
+  frame(nowMs: number): void {
+    if (this.startMs === undefined) {
+      this.startMs = nowMs;
+      return;
+    }
+    this.frames++;
+    const elapsedMs = nowMs - this.startMs;
+    if (elapsedMs >= 500) {
+      this.fps = Math.round(this.frames * 1000 / elapsedMs);
+      this.frames = 0;
+      this.startMs = nowMs;
+    }
+  }
+
+  reset(): void {
+    this.startMs = undefined;
+    this.frames = 0;
+    this.fps = undefined;
+  }
+}
+
 export interface FrameSummary {
   /** Seconds of driving the numbers cover (at most a minute) */
   seconds: number;

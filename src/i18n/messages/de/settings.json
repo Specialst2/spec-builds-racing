@@ -342,6 +342,9 @@
       "label": "Schärfen",
       "hint": "Schärft Kanten und Asphalt nach dem Skalieren"
     },
+    "fpsCounter": {
+      "label": "FPS-Zähler"
+    },
     "fpsCap": {
       "label": "Bildrate",
       "hint": "30 fps verringert die Wärmeentwicklung am Handy",

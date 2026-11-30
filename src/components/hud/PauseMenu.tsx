@@ -277,6 +277,7 @@ export const PauseMenu: React.FC<PauseMenuProps> = (props) => {
   const panelId = useId();
   const trackInfo = getTrackInfo(ACTIVE_TRACK_ID);
   const tx = useTranslations("hud.pauseMenu");
+  const tFps = useTranslations("settings.rows.fpsCounter");
 
   const tabs = useMemo(
     () =>
@@ -504,6 +505,14 @@ export const PauseMenu: React.FC<PauseMenuProps> = (props) => {
         <div className="mt-5 grid flex-1 grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(240px,270px)_minmax(0,1fr)] short:mt-3 short:gap-4">
           <nav className="flex flex-col gap-0.5" data-nav-zone="rail" aria-label={tx("actions.label")}>
             <HeroAction id="resume" label={tx("actions.resume")} onClick={() => onTogglePause()} size="rail" />
+            {displayPanel && (
+              <SettingRow label={tFps("label")} className="mx-0 px-3.5">
+                <Toggle
+                  checked={displayPanel.settings.hud.fpsCounter}
+                  onChange={(show) => displayPanel.onChangeSettings((s) => ({ ...s, hud: { ...s.hud, fpsCounter: show } }))}
+                />
+              </SettingRow>
+            )}
             {actions.map((a) => (
               <RailRow key={a.id} id={a.id} label={a.label} detail={a.detail} icon={a.icon} onClick={a.run} />
             ))}

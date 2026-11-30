@@ -342,6 +342,9 @@
       "label": "Keskinleştir",
       "hint": "Ölçekleme sonrası kenarları ve asfaltı netleştirir"
     },
+    "fpsCounter": {
+      "label": "FPS sayacı"
+    },
     "fpsCap": {
       "label": "Kare hızı",
       "hint": "30 fps mobilde ısınmayı azaltır",

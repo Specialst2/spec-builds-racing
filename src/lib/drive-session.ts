@@ -191,7 +191,7 @@ import { axleSlipFromTelemetry, createAxleSlipSample } from "@/lib/sim/tyre-slip
 import { clampFov, DEFAULT_KEYBOARD_TUNING, type PlayerSettings } from "@/lib/settings/player-settings";
 import { sharedMusic, type NowPlaying } from "@/lib/audio/bgm-controller";
 import { MusicDirector } from "@/lib/audio/music-director";
-import { noteDrivingFrame, noteDrivingInput, noteFrameGraphics } from "@/lib/render/frame-stats";
+import { HudFrameRate, noteDrivingFrame, noteDrivingInput, noteFrameGraphics } from "@/lib/render/frame-stats";
 import { PitStopManager } from "@/lib/sim/pit/pit-stop";
 import { withPlayerPit } from "@/lib/broadcast/player-pit";
 import { pitBoxIndex } from "@/lib/sim/pit/ai-pit";
@@ -2002,6 +2002,7 @@ export class DriveSession {
     // track, never touching the saved settings or the simulation. The frame-rate cap (frame-pacer.ts) picks the
     // frames that draw; input, the simulation, the network and the laps run on every frame.
     const pacer = new FramePacer(settings.graphics.fpsCap);
+    const hudFrameRate = new HudFrameRate();
     const displayRate = new DisplayRate();
     const planOpts = (g: PlayerSettings["graphics"]): PlanOptions => ({
       touch: touchGraphics,
@@ -2124,6 +2125,7 @@ export class DriveSession {
       }
       const g = next.graphics;
       const pg = prev.graphics;
+      if (next.hud.fpsCounter !== prev.hud.fpsCounter || g.fpsCap !== pg.fpsCap) hudFrameRate.reset();
       if (
         g.quality !== pg.quality || g.profile !== pg.profile ||
         (g.detail !== pg.detail && DETAIL_KEYS.some((key) => g.detail?.[key] !== pg.detail?.[key])) ||
@@ -2763,6 +2765,7 @@ export class DriveSession {
 
     // A hidden tab stops the frame loop: zero the wheel rather than leave it holding the last force
     const onVisibilityChange = () => {
+      hudFrameRate.reset();
       if (!document.hidden) {
         shownAtMs = performance.now();
         return;
@@ -5563,6 +5566,10 @@ export class DriveSession {
       }
       // The bug report's frame rate: the same frames, whether or not the automatic quality is on
       if (driving && draw && !inVr) noteDrivingFrame(drawIntervalMs, nowMs);
+      if (settingsNow.hud.fpsCounter) {
+        if (!driving || document.hidden) hudFrameRate.reset();
+        else if (draw) hudFrameRate.frame(nowMs);
+      }
 
       // Paused or in menus: 4 Hz keeps remote players current without burning 30 Hz HUD commits.
       // Driving: 30 Hz on desktop, 20 Hz on touch devices to reduce mobile main-thread React overhead.
@@ -5580,6 +5587,7 @@ export class DriveSession {
               : (directSteer ?? 0);
         setTelemetry({
           ...physics.telemetry,
+          renderedFps: hudFrameRate.fps,
           steerInput,
           steerLockDeg: physics.maxSteerAngleRad * (180 / Math.PI),
           tireTempsC: [...physics.telemetry.tireTempsC],

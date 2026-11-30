@@ -342,6 +342,9 @@
       "label": "Làm nét",
       "hint": "Làm sắc cạnh và mặt đường nhựa sau khi phóng tỉ lệ"
     },
+    "fpsCounter": {
+      "label": "Bộ đếm FPS"
+    },
     "fpsCap": {
       "label": "Tốc độ khung hình",
       "hint": "30 fps giúp giảm nóng máy trên di động",

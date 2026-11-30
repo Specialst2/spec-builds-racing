@@ -342,6 +342,9 @@
       "label": "Nitidez",
       "hint": "Realça bordas e asfalto após o escalonamento"
     },
+    "fpsCounter": {
+      "label": "Contador de FPS"
+    },
     "fpsCap": {
       "label": "Taxa de quadros",
       "hint": "30 fps reduz o aquecimento em celulares",

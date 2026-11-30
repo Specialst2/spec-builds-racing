@@ -359,6 +359,9 @@
       "label": "Sharpen",
       "hint": "Crisps edges and tarmac after scaling"
     },
+    "fpsCounter": {
+      "label": "FPS counter"
+    },
     "fpsCap": {
       "label": "Frame rate",
       "hint": "The browser synchronizes drawing to the display (VSync). Full follows its refresh rate.",

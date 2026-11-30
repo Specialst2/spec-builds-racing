@@ -342,6 +342,9 @@
       "label": "銳利化",
       "hint": "縮放後強化邊緣與柏油路面清晰度"
     },
+    "fpsCounter": {
+      "label": "FPS 計數器"
+    },
     "fpsCap": {
       "label": "幀率",
       "hint": "30 fps 可降低行動裝置發熱",

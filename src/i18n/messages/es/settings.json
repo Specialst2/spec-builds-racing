@@ -342,6 +342,9 @@
       "label": "Nitidez",
       "hint": "Realza bordes y asfalto tras el escalado"
     },
+    "fpsCounter": {
+      "label": "Contador de FPS"
+    },
     "fpsCap": {
       "label": "Tasa de fotogramas",
       "hint": "30 fps reduce el calor en dispositivos móviles",

@@ -371,6 +371,7 @@ export const F1TelemetryHud: React.FC<F1TelemetryHudProps> = (props) => {
   } = props;
   const tx = useTranslations("game");
   const th = useTranslations("hud.hiddenNote");
+  const tFps = useTranslations("settings.rows.fpsCounter");
   // The race HUD keeps its layout in every language; panels that read like a page (results) follow the language
   const pageDir = useI18nState().dir;
   // Read once per language: the HUD renders at the telemetry's rate
@@ -378,6 +379,7 @@ export const F1TelemetryHud: React.FC<F1TelemetryHudProps> = (props) => {
     () => ({
       launchDefault: tx("simulator.launchKey", { key: "W" }),
       menu: tx("telemetryHud.menu"),
+      fpsCounter: tFps("label"),
       calibratePedals: tx("telemetryHud.calibratePedals"),
       holdForLightsOut: tx("telemetryHud.holdForLightsOut"),
       keyMenu: tx("telemetryHud.keyMenu"),
@@ -388,7 +390,7 @@ export const F1TelemetryHud: React.FC<F1TelemetryHudProps> = (props) => {
       keyLights: tx("telemetryHud.keyLights"),
       replay: tx("telemetryHud.replay"),
     }),
-    [tx]
+    [tx, tFps]
   );
   const launchHintText = launchHintProp ?? words.launchDefault;
 
@@ -911,8 +913,17 @@ export const F1TelemetryHud: React.FC<F1TelemetryHudProps> = (props) => {
       {/* A manual start's checklist on the right edge, between the right-hand corners, as the F1 games place it: the
           centre stays the lights' own */}
       <div className="pointer-events-none absolute top-1/2 end-3 -translate-y-1/2 sm:end-4">
-        <div style={anchor(scale, "center right")}>
+        <div className="flex flex-col items-end gap-2" style={anchor(scale, "center right")}>
           <LaunchCue telemetry={telemetry} hudHidden={hudHidden} />
+          {hud?.fpsCounter && !hudHidden && (
+            <output
+              aria-label={words.fpsCounter}
+              aria-live="off"
+              className="lc-mono rounded-lc-row bg-lc-void/85 px-2 py-1 text-xs font-semibold text-lc-chalk tabular-nums"
+            >
+              {telemetry.renderedFps ?? "—"} FPS
+            </output>
+          )}
         </div>
       </div>
 

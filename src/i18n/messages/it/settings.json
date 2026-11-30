@@ -342,6 +342,9 @@
       "label": "Nitidezza",
       "hint": "Rende più netti bordi e asfalto dopo il ridimensionamento"
     },
+    "fpsCounter": {
+      "label": "Contatore FPS"
+    },
     "fpsCap": {
       "label": "Frame rate",
       "hint": "30 fps riduce il calore sui dispositivi mobili",

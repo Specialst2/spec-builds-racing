@@ -342,6 +342,9 @@
       "label": "Pertajam",
       "hint": "Memperjelas tepi dan aspal setelah penskalaan"
     },
+    "fpsCounter": {
+      "label": "Penghitung FPS"
+    },
     "fpsCap": {
       "label": "Frame rate",
       "hint": "30 fps mengurangi panas di ponsel",

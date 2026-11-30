@@ -342,6 +342,9 @@
       "label": "Netteté",
       "hint": "Accentue les bords et l’asphalte après la mise à l’échelle"
     },
+    "fpsCounter": {
+      "label": "Compteur de FPS"
+    },
     "fpsCap": {
       "label": "Fréquence d’images",
       "hint": "30 fps réduit la chauffe sur mobile",

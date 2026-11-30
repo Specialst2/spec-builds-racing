@@ -264,6 +264,8 @@ export interface HudSettings {
   parts: HudParts;
   /** Rolling throttle / brake / steering trace */
   inputTrace: boolean;
+  /** Show the measured frame rate while driving */
+  fpsCounter: boolean;
   /** Live delta bar against the best lap */
   deltaBar: boolean;
   /** Card with sectors, corner speeds and the theoretical best after every lap */
@@ -455,6 +457,7 @@ export const DEFAULT_HUD_SETTINGS: HudSettings = {
   scale: 1,
   parts: {},
   inputTrace: false,
+  fpsCounter: false,
   deltaBar: true,
   lapSummary: true,
   virtualMirror: "auto",
@@ -867,6 +870,7 @@ function parseHud(v: unknown): HudSettings {
     preset: parseHudPreset(v.preset),
     scale: num(v.scale, 0.75, 1.5, d.scale),
     inputTrace: bool(v.inputTrace, d.inputTrace),
+    fpsCounter: bool(v.fpsCounter, d.fpsCounter),
     deltaBar: bool(v.deltaBar, d.deltaBar),
     lapSummary: bool(v.lapSummary, d.lapSummary),
     virtualMirror: oneOf(v.virtualMirror, ["auto", "always", "off"] as const, d.virtualMirror),

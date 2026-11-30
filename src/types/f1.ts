@@ -489,6 +489,8 @@ export interface TyreSetup {
 export type StartClutchControl = { pad: number } | { key: string } | { name: string };
 
 export interface CarTelemetry {
+  /** Drawn frames per second on the local driver's HUD, once a sample is available */
+  renderedFps?: number;
   /** The last car-to-car contact this car took in a race: its closing speed (m/s), counted up per contact */
   carContact?: { speedMs: number; seq: number };
   speedKmh: number;
