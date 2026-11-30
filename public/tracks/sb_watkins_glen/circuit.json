@@ -1,0 +1,22 @@
+{
+  "id": "sb_watkins_glen",
+  "name": "Watkins Glen International",
+  "layout": "Grand Prix course",
+  "country": "United States",
+  "city": "Watkins Glen, New York",
+  "lengthM": 5472.51,
+  "turns": 14,
+  "direction": "clockwise",
+  "dataUrl": "/tracks/sb_watkins_glen/track_data.json",
+  "credit": {
+    "title": "Watkins Glen International · Spec Builds edition",
+    "author": "Spec Builds · © OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/428026652",
+    "short": null,
+    "license": "ODbL 1.0 map data; original scene",
+    "licenseUrl": "https://www.openstreetmap.org/copyright",
+    "note": "Independent reconstruction. Road widths, banking, structures and timing points are approximate."
+  },
+  "type": "permanent",
+  "quality": "original"
+}

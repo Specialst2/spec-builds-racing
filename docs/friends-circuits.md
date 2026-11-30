@@ -14,9 +14,28 @@ Both RISE layouts share one venue model, foliage, and venue photograph rendered 
 
 RISE Motordrome by Alp Yalay (LibreCorsa) permits noncommercial sharing and adaptation under CC BY-NC-SA 4.0. Its tree models retain their individual CC BY 4.0 credits and its Poly Haven surface scans are CC0. See the [asset licence](../public/tracks/rwanda_official/LICENSE.md) and [foliage credits](../public/tracks/rwanda_official/scenery/credits.json). Kuwait uses independently generated venue geometry and credited OpenStreetMap geographic data. See the [Kuwait asset notice](../public/tracks/kuwait_motor_town/NOTICE.txt).
 
+## Spec Builds reconstructions
+
+The independent editions cover Barbagallo Long, Chang GP, Grobnik Full, Istanbul Park GP, Jeddah Corniche GP, Okayama GP, Oschersleben GP, Sachsenring GP, Red Bull Ring GP and Watkins Glen GP with the Boot and Inner Loop. Selection prioritised distinct venues with a traceable closed racing route and mapped pit lane. The official catalogue does not provide a popularity ranking.
+
+Each layout includes its own preview, physical road and barrier geometry, track limits, grid, pit lane, three sectors, replay cameras and vehicle-class racing lines. Route coordinates and site footprints are from OpenStreetMap contributors under ODbL 1.0. Terrain is a smoothed regional elevation grid. Width, kerbs, bank, buildings without mapped heights, sectors and pit joins are estimated. Each track directory contains the derived editable geographic database and terrain attribution in site.json and NOTICE.txt. [Source data and reconstruction tools](../scripts/spec-builds/circuits)
+
+### Driving and Chromebook verification
+
+At 90% of the driving guide, the headless simulator completed 40 full laps across the ten circuits. Each circuit was driven by the LC26, the other Formula physics model, the AMG GT3 and one of the five new GT cars. All 40 completed without a spin or exceeding the verifier’s one-metre track-edge allowance. The checks load the same compressed collision geometry used by the browser. At Sachsenring the collision openings beside the pits were matched to the visible gaps to keep a barrier off a neighbouring section of track.
+
+Ten Chrome driving sessions using the Chromebook preset loaded the respective circuit, fetched the compact car body and recorded acceleration. In a two-client private race at Chang, the drivers selected the Newcastle Fury and Morley R900. Each client loaded the other car’s body. The high-detail client loaded the full models and the Chromebook client fetched the compact models.
+
+| 30-second scenario | Average FPS | 95th percentile frame time | Median draw calls | 95th percentile GPU time |
+| --- | ---: | ---: | ---: | ---: |
+| Chang solo · Boxer 96 LS-RSR | 30.0 | 33.4 ms | 48 | 4.0 ms |
+| Jeddah AI race · Vortex GT | 30.0 | 33.4 ms | 309 | 5.7 ms |
+
+The benchmarks used Chrome 158 on the development Mac, a 1280 × 720 viewport, 0.75 render scale, the Chromebook preset, a 30 FPS cap and Chrome DevTools 4× CPU throttling. The Mac GPU rendered both runs. Physical ChromeOS hardware and school-network download times remain unmeasured. The ten complete circuit models range from about 0.71 to 1.59 MB, before HTTP compression. Each selected layout and car loads on demand.
+
 ## Other official entries
 
-The following 36 layouts credit permission to LibreCorsa. The releases and upstream credits reviewed do not document redistribution rights for Spec Builds. Dunsfold carries a conversion credit only. These 37 layouts are excluded from the friends edition.
+The following 36 layouts credit permission to LibreCorsa. The releases and upstream credits reviewed do not document redistribution rights for Spec Builds. Dunsfold carries a conversion credit only. Those 37 original asset packages are excluded. This edition offers independent reconstructions of ten layouts listed below.
 
 | Venue | Official layouts | Credited creator and release | Upstream evidence |
 |---|---|---|---|

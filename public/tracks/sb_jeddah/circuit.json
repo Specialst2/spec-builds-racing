@@ -1,0 +1,22 @@
+{
+  "id": "sb_jeddah",
+  "name": "Jeddah Corniche Circuit",
+  "layout": "Grand Prix layout",
+  "country": "Saudi Arabia",
+  "city": "Jeddah",
+  "lengthM": 6185.42,
+  "turns": 21,
+  "direction": "anticlockwise",
+  "dataUrl": "/tracks/sb_jeddah/track_data.json",
+  "credit": {
+    "title": "Jeddah Corniche Circuit · Spec Builds edition",
+    "author": "Spec Builds · © OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/1359884760",
+    "short": null,
+    "license": "ODbL 1.0 map data; original scene",
+    "licenseUrl": "https://www.openstreetmap.org/copyright",
+    "note": "Independent reconstruction. Road widths, banking, structures and timing points are approximate."
+  },
+  "type": "street",
+  "quality": "original"
+}

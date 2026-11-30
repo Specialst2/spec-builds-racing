@@ -1,5 +1,6 @@
 "use client";
 
+import { carById } from "@/lib/cars/car-registry";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import { isVehicleModelId, type TurnMetadata, type VehicleModelId } from "@/types/f1";
@@ -268,7 +269,7 @@ export const LeaderboardPanel: React.FC<LeaderboardPanelProps> = ({
     const sending = posting.has(id);
     const ghost =
       Boolean(onRaceGhost) && e.trackId === here ? (
-        <RaceGhost label={tx("raceGhost", { car: vehicleLabel(e.vehicle) })} title={tx("raceGhostTitle")} onClick={() => onRaceGhost?.(e)} />
+        <RaceGhost label={tx("raceGhost", { car: (e.factoryCar ? carById(e.factoryCar).title : vehicleLabel(e.vehicle)) })} title={tx("raceGhostTitle")} onClick={() => onRaceGhost?.(e)} />
       ) : null;
     const setupBtn =
       onApplySetup && (e.hasSetup || e.setup) && (!vehicle || e.vehicle === vehicle) ? (
@@ -276,7 +277,7 @@ export const LeaderboardPanel: React.FC<LeaderboardPanelProps> = ({
           size="sm"
           variant="secondary"
           icon={<Icon name="garage" />}
-          aria-label={tx("applySetup", { car: vehicleLabel(e.vehicle) })}
+          aria-label={tx("applySetup", { car: (e.factoryCar ? carById(e.factoryCar).title : vehicleLabel(e.vehicle)) })}
           title={tx("applySetupTitle")}
           onClick={() => void onApplySetup(e)}
         />
@@ -307,7 +308,7 @@ export const LeaderboardPanel: React.FC<LeaderboardPanelProps> = ({
     return {
       key: `${e.trackId}-${e.vehicle}-${e.recordedAt}-${i}`,
       rank: i + 1,
-      title: vehicleLabel(e.vehicle),
+      title: (e.factoryCar ? carById(e.factoryCar).title : vehicleLabel(e.vehicle)),
       meta: e.conditions ? (
         <LapConditionBadges assists={e.conditions.assists} realism={e.conditions.realism} surface={e.conditions.surface} />
       ) : undefined,

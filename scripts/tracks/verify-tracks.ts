@@ -6,14 +6,16 @@
  * the road's crests, the yaw and slide it feels, the wheel going light and wheels locking or spinning.
  *
  * Usage: npx tsx scripts/tracks/verify-tracks.ts [id,id,...] [pace, default 0.9]
+ *        Add --factory-cars to also drive one of the Speed Dreams cars per circuit, rotating through the five.
  *        TRACK_JSON_DIR=<dir> reads <dir>/<id>.json in place of each circuit's track_data.json
  */
 import * as THREE from 'three';
 import { existsSync, readFileSync } from 'node:fs';
 import { getActiveTrackData, setActiveTrack, RWANDA_DRS_ZONES, BASE_ALTITUDE_M, type BuiltTrackData, type RawTrackJson } from '../../src/lib/track-data';
 import { F1Physics2026 } from '../../src/lib/f1-physics-2026';
-import { F12026CarSim } from '../../src/lib/sim/f12026-car/F12026CarSim';
+import { F12026CarSim, type CarSimProfile } from '../../src/lib/sim/f12026-car/F12026CarSim';
 import { aiLineOffsetM, computeSpeedProfile, createLc26ProfileCarModel, sampleProfile } from '../../src/lib/sim/speed-profile';
+import { expansionCars } from '../../src/lib/spec-builds/gt-cars';
 import { createAmgGt3Sim } from '../../src/lib/sim/gt3/AmgGt3Sim';
 import { loadGlbGeometry, trackModelFiles } from '../lib/glb-geometry';
 
@@ -30,7 +32,7 @@ interface LapResult {
   notes: string[];
 }
 
-function driveLap(track: BuiltTrackData, root: THREE.Object3D, car: 'lc26' | 'f12026' | 'gt3', pace: number): LapResult {
+function driveLap(track: BuiltTrackData, root: THREE.Object3D, car: 'lc26' | 'f12026' | 'gt3', pace: number, profile?: CarSimProfile): LapResult {
   const L = track.totalLengthM;
   const wrap = (s: number) => ((s % L) + L) % L;
   // the line the driver follows, as drawn: its offset and its own path curvature (+ right), not the centreline's
@@ -39,7 +41,7 @@ function driveLap(track: BuiltTrackData, root: THREE.Object3D, car: 'lc26' | 'f1
   const lineAt = (s: number) => sampleProfile(lineGeo.lineOffsetM, wrap(s), L);
   const lineCurvature = (s: number) => sampleProfile(lineGeo.curvature, wrap(s), L);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const c: any = car === 'lc26' ? new F1Physics2026(track) : car === 'gt3' ? createAmgGt3Sim(track, root) : new F12026CarSim(track, root);
+  const c: any = profile ? new F12026CarSim(track, root, profile) : car === 'lc26' ? new F1Physics2026(track) : car === 'gt3' ? createAmgGt3Sim(track, root) : new F12026CarSim(track, root);
   if (car === 'lc26') c.attachTrackRoot(root);
   // the GT3 paces off its own guide (target speeds and braking envelope on its line), the F1 cars off the circuit's
   const guide = car === 'gt3' ? c.brakingGuide : null;
@@ -195,7 +197,8 @@ const fail = (msg: string) => {
   console.log(`FAIL  ${msg}`);
 };
 
-for (const entry of entries) {
+const factoryCars = process.argv.includes('--factory-cars') ? expansionCars : [];
+for (const [index, entry] of entries.entries()) {
   // TRACK_JSON_DIR=<dir> reads <dir>/<id>.json instead (e.g. saved copies, to compare against a baseline)
   const raw = process.env.TRACK_JSON_DIR
     ? (JSON.parse(readFileSync(`${process.env.TRACK_JSON_DIR}/${entry.id}.json`, 'utf8')) as RawTrackJson)
@@ -230,12 +233,19 @@ for (const entry of entries) {
     fail(`${entry.id}: GLB has no driveable road surface`);
   }
   console.log(`      ${files.shared ? 'split pair' : 'GLB'} loaded in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
-  for (const car of ['lc26', 'f12026', 'gt3'] as const) {
-    const r = driveLap(track, root, car, pace);
+  const drives: { car: 'lc26' | 'f12026' | 'gt3'; title: string; profile?: CarSimProfile }[] = [
+    { car: 'lc26', title: 'LC26' }, { car: 'f12026', title: 'f12026-car' }, { car: 'gt3', title: 'GT3' },
+  ];
+  if (factoryCars.length) {
+    const factory = factoryCars[index % factoryCars.length];
+    drives.push({ car: 'gt3', title: factory.title, profile: factory.simProfile });
+  }
+  for (const { car, title, profile } of drives) {
+    const r = driveLap(track, root, car, pace, profile);
     const ok = r.finished && r.spins === 0 && r.maxBeyondEdgeM <= 1.0;
     if (!ok) failed++;
     console.log(
-      `${ok ? 'PASS' : 'FAIL'}  ${{ lc26: 'LC26', f12026: 'f12026-car', gt3: 'GT3' }[car]} pace ${pace}: ` +
+      `${ok ? 'PASS' : 'FAIL'}  ${title} pace ${pace}: ` +
         `${r.finished ? `lap ${r.timeS.toFixed(2)} s` : 'did not finish'}, max body slip ${r.maxSlipDeg.toFixed(1)}°, ` +
         `${r.spins} spins, centre ${r.maxBeyondEdgeM.toFixed(1)} m past the edge ${r.notes.slice(0, 3).join('; ')}`
     );

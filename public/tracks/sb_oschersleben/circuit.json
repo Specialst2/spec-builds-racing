@@ -1,0 +1,22 @@
+{
+  "id": "sb_oschersleben",
+  "name": "Motorsport Arena Oschersleben",
+  "layout": "Grand Prix layout",
+  "country": "Germany",
+  "city": "Oschersleben, Saxony-Anhalt",
+  "lengthM": 3663.78,
+  "turns": 14,
+  "direction": "clockwise",
+  "dataUrl": "/tracks/sb_oschersleben/track_data.json",
+  "credit": {
+    "title": "Motorsport Arena Oschersleben · Spec Builds edition",
+    "author": "Spec Builds · © OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/300009193",
+    "short": null,
+    "license": "ODbL 1.0 map data; original scene",
+    "licenseUrl": "https://www.openstreetmap.org/copyright",
+    "note": "Independent reconstruction. Road widths, banking, structures and timing points are approximate."
+  },
+  "type": "permanent",
+  "quality": "original"
+}

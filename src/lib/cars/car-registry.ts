@@ -25,6 +25,8 @@ import type { PortedSkin } from "@/lib/car-builder-2026";
 import { overtakingRulesForSeason, type OvertakingRules } from "@/lib/sim/overtaking-rules";
 import { carListed, HOSTED_CONTENT } from "@/lib/hosted-content";
 import type { ModOrigin } from "@/lib/track-registry";
+import { expansionCars } from "@/lib/spec-builds/gt-cars";
+import type { ExpansionCarId } from "@/lib/spec-builds/expansion";
 import type { CarSimProfile } from "@/lib/sim/f12026-car/F12026CarSim";
 
 /**
@@ -40,6 +42,7 @@ export type CarId = BuiltInCarId | ModCarId;
 export type ModCarId = `mod:${string}`;
 
 export type BuiltInCarId =
+  | ExpansionCarId
   | "lc26"
   | "lc25"
   | "amg-gt3"
@@ -644,6 +647,7 @@ const BUILT_IN_CARS: readonly CarDefinition[] = [
     skins: PORSCHE_934_RSR_SKINS,
     sound: PORSCHE_934_RSR_SOUND,
   },
+  ...expansionCars,
 ];
 
 /** The game's own car ids, whether or not this copy lists them: what a mod package's liveries and cars may name */

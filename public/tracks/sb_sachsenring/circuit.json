@@ -1,0 +1,22 @@
+{
+  "id": "sb_sachsenring",
+  "name": "Sachsenring",
+  "layout": "Grand Prix layout",
+  "country": "Germany",
+  "city": "Hohenstein-Ernstthal, Saxony",
+  "lengthM": 3647.75,
+  "turns": 11,
+  "direction": "anticlockwise",
+  "dataUrl": "/tracks/sb_sachsenring/track_data.json",
+  "credit": {
+    "title": "Sachsenring · Spec Builds edition",
+    "author": "Spec Builds · © OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/31321783",
+    "short": null,
+    "license": "ODbL 1.0 map data; original scene",
+    "licenseUrl": "https://www.openstreetmap.org/copyright",
+    "note": "Independent reconstruction. Road widths, banking, structures and timing points are approximate."
+  },
+  "type": "permanent",
+  "quality": "original"
+}

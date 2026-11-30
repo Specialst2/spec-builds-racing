@@ -15,7 +15,8 @@ import * as THREE from 'three';
 import { createF1Car2026, type PortedSkin, type SimCarRig } from '@/lib/car-builder-2026';
 import { peerPaint } from "../spec-builds/room-paint";
 import { paintRig } from "../spec-builds/paint-atlas";
-import { anyCarForVehicle, carSkin, carForVehicle, portedSkinFor, type CarSkin } from '@/lib/cars/car-registry';
+import { isExpansionCar, type ExpansionCarId } from "../spec-builds/expansion";
+import { carById, anyCarForVehicle, carSkin, carForVehicle, portedSkinFor, type CarSkin } from '@/lib/cars/car-registry';
 import type { WheelSeating } from '@/lib/render/corner-rig';
 import { createPortedCarRig, loadTemplate as loadPortedTemplate } from '@/lib/ported-car-model';
 import { defaultGtTyreBrand, type GtTyreBrand } from '@/lib/render/gt-tyre-sidewall';
@@ -201,6 +202,7 @@ export class SimVisualFxManager {
       rig: SimCarRig;
       /** The car and look the rig was built for: another car rebuilds it, the other look swaps to `spare` */
       vehicle: VehicleModelId | undefined;
+      expansionCar?: ExpansionCarId;
       ghost: boolean;
       /** The rig of the other look (solid / ghost), hidden, once the car has changed look */
       spare?: SimCarRig;
@@ -836,13 +838,13 @@ export class SimVisualFxManager {
   }
 
   /** The car the peer reports (AI and older clients: the AMR, which is what F1Physics2026 models) */
-  private createOpponentRig(peer: InterpolatedPeerState): SimCarRig {
+  private createOpponentRig(peer: InterpolatedPeerState, expansionCar?: ExpansionCarId): SimCarRig {
     const livery = this.liveryOf(peer);
     const ghost = Boolean(peer.ghost || peer.passThrough || peer.stale);
     // A ported car with liveries of its own races each driver in one of them (the ghost in the car's first)
-    const skin = ghost ? null : opponentSkin(peer.vehicle, liveryCodeOf(peer));
-    const pooled = this.pool.get(poolKey(peer.vehicle, ghost))?.pop();
-    const rig = pooled ?? buildOpponentRig(peer.vehicle, livery, skin);
+    const skin = ghost || expansionCar ? null : opponentSkin(peer.vehicle, liveryCodeOf(peer));
+    const pooled = expansionCar ? undefined : this.pool.get(poolKey(peer.vehicle, ghost))?.pop();
+    const rig = pooled ?? buildOpponentRig(peer.vehicle, livery, skin, expansionCar);
     if (!ghost && !this.rigHeadlights.has(rig)) {
       const carId = peer.vehicle ? carForVehicle(peer.vehicle).id : 'lc26';
       const hl = new CarHeadlights(carId, { lightsOnly: true });
@@ -944,14 +946,16 @@ export class SimVisualFxManager {
       // A car passing through the player's (an open race's fair-play rule), or not heard from for a while, is drawn as
       // the lap ghost is
       const ghost = Boolean(peer.ghost || peer.passThrough || peer.stale);
-      if (entry && entry.vehicle !== peer.vehicle) {
+      const advertised = peerPaint(peer.peerId)?.car;
+      const expansionCar = peer.vehicle === "amg-gt3" && isExpansionCar(advertised) ? advertised : undefined;
+      if (entry && (entry.vehicle !== peer.vehicle || entry.expansionCar !== expansionCar)) {
         // The peer switched car: rebuild its rig with that car's materials
         this.dropOpponentRigs(entry);
         entry = undefined;
       } else if (entry && entry.ghost !== ghost) {
         // Became (or stopped being) a ghost: swap to the rig of the other look and keep this one for the way back.
         // In an open race a car changes look whenever it runs wide, so each car builds its second rig once at most
-        const other = entry.spare ?? this.createOpponentRig(peer);
+        const other = entry.spare ?? this.createOpponentRig(peer, expansionCar);
         if (!entry.spare) this.group.add(other.root);
         entry.rig.root.visible = false;
         entry.spare = entry.rig;
@@ -966,7 +970,7 @@ export class SimVisualFxManager {
       const repaint = !entry || entry.liveryKey !== liveryKey;
 
       if (!entry) {
-        entry = { rig: this.createOpponentRig(peer), vehicle: peer.vehicle, ghost, wheelRot: 0, liveryKey };
+        entry = { rig: this.createOpponentRig(peer, expansionCar), vehicle: peer.vehicle, expansionCar, ghost, wheelRot: 0, liveryKey };
         this.opponentCars.set(peer.peerId, entry);
         this.group.add(entry.rig.root);
       } else if (!ghost && entry.liveryKey !== liveryKey) {
@@ -1272,7 +1276,7 @@ export function opponentGtTyreBrand(vehicle: VehicleModelId | undefined): GtTyre
   return def ? defaultGtTyreBrand(def.id, def.classId) : defaultGtTyreBrand(vehicle);
 }
 
-function buildOpponentRig(vehicle: VehicleModelId | undefined, livery: LiveryConfig, skin: PortedSkin | null = null): SimCarRig {
+function buildOpponentRig(vehicle: VehicleModelId | undefined, livery: LiveryConfig, skin: PortedSkin | null = null, expansionCar?: ExpansionCarId): SimCarRig {
   let rig: SimCarRig;
   const kind = rigKind(vehicle);
   if (kind === 'f1') {
@@ -1281,11 +1285,13 @@ function buildOpponentRig(vehicle: VehicleModelId | undefined, livery: LiveryCon
     rig = createF1Car2026(livery, 'medium', LC25_MODEL_URL, { opponent: true, chassis: LC25_CAR_CONFIG.chassis });
   } else {
     const own = PORTED_ONLY[kind];
+    const car = expansionCar ? carById(expansionCar) : undefined;
+    const config = car?.simProfile?.config ?? own.config;
     rig = createPortedCarRig({
-      url: own.url,
-      chassis: own.config.chassis,
+      url: car?.modelUrl ?? own.url,
+      chassis: config.chassis,
       steerLockDeg: own.lockDeg / 2,
-      floor: staticFloorOf(own.config),
+      floor: staticFloorOf(config),
       gtSidewall: opponentGtTyreBrand(vehicle),
       opponent: true,
       // Its livery from the start: one that brings its own body loads that body, not the car's first

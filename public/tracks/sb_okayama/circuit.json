@@ -1,0 +1,22 @@
+{
+  "id": "sb_okayama",
+  "name": "Okayama International Circuit",
+  "layout": "Grand Prix layout",
+  "country": "Japan",
+  "city": "Mimasaka, Okayama",
+  "lengthM": 3698.28,
+  "turns": 12,
+  "direction": "clockwise",
+  "dataUrl": "/tracks/sb_okayama/track_data.json",
+  "credit": {
+    "title": "Okayama International Circuit · Spec Builds edition",
+    "author": "Spec Builds · © OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/177330893",
+    "short": null,
+    "license": "ODbL 1.0 map data; original scene",
+    "licenseUrl": "https://www.openstreetmap.org/copyright",
+    "note": "Independent reconstruction. Road widths, banking, structures and timing points are approximate."
+  },
+  "type": "permanent",
+  "quality": "original"
+}

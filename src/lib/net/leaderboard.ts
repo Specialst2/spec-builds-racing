@@ -296,6 +296,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 /** Board row for a lap: its driver, time and car, without the samples */
 export function lapToEntry(rec: LapRecording, source: "local" | "remote", id?: string): LeaderboardEntry {
   const entry: LeaderboardEntry = {
+    ...(rec.factoryCar ? {factoryCar: rec.factoryCar} : {}),
     name: rec.driverName,
     code: rec.driverCode,
     lapTimeMs: rec.lapTimeMs,
@@ -316,8 +317,8 @@ export function lapToEntry(rec: LapRecording, source: "local" | "remote", id?: s
 
 
 /** Local personal bests for this circuit (all cars, or one car), every class, fastest first */
-export async function localLeaderboard(trackId: string, vehicle?: VehicleModelId): Promise<LeaderboardEntry[]> {
-  const laps = await listBestLaps();
+export async function localLeaderboard(trackId: string, vehicle?: VehicleModelId, factoryCar?: LapRecording["factoryCar"]): Promise<LeaderboardEntry[]> {
+  const laps = await listBestLaps(factoryCar);
   return laps
     .filter((lap) => lap.trackId === trackId && (vehicle === undefined || lap.vehicle === vehicle))
     .map((lap) => lapToEntry(lap, "local"))

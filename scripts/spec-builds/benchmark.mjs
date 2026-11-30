@@ -32,6 +32,9 @@ try {
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   const cdp = await page.context().newCDPSession(page);
+  const cpuSlowdown = Number(flags.get("cpu-slowdown") ?? 1);
+  if (!Number.isFinite(cpuSlowdown) || cpuSlowdown < 1 || cpuSlowdown > 20) throw new Error("CPU slowdown must be between 1 and 20");
+  if (cpuSlowdown > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: cpuSlowdown });
   await cdp.send("Performance.enable");
   const metrics = async () =>
     Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]));

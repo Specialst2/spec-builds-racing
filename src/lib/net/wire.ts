@@ -5,6 +5,7 @@
  *
  * No three.js and no DOM: the Worker imports this file.
  */
+import { isExpansionCar } from "../spec-builds/expansion";
 import { isStudioCar, parsePaint } from '../spec-builds/paint';
 import type { Appearance } from '../spec-builds/room-paint';
 import { foldVehicleModelId, isVehicleModelId, TIRE_COMPOUNDS, type CustomLiveryColors, type TireCompound, type VehicleModelId } from '../../types/f1';
@@ -944,7 +945,7 @@ export function sanitizeControl(v: unknown): ControlMessage | null {
     }
     case 'removed': return { type: 'removed' };
     case 'appearance': {
-      if (!isStudioCar(m.car) || typeof m.skin !== 'string' || !/^[a-zA-Z0-9_-]{0,60}$/.test(m.skin)) return null;
+      if ((!isStudioCar(m.car) && !isExpansionCar(m.car)) || typeof m.skin !== 'string' || !/^[a-zA-Z0-9_-]{0,60}$/.test(m.skin)) return null;
       const design = m.design === null ? null : parsePaint(m.design);
       if (m.design !== null && (!design || design.car !== m.car)) return null;
       return {type:'appearance', car:m.car, skin:m.skin, design};

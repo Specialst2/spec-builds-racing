@@ -16,6 +16,7 @@ import { createGt3CarRig, gt3RigCameraAnchors } from "@/lib/gt3-car-model";
 import { disposeTree } from "@/lib/render/dispose-tree";
 import { activePaint, subscribePaint } from "./spec-builds/paint-store";
 import { cancelPaint, paintRig } from "./spec-builds/paint-atlas";
+import { isExpansionCar } from "./spec-builds/expansion";
 import { isStudioCar } from "./spec-builds/paint";
 import { setKtx2Renderer } from "@/lib/render/ktx2";
 import { Gt3DashDisplay, gt3MirrorPatches } from "@/lib/render/gt3-dash-display";
@@ -1454,7 +1455,7 @@ export class DriveSession {
       this.publish(carSetup);
       swapCarRig(car);
       prefetchSoundBank(soundFor(car).assetDir);
-      lapRecorder.setContext({ vehicle, modCar: carById(car).mod ? car : null });
+      lapRecorder.setContext({ vehicle, modCar: (carById(car).mod || carById(car).simProfile) ? car : null });
       lapDelta.reset();
       // A running race restarts from the lights with the new car
       if (raceNow().kind === "ai") {
@@ -1946,7 +1947,7 @@ export class DriveSession {
     // One connection for the page: it survives a circuit switch (which remounts this component)
     const multiplayerSync = getMultiplayerManager();
     function sharePaint() {
-      multiplayerSync.setAppearance(isStudioCar(carRigCar) ? {car:carRigCar,design:activePaint(carRigCar),skin:carSkinFor(carRigCar)?.id ?? ""} : null);
+      multiplayerSync.setAppearance((isStudioCar(carRigCar) || isExpansionCar(carRigCar)) ? {car:carRigCar,design:activePaint(carRigCar),skin:carSkinFor(carRigCar)?.id ?? ""} : null);
     }
     sharePaint();
     let previousPaint = activePaint(carRigCar);
@@ -1990,7 +1991,7 @@ export class DriveSession {
       vehicle: vehicleNow,
       driverName: settings.profile.name,
       driverCode: settings.profile.code,
-      modCar: carById(carIdNow).mod ? carIdNow : null,
+      modCar: (carById(carIdNow).mod || carById(carIdNow).simProfile) ? carIdNow : null,
     });
     this.lapRecorder = lapRecorder;
     const finalCornerStartS = finalCornerZoneStartS(track.totalLengthM, TURN_METADATA, {

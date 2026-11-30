@@ -198,7 +198,7 @@ export function subscribeBestLaps(listener: () => void): () => void {
  * as the online boards split them, so an assisted lap never replaces the pro best. Laps saved before the split (no
  * conditions) keep the old circuit|car key.
  */
-function lapKey(trackId: string, vehicle: VehicleModelId, board: string | null = null): string {
+function lapKey(trackId: string, vehicle: string, board: string | null = null): string {
   return board ? `${trackId}|${vehicle}|${board}` : `${trackId}|${vehicle}`;
 }
 
@@ -276,20 +276,20 @@ function runRequest<T>(
  * Personal-best lap for a circuit and car on a board class, or null. Without a class (or with no lap on it yet) a
  * best saved before boards were split is used, being of unknown class.
  */
-export async function loadBestLap(trackId: string, vehicle: VehicleModelId, board: string | null = null): Promise<LapRecording | null> {
+export async function loadBestLap(trackId: string, vehicle: VehicleModelId, board: string | null = null, factoryCar?: LapRecording["factoryCar"]): Promise<LapRecording | null> {
   const read = async (key: string) => {
     const raw = await runRequest("readonly", (store) => store.get(key));
     if (raw === null || raw === undefined) return null;
     const lap = validateLapRecording(raw);
-    return lap && lap.trackId === trackId && lap.vehicle === vehicle ? lap : null;
+    return lap && lap.trackId === trackId && lap.vehicle === vehicle && lap.factoryCar === factoryCar ? lap : null;
   };
   // A best saved before the 2026 Prototype was renamed sits under its old id
   const old = vehicle === "lc26" ? ("vf26" as VehicleModelId) : null; // keep-old-id
   if (board) {
-    const lap = (await read(lapKey(trackId, vehicle, board))) ?? (old ? await read(lapKey(trackId, old, board)) : null);
+    const lap = (await read(lapKey(trackId, factoryCar ?? vehicle, board))) ?? (old ? await read(lapKey(trackId, old, board)) : null);
     if (lap) return lap;
   }
-  const legacy = (await read(lapKey(trackId, vehicle))) ?? (old ? await read(lapKey(trackId, old)) : null);
+  const legacy = (await read(lapKey(trackId, factoryCar ?? vehicle))) ?? (old ? await read(lapKey(trackId, old)) : null);
   return legacy && (!board || boardOf(legacy) === null || boardOf(legacy) === board) ? legacy : null;
 }
 
@@ -299,7 +299,7 @@ export async function saveBestLapIfFaster(rec: LapRecording): Promise<boolean> {
   if (!lap) return false;
   const db = await openDb();
   if (!db) return false;
-  const key = lapKey(lap.trackId, lap.vehicle, boardOf(lap));
+  const key = lapKey(lap.trackId, lap.factoryCar ?? lap.vehicle, boardOf(lap));
   // A best saved before the 2026 Prototype was renamed counts too: a slower first lap under the new id must not hide it
   const oldKey = lap.vehicle === "lc26" ? lapKey(lap.trackId, "vf26" as VehicleModelId, boardOf(lap)) : null; // keep-old-id
   return new Promise<boolean>((resolve) => {
@@ -344,6 +344,8 @@ export function extractBestLapSummary(raw: unknown): BestLapSummary | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
   if (typeof r.trackId !== "string" || !r.trackId) return null;
+  // The circuit summary picker groups by base vehicle. Factory conversions have a dedicated personal best in-session.
+  if (r.factoryCar) return null;
   const vehicle = foldVehicleModelId(r.vehicle);
   if (!isVehicleModelId(vehicle)) return null;
   if (typeof r.lapTimeMs !== "number" || !Number.isFinite(r.lapTimeMs) || r.lapTimeMs <= 0) return null;
@@ -451,20 +453,20 @@ export async function loadBestLapByKey(key: string): Promise<LapRecording | null
 }
 
 /** Every stored personal best (for the local leaderboard), fastest first */
-export async function listBestLaps(): Promise<LapRecording[]> {
+export async function listBestLaps(factoryCar?: LapRecording["factoryCar"]): Promise<LapRecording[]> {
   const all = await runRequest<unknown[]>("readonly", (store) => store.getAll());
   if (!all) return [];
   const laps: LapRecording[] = [];
   for (const raw of all) {
     const lap = validateLapRecording(raw);
-    if (lap) laps.push(lap);
+    if (lap && lap.factoryCar === factoryCar) laps.push(lap);
   }
   return laps.sort((a, b) => a.lapTimeMs - b.lapTimeMs);
 }
 
 /** Removes the stored personal best for a circuit and car (on one board class; without one, the unsplit best) */
-export async function deleteBestLap(trackId: string, vehicle: VehicleModelId, board: string | null = null): Promise<void> {
-  const key = lapKey(trackId, vehicle, board);
+export async function deleteBestLap(trackId: string, vehicle: VehicleModelId, board: string | null = null, factoryCar?: LapRecording["factoryCar"]): Promise<void> {
+  const key = lapKey(trackId, factoryCar ?? vehicle, board);
   const res = await runRequest("readwrite", (store) => store.delete(key));
   if (res === null) return;
   patchSummaryIndex(key, null);
@@ -480,15 +482,15 @@ export async function deleteBestLap(trackId: string, vehicle: VehicleModelId, bo
 export async function saveLatestLap(rec: LapRecording): Promise<void> {
   const lap = validateLapRecording(rec);
   if (!lap) return;
-  await runRequest("readwrite", (store) => store.put(lap, lapKey(lap.trackId, lap.vehicle)), LATEST_STORE_NAME);
+  await runRequest("readwrite", (store) => store.put(lap, lapKey(lap.trackId, lap.factoryCar ?? lap.vehicle)), LATEST_STORE_NAME);
 }
 
 /** Loads the player's most recent completed lap for a track/car from the lap database */
-export async function loadLatestLap(trackId: string, vehicle: VehicleModelId): Promise<LapRecording | null> {
-  const raw = await runRequest("readonly", (store) => store.get(lapKey(trackId, vehicle)), LATEST_STORE_NAME);
+export async function loadLatestLap(trackId: string, vehicle: VehicleModelId, factoryCar?: LapRecording["factoryCar"]): Promise<LapRecording | null> {
+  const raw = await runRequest("readonly", (store) => store.get(lapKey(trackId, factoryCar ?? vehicle)), LATEST_STORE_NAME);
   if (raw === null || raw === undefined) return null;
   const lap = validateLapRecording(raw);
-  return lap && lap.trackId === trackId && lap.vehicle === vehicle ? lap : null;
+  return lap && lap.trackId === trackId && lap.vehicle === vehicle && lap.factoryCar === factoryCar ? lap : null;
 }
 
 /** m.ss.mmm, e.g. 1.23.456 for 83456 ms */

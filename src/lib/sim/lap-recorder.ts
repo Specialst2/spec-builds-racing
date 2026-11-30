@@ -1,3 +1,4 @@
+import { isExpansionCar } from "../spec-builds/expansion";
 /**
  * Records the player's laps while driving: samples the car at a fixed rate, produces the lap
  * summary (deltas, sector and corner bests) and plays recorded laps back as ghosts.
@@ -445,6 +446,7 @@ export class LapRecorder {
         return acc;
       }, []),
     };
+    if (isExpansionCar(this.modCar)) recording.factoryCar = this.modCar;
     if (this.modCar || this.trackId.startsWith("mod:")) recording.mod = true;
     if (this.lapConditions) {
       recording.conditions = { ...this.lapConditions };
@@ -710,7 +712,8 @@ export function validateLapRecording(raw: unknown): LapRecording | null {
     data,
   };
   if (conditions) out.conditions = conditions;
-  if (r.mod === true) out.mod = true;
+  if (isExpansionCar(r.factoryCar) && vehicle === "amg-gt3") out.factoryCar = r.factoryCar;
+  if (r.mod === true || out.factoryCar) out.mod = true;
   // The circuit version the lap was driven on (optional: older laps and downloaded ghosts lack it)
   if (typeof r.trackGeometry === "string" && /^[0-9a-f]{8}$/.test(r.trackGeometry)) out.trackGeometry = r.trackGeometry;
   if (finite(r.trackLengthM) && r.trackLengthM > 100 && r.trackLengthM < 100_000) out.trackLengthM = r.trackLengthM;

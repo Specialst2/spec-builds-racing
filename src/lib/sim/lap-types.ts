@@ -369,6 +369,8 @@ export interface LapSample {
 
 /** One complete lap: enough to replay it as a ghost and to check it on a leaderboard */
 export interface LapRecording {
+  /** Factory conversions with individual physics keep their own local record. */
+  factoryCar?: import("../spec-builds/expansion").ExpansionCarId;
   version: 1;
   trackId: string;
   vehicle: VehicleModelId;
@@ -439,6 +441,7 @@ export interface LapSummaryData {
 }
 
 export interface LeaderboardEntry {
+  factoryCar?: LapRecording["factoryCar"];
   name: string;
   code: string;
   lapTimeMs: number;

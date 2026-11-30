@@ -4,5 +4,10 @@
   "/cars/f12026/model/f12026.glb": "lc26",
   "/cars/lc25/model/lc25.glb": "lc25",
   "/cars/amg-gt3-evo/model/amg-gt3-evo.glb": "amg-gt3",
-  "/cars/lc-lmdh/model/lc-lmdh.glb": "lc-lmdh"
+  "/cars/lc-lmdh/model/lc-lmdh.glb": "lc-lmdh",
+  "/spec-builds/gt/newcastle-fury/body.glb": "sb-newcastle-fury",
+  "/spec-builds/gt/boxer-96rsr/body.glb": "sb-boxer-96rsr",
+  "/spec-builds/gt/cavallo-360r/body.glb": "sb-cavallo-360r",
+  "/spec-builds/gt/morley-r900/body.glb": "sb-morley-r900",
+  "/spec-builds/gt/vortex-gt/body.glb": "sb-vortex-gt"
 }

@@ -1,0 +1,21 @@
+{
+  "tracks": [
+    "sb_barbagallo",
+    "sb_chang",
+    "sb_grobnik",
+    "sb_istanbul_park",
+    "sb_jeddah",
+    "sb_okayama",
+    "sb_oschersleben",
+    "sb_sachsenring",
+    "sb_spielberg",
+    "sb_watkins_glen"
+  ],
+  "cars": [
+    "sb-newcastle-fury",
+    "sb-boxer-96rsr",
+    "sb-cavallo-360r",
+    "sb-morley-r900",
+    "sb-vortex-gt"
+  ]
+}

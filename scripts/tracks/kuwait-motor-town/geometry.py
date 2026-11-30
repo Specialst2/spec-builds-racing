@@ -154,7 +154,7 @@ class Scene:
             **extras,
         )
 
-    def write(self, path):
+    def write(self, path, *, lines=(), start=None, asset=None):
         nodes = []
         meshes = []
         for (name, mat), pieces in self.groups.items():
@@ -190,9 +190,26 @@ class Scene:
                 }
             nodes.append(n)
             meshes.append({"name": name, "primitives": [prim]})
-        ext = ["EXT_texture_webp"] + (["EXT_mesh_gpu_instancing"] if self.instances else [])
+        for name, points, closed in lines:
+            ids = np.arange(len(points))
+            edges = np.column_stack([ids, np.roll(ids, -1)])
+            if not closed:
+                edges = edges[:-1]
+            primitive = {
+                "mode": 1,
+                "attributes": {"POSITION": self.accessor(points, "VEC3", 5126, True)},
+                "indices": self.accessor(edges.ravel(), "SCALAR", 5125),
+            }
+            nodes.append({"name": name, "mesh": len(meshes)})
+            meshes.append({"primitives": [primitive]})
+        if start is not None:
+            position, forward = start
+            # Quaternion taking glTF +Y to the start arrow in the horizontal plane.
+            rotation = [forward[1] / np.sqrt(2), 0, -forward[0] / np.sqrt(2), 1 / np.sqrt(2)]
+            nodes.append({"name": "Track_Start", "translation": position.tolist(), "rotation": rotation})
+        ext = (["EXT_texture_webp"] if self.textures else []) + (["EXT_mesh_gpu_instancing"] if self.instances else [])
         data = {
-            "asset": {
+            "asset": asset or {
                 "version": "2.0",
                 "generator": "Spec Builds Kuwait Motor Town",
                 "copyright": "Spec Builds; map data © OpenStreetMap contributors; USGS SRTM; Poly Haven",

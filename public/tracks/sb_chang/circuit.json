@@ -1,0 +1,22 @@
+{
+  "id": "sb_chang",
+  "name": "Chang International Circuit",
+  "layout": "Grand Prix layout",
+  "country": "Thailand",
+  "city": "Buriram",
+  "lengthM": 4565.08,
+  "turns": 10,
+  "direction": "clockwise",
+  "dataUrl": "/tracks/sb_chang/track_data.json",
+  "credit": {
+    "title": "Chang International Circuit · Spec Builds edition",
+    "author": "Spec Builds · © OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/400713789",
+    "short": null,
+    "license": "ODbL 1.0 map data; original scene",
+    "licenseUrl": "https://www.openstreetmap.org/copyright",
+    "note": "Independent reconstruction. Road widths, banking, structures and timing points are approximate."
+  },
+  "type": "permanent",
+  "quality": "original"
+}

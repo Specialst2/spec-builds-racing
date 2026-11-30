@@ -44,7 +44,8 @@ const files = [
     ["model", "thumb.webp", "thumbs"].map((asset) => `cars/${folder}/${asset}`)),
   ...(await readdir("out")).filter((name) => name.startsWith("__next.") && name.endsWith(".txt")),
 ];
-const circuits = ["kuwait_motor_town", "rwanda_official", "rwanda_official_short"];
+const expansion = JSON.parse(await readFile("src/lib/spec-builds/expansion.json", "utf8"));
+const circuits = ["kuwait_motor_town", "rwanda_official", "rwanda_official_short", ...expansion.tracks];
 for (const file of [...files, ...circuits.map((id) => "tracks/" + id)]) await copy(join("out", file), file);
 run("scripts/cars/compress-car-glb.mjs", [join(stage,"cars/f12026/model/f12026.glb")]);
 run("scripts/spec-builds/compact-models.mjs", [stage]);

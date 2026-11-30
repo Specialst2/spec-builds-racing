@@ -1,0 +1,22 @@
+{
+  "id": "sb_grobnik",
+  "name": "Automotodrom Grobnik",
+  "layout": "Full circuit",
+  "country": "Croatia",
+  "city": "Rijeka",
+  "lengthM": 4159.73,
+  "turns": 16,
+  "direction": "anticlockwise",
+  "dataUrl": "/tracks/sb_grobnik/track_data.json",
+  "credit": {
+    "title": "Automotodrom Grobnik · Spec Builds edition",
+    "author": "Spec Builds · © OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/92343890",
+    "short": null,
+    "license": "ODbL 1.0 map data; original scene",
+    "licenseUrl": "https://www.openstreetmap.org/copyright",
+    "note": "Independent reconstruction. Road widths, banking, structures and timing points are approximate."
+  },
+  "type": "permanent",
+  "quality": "original"
+}
