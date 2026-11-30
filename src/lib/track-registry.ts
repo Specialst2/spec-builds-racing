@@ -159,6 +159,7 @@ const COUNTRY_REGION: Record<string, CircuitRegion> = {
   Azerbaijan: "Asia",
   "United Arab Emirates": "Middle East",
   Bahrain: "Middle East",
+  Kuwait: "Middle East",
   "Saudi Arabia": "Middle East",
   Qatar: "Middle East",
   Turkey: "Europe",

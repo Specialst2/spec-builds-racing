@@ -12,7 +12,8 @@ import { TEMPERATURE_LABEL, temperatureIn } from "@/lib/settings/units";
 import {
   defaultWeatherNodesForPreset,
   SKY_COVER_SPECS,
-  TIME_OF_DAY_HOURS,
+  presetClock,
+  type SolarSite,
   TIME_OF_DAY_LABELS,
   TIME_OF_DAY_PRESETS,
   TIME_SCALES,
@@ -48,6 +49,7 @@ export interface ConditionsPanelProps {
   conditions: SessionConditions;
   /** The time of day this circuit starts at by itself (a night race), marked on its tile */
   trackTimeOfDay?: TimeOfDayId;
+  solarSite?: SolarSite;
   realism: SimRealism;
   onChangeConditions: (next: SessionConditions) => void;
   onChangeRealism: (next: SimRealism) => void;
@@ -97,6 +99,7 @@ export function trackStateLabel(waterMm: number): string {
 export const ConditionsPanel: React.FC<ConditionsPanelProps> = ({
   conditions,
   trackTimeOfDay,
+  solarSite,
   realism,
   onChangeConditions,
   onChangeRealism,
@@ -122,7 +125,7 @@ export const ConditionsPanel: React.FC<ConditionsPanelProps> = ({
   ) : roundControlled ? (
     <Badge tone="info">{tx("roundSet")}</Badge>
   ) : undefined;
-  const forecast = conditions.weatherNodes ?? defaultWeatherNodesForPreset(conditions.weather, conditions.timeOfDay, conditions.seed);
+  const forecast = conditions.weatherNodes ?? defaultWeatherNodesForPreset(conditions.weather, conditions.timeOfDay, conditions.seed, solarSite);
   const grip = conditions.surfacePreset ?? "natural";
 
   return (
@@ -205,9 +208,9 @@ export const ConditionsPanel: React.FC<ConditionsPanelProps> = ({
                 title={TIME_OF_DAY_LABELS[id]}
                 description={
                   id === trackTimeOfDay ? (
-                    tx.rich("trackOwnTime", { clock: clock(TIME_OF_DAY_HOURS[id]), time: (chunks) => <span className="lc-mono">{chunks}</span> })
+                    tx.rich("trackOwnTime", { clock: clock(presetClock(id, solarSite)), time: (chunks) => <span className="lc-mono">{chunks}</span> })
                   ) : (
-                    <span className="lc-mono">{clock(TIME_OF_DAY_HOURS[id])}</span>
+                    <span className="lc-mono">{clock(presetClock(id, solarSite))}</span>
                   )
                 }
               />

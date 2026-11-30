@@ -2034,7 +2034,7 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
    * and over the distance of the week's races (weekly challenge only; else time trial practice).
    */
   const driveChallenge = useCallback(
-    (trial: TimeTrialEvent, race: boolean) => {
+    (trial: TimeTrialEvent, race: boolean, local = false) => {
       applyTrialRules(trial);
       startSession({ kind: "practice" });
       // After the session reset, so the swap finds no replay or AI field to carry over (as a multiplayer race's)
@@ -2053,7 +2053,7 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
         // polish:A — the time trial: its fixed tyre, fuel (and baseline setup when fixedSetup is set) and road, from a flying start
         session?.setTimeTrial(
           timeTrialRules(trial.vehicle, {
-            eventId: trial.id,
+            eventId: local ? undefined : trial.id,
             fixedSetup: isPermanentChallenge(trial) && trial.fixedSetup,
           })
         );
@@ -2554,6 +2554,7 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
     conditionsPanel: {
       conditions: ownConditions,
       trackTimeOfDay,
+      solarSite: track.solarSite,
       realism: settings.realism,
       onChangeConditions: handleChangeConditions,
       onChangeRealism: handleChangeRealism,
@@ -2862,6 +2863,9 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
           careerStatus={career.status}
           trackId={trackId}
           onSelectTrack={onSelectTrack}
+          onLocalTimeTrial={trackId === "kuwait_motor_town" ? () => driveChallenge({
+            id: "kuwait-gp", permanent: true, fixedSetup: true, trackId, vehicle: "lc26", assists: "semi_pro", realism: "standard",
+          }, false, true) : undefined}
           challengePanel={
             boardOn
               ? {

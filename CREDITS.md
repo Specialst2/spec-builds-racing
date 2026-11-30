@@ -2,6 +2,10 @@
 
 LibreCorsa is an independent, non-commercial, open-source web simulator built with Next.js, React, Three.js, and the Web Audio API.
 
+## Spec Builds circuit addition
+
+Kuwait Motor Town is an independent Spec Builds reconstruction using © OpenStreetMap contributors data under ODbL 1.0, public-domain NASA/USGS terrain and CC0 Poly Haven surface scans. [Circuit asset notice and attribution](public/tracks/kuwait_motor_town/NOTICE.txt)
+
 ## Code contributors
 
 People whose pull requests are in the game (the list the home page's About section shows is `src/lib/contributors.ts`):

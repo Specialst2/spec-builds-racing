@@ -1579,6 +1579,7 @@ export class DriveSession {
     const env = createGoldenHourEnvironment(renderer, scene, {
       physicalSky: !gentle && new URLSearchParams(window.location.search).get("sky") !== "classic",
       deferPhysicalSky: true,
+      solarSite: track.solarSite,
     });
     // Rain streaks around the camera (one GPU-animated draw, hidden in the dry)
     const rainFx = createRainFx(scene);

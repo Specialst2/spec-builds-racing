@@ -234,16 +234,24 @@ export const TIME_OF_DAY_LABELS: Record<TimeOfDayId, string> = {
 // ---------------------------------------------------------------------------
 
 const DEG = Math.PI / 180;
-/** A generic near-equatorial site (Kigali is 2° S) with the sun 12° north: the circuits share one sky */
+/** Default latitude for venues without an authored geographic orientation. */
 export const LATITUDE_DEG = -2;
 const DECLINATION_DEG = 12;
 /** The look the sim was built around: the sun 14° up at bearing 127° (three.js Sky azimuth) */
 export const GOLDEN_HOUR_ELEVATION_DEG = 14;
 export const GOLDEN_HOUR_AZIMUTH_DEG = 127;
 
-/** Sun elevation (deg) and compass azimuth (deg from north toward east) at local solar time `clockH` */
-function solarAngles(clockH: number): { elevationDeg: number; compassDeg: number } {
-  const lat = LATITUDE_DEG * DEG;
+/** Geographic anchor and horizontal orientation of an authored scene. */
+export interface SolarSite {
+  latitudeDeg: number;
+  longitudeDeg: number;
+  /** Scene azimuth of geographic north, measured from +Z towards +X. */
+  northAzimuthDeg: number;
+}
+
+/** Local solar elevation and clockwise compass bearing, both in degrees. */
+function solarAngles(clockH: number, latitudeDeg = LATITUDE_DEG): { elevationDeg: number; compassDeg: number } {
+  const lat = latitudeDeg * DEG;
   const dec = DECLINATION_DEG * DEG;
   const H = (clockH - 12) * 15 * DEG;
   const sinAlt = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H);
@@ -253,19 +261,15 @@ function solarAngles(clockH: number): { elevationDeg: number; compassDeg: number
   return { elevationDeg: alt / DEG, compassDeg: ((az / DEG) % 360 + 360) % 360 };
 }
 
-/** Afternoon clock (h) at which the sun stands at the golden-hour elevation (bisection, once) */
-function solveGoldenHourClock(): number {
-  let lo = 12.5;
-  let hi = 18.5;
-  for (let i = 0; i < 60; i++) {
-    const mid = 0.5 * (lo + hi);
-    if (solarAngles(mid).elevationDeg > GOLDEN_HOUR_ELEVATION_DEG) lo = mid;
-    else hi = mid;
-  }
-  return 0.5 * (lo + hi);
+/** Afternoon solar time at a selected elevation. Clamps to the closest time in polar conditions. */
+function afternoonAtElevation(elevationDeg: number, latitudeDeg = LATITUDE_DEG): number {
+  const lat = latitudeDeg * DEG;
+  const dec = DECLINATION_DEG * DEG;
+  const cosine = (Math.sin(elevationDeg * DEG) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec));
+  return 12 + Math.acos(Math.max(-1, Math.min(1, cosine))) / (15 * DEG);
 }
 
-export const GOLDEN_HOUR_CLOCK_H = solveGoldenHourClock();
+export const GOLDEN_HOUR_CLOCK_H = afternoonAtElevation(GOLDEN_HOUR_ELEVATION_DEG);
 /** Three.js Sky azimuth of compass north (deg): a compass bearing `c` points along azimuth `AZIMUTH_OFFSET_DEG - c` */
 export const AZIMUTH_OFFSET_DEG = GOLDEN_HOUR_AZIMUTH_DEG + solarAngles(GOLDEN_HOUR_CLOCK_H).compassDeg;
 
@@ -279,10 +283,18 @@ export const TIME_OF_DAY_HOURS: Record<TimeOfDayId, number> = {
   night: 21.5,
 };
 
+export function presetClock(preset: TimeOfDayId, site?: SolarSite): number {
+  const clock = TIME_OF_DAY_HOURS[preset];
+  if (!site || !['dawn', 'golden_hour', 'dusk'].includes(preset)) return clock;
+  const afternoon = afternoonAtElevation(solarAngles(clock).elevationDeg, site.latitudeDeg);
+  return preset === 'dawn' ? 24 - afternoon : afternoon;
+}
+
 /** The sun at `clockH`: elevation (deg) and azimuth in the three.js Sky convention (deg; 0 = +Z, 90 = +X) */
-export function sunPosition(clockH: number): { elevationDeg: number; azimuthDeg: number } {
-  const a = solarAngles(clockH);
-  return { elevationDeg: a.elevationDeg, azimuthDeg: (((AZIMUTH_OFFSET_DEG - a.compassDeg) % 360) + 360) % 360 };
+export function sunPosition(clockH: number, site?: SolarSite): { elevationDeg: number; azimuthDeg: number } {
+  const a = solarAngles(clockH, site?.latitudeDeg);
+  const north = site?.northAzimuthDeg ?? AZIMUTH_OFFSET_DEG;
+  return { elevationDeg: a.elevationDeg, azimuthDeg: (((north - a.compassDeg) % 360) + 360) % 360 };
 }
 
 // ---------------------------------------------------------------------------
@@ -379,9 +391,10 @@ export const TRACK_WEATHER_NODE_SIZE_M = 600;
 export function defaultWeatherNodesForPreset(
   preset: WeatherPresetId,
   timeOfDay: TimeOfDayId = 'golden_hour',
-  seed = 1
+  seed = 1,
+  site?: SolarSite
 ): WeatherNode[] {
-  const clockH = TIME_OF_DAY_HOURS[timeOfDay] ?? GOLDEN_HOUR_CLOCK_H;
+  const clockH = presetClock(timeOfDay, site);
   const makeNode = (
     sky: SkyCoverId,
     rainChance: number,
@@ -661,7 +674,7 @@ export class WeatherState {
   public readonly lineWater = new Float64Array(WEATHER_SECTORS);
   private readonly trackLengthM: number;
 
-  constructor(trackLengthM: number, conditions: SessionConditions = DEFAULT_SESSION_CONDITIONS) {
+  constructor(trackLengthM: number, conditions: SessionConditions = DEFAULT_SESSION_CONDITIONS, private readonly solarSite?: SolarSite) {
     this.trackLengthM = Math.max(100, trackLengthM);
     this.conditions = { ...conditions };
     this.reset(conditions);
@@ -671,7 +684,7 @@ export class WeatherState {
   public reset(conditions: SessionConditions = this.conditions): void {
     this.conditions = sanitizeConditions(conditions);
     this.activeRegime = regimeOf(this.conditions);
-    this.clockH = TIME_OF_DAY_HOURS[this.conditions.timeOfDay];
+    this.clockH = presetClock(this.conditions.timeOfDay, this.solarSite);
     this.weatherS = 0;
     const nodes = this.conditions.weatherNodes;
     if (this.regime === 'schedule' && nodes) {
@@ -705,7 +718,7 @@ export class WeatherState {
       this.lineWater.fill(p.lineWater);
       this.ambientC = ambientTempC(this.clockH, this.cloudCover, this.rainIntensity);
       this.trackTempC = trackTargetTempC(this.clockH, this.cloudCover, this.rainIntensity, this.wetness);
-      const defNode = defaultWeatherNodesForPreset(this.conditions.weather, this.conditions.timeOfDay, this.conditions.seed)[0];
+      const defNode = defaultWeatherNodesForPreset(this.conditions.weather, this.conditions.timeOfDay, this.conditions.seed, this.solarSite)[0];
       this.skyCover = defNode.sky;
       this.humidityPct = defNode.humidityPct;
       this.windSpeedKmh = defNode.windSpeedKmh;
@@ -803,7 +816,7 @@ export class WeatherState {
 
   /** Sun position now */
   get sun(): { elevationDeg: number; azimuthDeg: number } {
-    return sunPosition(this.clockH);
+    return sunPosition(this.clockH, this.solarSite);
   }
 
   /** Advances the clock, the sky and the water by `dt` real seconds */

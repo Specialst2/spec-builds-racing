@@ -62,7 +62,7 @@ export class TrackEnvironment {
     conditions: SessionConditions = DEFAULT_SESSION_CONDITIONS
   ) {
     this.trackEvolution = new TrackEvolutionState(track.totalLengthM);
-    this.weather = new WeatherState(track.totalLengthM, conditions);
+    this.weather = new WeatherState(track.totalLengthM, conditions, track.solarSite);
     this.trackEvolution.baseTrackTempC = this.weather.trackTempC;
     if (conditions.surfacePreset) this.trackEvolution.reset(conditions.surfacePreset);
     if (conditions.surfaceTimeScale !== undefined) this.trackEvolution.timeScale = conditions.surfaceTimeScale;
@@ -189,8 +189,10 @@ export class TrackEnvironment {
     const standingMargin = water > 1.2 ? 0.05 * Math.min(1, (water - 1.2) / 1.4) : 0;
     // A car planning on its wet grip already corners and brakes for it
     // (A car that has the method plans on its own wet grip, whatever it returns right now)
-    if (typeof sim.aiPlanGrip === 'function') return 1 - 0.03 * wet - standingMargin;
-    return Math.min(1, Math.pow(Math.max(0.1, grip), 0.65) * (1 - 0.03 * wet - standingMargin));
+    const margin = Math.min(.45, Math.max(0, this.track.aiWetPaceMargin ?? .03));
+    const reserve = 1 - margin * wet - standingMargin;
+    if (typeof sim.aiPlanGrip === 'function') return reserve;
+    return Math.min(1, Math.pow(Math.max(0.1, grip), 0.65) * reserve);
   }
 
   /**

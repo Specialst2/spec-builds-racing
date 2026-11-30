@@ -15,6 +15,7 @@ import rawTrackJson from "../../public/tracks/rwanda_official_short/track_data.j
 import { AI_LINE_WIDTH_SCALE, brakingZoneLevel, computeSpeedProfile, createLc26ProfileCarModel } from "./sim/speed-profile";
 import { resolveSurfaceTable, type SurfaceTable, type SurfaceTableOverrides } from "./sim/track-surfaces";
 import type { SceneryCutBox } from "./scenery-cuts";
+import type { SolarSite } from "./sim/weather";
 import type { LapStretches } from "./sim/course-limits";
 import { correctedDrsZones } from "./drs-zone-fixes";
 import { tracksOwnPlanChecks } from "./sim/ai/plan-tracking";
@@ -101,6 +102,9 @@ export interface PointToPointDef {
 export const inDeadZone = (p: PointToPointDef, s: number): boolean => s > p.endS && s < p.startS;
 
 export interface BuiltTrackData {
+  solarSite?: SolarSite;
+  /** AI speed reserve on a fully wet line, calibrated with multi-car rain runs. */
+  aiWetPaceMargin?: number;
   /** Circuit id (a folder under public/tracks); absent on synthetic test tracks */
   id?: string;
   /** Set on a point-to-point course (a hill climb); absent on a circuit */
@@ -1165,6 +1169,9 @@ function rawSampleAtS(s: number): RawTrackSample {
 
 /** Optional fields newer circuits add to the metadata block */
 export interface TrackMetaExtras {
+  solarSite?: SolarSite;
+  /** AI speed reserve on a fully wet line, calibrated with multi-car rain runs. */
+  aiWetPaceMargin?: number;
   shortName?: string;
   baseAltitudeM?: number;
   /**
@@ -2328,6 +2335,8 @@ export function getActiveTrackData(numSamples = 1200): BuiltTrackData {
     noShadowMaterials,
     otherLayoutRoads: getActiveTrackMetadata().otherLayoutRoads,
     nightLighting: getActiveTrackMetadata().nightLighting,
+    solarSite: getActiveTrackMetadata().solarSite,
+    aiWetPaceMargin: getActiveTrackMetadata().aiWetPaceMargin,
     spawnGrid: [...RWANDA_SPAWN_GRID],
     samples,
     totalLengthM: totalLength,

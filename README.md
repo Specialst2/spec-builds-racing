@@ -66,6 +66,10 @@
 
 ---
 
+## Spec Builds local circuit
+
+The original 5.609 km Kuwait Motor Town Grand Prix circuit runs in this checkout. [Local launch, research and driving screenshots](docs/kuwait-motor-town/README.md)
+
 ## Download apps
 
 You can play straight in any modern browser at **[librecorsa.org](https://librecorsa.org/)**, or install an app from **[librecorsa.org/download](https://librecorsa.org/download)** / **[GitHub Releases](https://github.com/librecorsa/librecorsa/releases)**. The desktop app ([launcher/](launcher/README.md)) plays the live game when online and what it kept when offline, and updates itself. The Android app opens the live site, so game updates arrive without reinstalling.

@@ -1,3 +1,4 @@
+import type { SolarSite } from "@/lib/sim/weather";
 import * as THREE from "three";
 import { Sky } from "three/examples/jsm/objects/Sky.js";
 import { SunLight } from "three/examples/jsm/lights/SunLight.js";
@@ -637,7 +638,7 @@ export function createGoldenHourEnvironment(
    * `physicalSky`: allow the physically based sky on Medium and High (default false: the classic sky everywhere).
    * `deferPhysicalSky`: build it only after startPhysicalSky()
    */
-  options: { physicalSky?: boolean; deferPhysicalSky?: boolean } = {}
+  options: { physicalSky?: boolean; deferPhysicalSky?: boolean; solarSite?: SolarSite } = {}
 ): GoldenHourEnvironment {
   const sunDirection = sunDirectionUnit();
 
@@ -744,7 +745,7 @@ export function createGoldenHourEnvironment(
     qualityNow = quality;
     aerialAllowedNow = aerialAllowed;
     if (!physicalSky && options.physicalSky && !physicalSkyHeld && quality !== "low") {
-      physicalSky = new PhysicalSky(renderer, applySkyChoice);
+      physicalSky = new PhysicalSky(renderer, applySkyChoice, options.solarSite);
       scene.add(physicalSky.mesh);
       baker.setPhysicalSky(physicalSky.bakeMesh);
       physicalSky.setSeed(cloudSeed);

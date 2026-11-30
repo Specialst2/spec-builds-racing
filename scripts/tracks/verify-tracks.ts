@@ -221,8 +221,13 @@ for (const entry of entries) {
   const root = loadGlbGeometry(files.path, files.shared);
   const names = new Set<string>();
   root.traverse((o) => names.add(o.name));
-  for (const n of ['Track_Collider_Road', 'Track_Collider_Wall_Left', 'Track_Collider_Wall_Right', 'Track_Surface_Road']) {
-    if (!names.has(n) && !entry.id.startsWith('rwanda_official')) fail(`${entry.id}: GLB has no ${n}`);
+  for (const n of ['Track_Collider_Road', 'Track_Collider_Wall_Left', 'Track_Collider_Wall_Right']) {
+    if (!names.has(n)) fail(`${entry.id}: GLB has no ${n}`);
+  }
+  // Converted circuits supply a surface band. An original circuit can tag the drawn asphalt itself.
+  const authoredRoad = raw.metadata.mesh?.road && root.getObjectByName(raw.metadata.mesh.road);
+  if (!names.has('Track_Surface_Road') && (!authoredRoad || authoredRoad.userData.surface !== 'road')) {
+    fail(`${entry.id}: GLB has no driveable road surface`);
   }
   console.log(`      ${files.shared ? 'split pair' : 'GLB'} loaded in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   for (const car of ['lc26', 'f12026', 'gt3'] as const) {

@@ -1,0 +1,28 @@
+Kuwait Motor Town — original Grand Prix circuit
+Independent local recreation by Spec Builds. No affiliation with the venue, Tilke, the FIA or the race organizer.
+
+Geographic data © OpenStreetMap contributors, Open Database License 1.0.
+The selected coordinates, footprints and ways are provided in site.json beside this notice.
+The geographic database and its adaptations are offered under ODbL 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+https://www.openstreetmap.org/way/807928916
+
+Regional terrain from Mapzen / Tilezen on AWS. SRTM elevation data courtesy of NASA and the U.S. Geological Survey, public domain.
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+
+Asphalt Track and Asphalt Pit Lane by Dimitrios Savva, Gravel Floor 02 by Dimitrios Savva and Jenelle van Heerden, via Poly Haven (CC0).
+The builder uses the resized and toned copies credited by LibreCorsa in scripts/tracks/rwanda-official/LICENSE.md.
+https://polyhaven.com/a/asphalt_track
+https://polyhaven.com/a/asphalt_pit_lane
+https://polyhaven.com/a/gravel_floor_02
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Signage includes rasterized Aileron Regular by Sora Sagano (Dot Colon), from the subset bundled with Pillow. The foundry permits use and redistribution.
+https://dotcolon.net/fonts/aileron/
+
+Original venue modelling, procedural materials and art © Spec Builds. No separate public release licence has been selected for that artwork.
+Builder and integration source follow the repository's AGPL-3.0-or-later licence. Upstream notices and asset-specific terms continue to apply.
+The upstream vehicles in driving screenshots have their own rights. See the repository CREDITS.md and TRADEMARK.md.
+
+The original 5,609 m / 20-turn circuit is documented in Tilke's 2024 portfolio. Designer renders, race photographs, diagrams and onboard frames were consulted privately. The distributed model contains no imagery from those references or geometry from a commercial game or circuit mod.

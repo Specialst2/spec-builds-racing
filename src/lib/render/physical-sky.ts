@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { AerialPerspectiveEffect, PrecomputedTexturesGenerator, SkyMaterial } from "@takram/three-atmosphere";
 import { CloudShape, CloudShapeDetail, CloudsEffect, LocalWeather, Turbulence } from "@takram/three-clouds";
 import { Ellipsoid, Geodetic, radians } from "@takram/three-geospatial";
-import { AZIMUTH_OFFSET_DEG, LATITUDE_DEG } from "@/lib/sim/weather";
+import { AZIMUTH_OFFSET_DEG, LATITUDE_DEG, type SolarSite } from "@/lib/sim/weather";
 import { withBasePath } from "@/lib/base-path";
 import { mobileClassGpu } from "@/lib/vr/headset";
 import { patchShader, type ShaderPatch } from "./shader-patch";
@@ -39,7 +39,7 @@ import { NIGHT_CLOUD_GLOW, nightShareOfElevation, nightSkyGlsl, starShare } from
 const SKY_RADIANCE_SCALE = 6.5;
 /** Linear radiance cap of the visible sky; only the sun disc reaches it (bloom threshold is 1.1) */
 const SKY_MAX_RADIANCE = 30;
-/** Longitude of the globe anchor (deg). Only the latitude shapes the sky; this one sits by Kigali */
+/** Default globe anchor longitude for circuits without geographic metadata. */
 const ANCHOR_LONGITUDE_DEG = 30.1;
 /** Albedo of the ground below the horizon (linear sRGB), the classic bake's stand-in tarmac and grass */
 const GROUND_ALBEDO = new THREE.Color(0x3a3833);
@@ -70,13 +70,13 @@ export interface PhysicalSkyConditions {
 }
 
 /**
- * The scene's frame on the globe: scene +Y is local up, compass north lies along the three.js Sky azimuth
- * AZIMUTH_OFFSET_DEG (x = sin θ, z = cos θ). Exported for scripts/verify/verify-physical-sky.ts.
+ * The scene's frame on the globe. Scene +Y is local up. A venue may provide the azimuth of north
+ * and its position on the ellipsoid. Exported for scripts/verify/verify-physical-sky.ts.
  */
-export function sceneToECEFMatrix(result = new THREE.Matrix4()): THREE.Matrix4 {
-  const anchor = new Geodetic(radians(ANCHOR_LONGITUDE_DEG), radians(LATITUDE_DEG), 0).toECEF();
+export function sceneToECEFMatrix(result = new THREE.Matrix4(), site?: SolarSite): THREE.Matrix4 {
+  const anchor = new Geodetic(radians(site?.longitudeDeg ?? ANCHOR_LONGITUDE_DEG), radians(site?.latitudeDeg ?? LATITUDE_DEG), 0).toECEF();
   const enuToECEF = Ellipsoid.WGS84.getEastNorthUpFrame(anchor, new THREE.Matrix4());
-  const theta = THREE.MathUtils.degToRad(AZIMUTH_OFFSET_DEG);
+  const theta = THREE.MathUtils.degToRad(site?.northAzimuthDeg ?? AZIMUTH_OFFSET_DEG);
   const north = new THREE.Vector3(Math.sin(theta), 0, Math.cos(theta));
   // Compass east is a quarter turn clockwise from north: azimuth θ - 90°
   const east = new THREE.Vector3(-Math.cos(theta), 0, Math.sin(theta));
@@ -459,7 +459,7 @@ export class PhysicalSky {
   ready = false;
 
   private readonly generator: PrecomputedTexturesGenerator;
-  private readonly worldToECEF = sceneToECEFMatrix();
+  private readonly worldToECEF: THREE.Matrix4;
   private readonly sunECEF = new THREE.Vector3(0, 0, 1);
   private readonly procedural: Array<{ dispose(): void }> = [];
   private stbn: THREE.Data3DTexture | null = null;
@@ -482,7 +482,8 @@ export class PhysicalSky {
   private anyClouds = true;
   private disposed = false;
 
-  constructor(renderer: THREE.WebGLRenderer, onReady: () => void) {
+  constructor(renderer: THREE.WebGLRenderer, onReady: () => void, site?: SolarSite) {
+    this.worldToECEF = sceneToECEFMatrix(new THREE.Matrix4(), site);
     const reversedDepth = renderer.state.buffers.depth.getReversed();
     this.mesh = createSkyQuad(createSkyMaterial(true, reversedDepth));
     this.bakeMesh = createSkyQuad(createSkyMaterial(false, reversedDepth));

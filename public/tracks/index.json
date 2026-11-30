@@ -24,6 +24,28 @@
     "quality": "original"
   },
   {
+    "id": "kuwait_motor_town",
+    "name": "Kuwait Motor Town",
+    "layout": "Grand Prix circuit",
+    "country": "Kuwait",
+    "city": "Ahmadi",
+    "lengthM": 5609,
+    "turns": 20,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/kuwait_motor_town/track_data.json",
+    "type": "permanent",
+    "quality": "original",
+    "defaultTimeOfDay": "afternoon",
+    "credit": {
+      "title": "Kuwait Motor Town GP",
+      "author": "Spec Builds",
+      "url": "/tracks/kuwait_motor_town/NOTICE.txt",
+      "license": "Spec Builds original artwork; geographic data ODbL 1.0",
+      "licenseUrl": "/tracks/kuwait_motor_town/NOTICE.txt",
+      "note": "Map data © OpenStreetMap contributors. Elevation from USGS SRTM via Mapzen. Includes Poly Haven CC0 surface scans. Independent reconstruction."
+    }
+  },
+  {
     "id": "chang",
     "name": "Chang International Circuit",
     "layout": "Grand Prix layout",
