@@ -443,7 +443,7 @@
     "hide": "Jangan tampilkan lagi"
   },
   "embedded": {
-    "title": "Mainkan LibreCorsa di {site}",
+    "title": "Mainkan Spec Builds Racing di {site}",
     "body": "Situs lain sedang menampilkan game ini di dalam bingkai. {site} adalah satu-satunya situs resmi: mainkan di sana agar lap dan pengaturanmu tersimpan dan setirmu berfungsi.",
     "open": "Buka {site}"
   },
@@ -468,15 +468,15 @@
     "notNow": "Nanti saja"
   },
   "launcherUpdate": {
-    "ready": "LibreCorsa {version} siap dipasang",
+    "ready": "Spec Builds Racing {version} siap dipasang",
     "restart": "Mulai ulang untuk memperbarui",
-    "available": "LibreCorsa {version} telah dirilis",
+    "available": "Spec Builds Racing {version} telah dirilis",
     "download": "Unduh",
-    "failed": "LibreCorsa {version} gagal dipasang",
-    "restarting": "Memulai ulang LibreCorsa…",
+    "failed": "Spec Builds Racing {version} gagal dipasang",
+    "restarting": "Memulai ulang Spec Builds Racing…",
     "notBack": "LibreCorsa belum terbuka kembali. Jalankan lagi secara manual.",
-    "restartFailed": "LibreCorsa gagal dimulai ulang: {error}",
-    "confirmTitle": "Mulai ulang LibreCorsa untuk memperbarui?",
+    "restartFailed": "Spec Builds Racing gagal dimulai ulang: {error}",
+    "confirmTitle": "Mulai ulang Spec Builds Racing untuk memperbarui?",
     "confirmRestart": "Mulai ulang",
     "notNow": "Nanti saja"
   },

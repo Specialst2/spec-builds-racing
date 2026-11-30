@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:spec": "node scripts/site/build-spec-builds.mjs",
+    "deploy:spec": "npm run build:spec && wrangler deploy --config wrangler.spec-builds.jsonc",
     "postbuild": "node scripts/site/build-offline-manifest.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
@@ -24,7 +26,7 @@
     "venue-heroes": "node --disable-warning=THREE_CJS_DEPRECATED --import tsx scripts/tracks/render-venue-heroes.ts",
     "press-kit": "node --import tsx scripts/site/build-press-kit.ts",
     "home-outlines": "node --import tsx scripts/site/build-home-outlines.ts",
-    "brand": "node --import tsx scripts/site/build-brand.ts",
+    "brand": "node scripts/site/build-spec-brand.mjs",
     "i18n:status": "node --import tsx scripts/i18n/status.ts",
     "i18n:missing": "node --import tsx scripts/i18n/missing.ts",
     "i18n:merge": "node --import tsx scripts/i18n/merge.ts",

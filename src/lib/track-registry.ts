@@ -310,7 +310,7 @@ export function loadStoredTrackId(): string {
   } catch {
     // Storage unavailable
   }
-  return DEFAULT_TRACK_ID;
+  return "kuwait_motor_town";
 }
 
 function storeTrackId(id: string): void {

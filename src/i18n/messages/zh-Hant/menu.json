@@ -443,7 +443,7 @@
     "hide": "不再顯示"
   },
   "embedded": {
-    "title": "在 {site} 上玩 LibreCorsa",
+    "title": "在 {site} 上玩 Spec Builds Racing",
     "body": "其他網站正把本遊戲嵌在框架中顯示。{site} 是唯一的官方網站：請到那裡遊玩，你的圈速與設定才會保存，方向盤也才能正常運作。",
     "open": "開啟 {site}"
   },
@@ -468,15 +468,15 @@
     "notNow": "稍後再說"
   },
   "launcherUpdate": {
-    "ready": "LibreCorsa {version} 已準備就緒",
+    "ready": "Spec Builds Racing {version} 已準備就緒",
     "restart": "重新啟動以更新",
-    "available": "LibreCorsa {version} 已發佈",
+    "available": "Spec Builds Racing {version} 已發佈",
     "download": "下載",
-    "failed": "無法安裝 LibreCorsa {version}",
-    "restarting": "正在重新啟動 LibreCorsa……",
+    "failed": "無法安裝 Spec Builds Racing {version}",
+    "restarting": "正在重新啟動 Spec Builds Racing……",
     "notBack": "LibreCorsa 尚未重新開啟，請手動再次啟動。",
-    "restartFailed": "無法重新啟動 LibreCorsa：{error}",
-    "confirmTitle": "要重新啟動 LibreCorsa 以安裝更新嗎？",
+    "restartFailed": "無法重新啟動 Spec Builds Racing：{error}",
+    "confirmTitle": "要重新啟動 Spec Builds Racing 以安裝更新嗎？",
     "confirmRestart": "重新啟動",
     "notNow": "稍後再說"
   },

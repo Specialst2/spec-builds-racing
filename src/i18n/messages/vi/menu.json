@@ -443,7 +443,7 @@
     "hide": "Không hiện lại"
   },
   "embedded": {
-    "title": "Chơi LibreCorsa trên {site}",
+    "title": "Chơi Spec Builds Racing trên {site}",
     "body": "Một trang web khác đang hiển thị trò chơi trong khung. {site} là trang chính thức duy nhất: hãy chơi ở đó để lưu vòng chạy và cài đặt, và để vô lăng hoạt động.",
     "open": "Mở {site}"
   },
@@ -468,15 +468,15 @@
     "notNow": "Để sau"
   },
   "launcherUpdate": {
-    "ready": "LibreCorsa {version} đã sẵn sàng",
+    "ready": "Spec Builds Racing {version} đã sẵn sàng",
     "restart": "Khởi động lại để cập nhật",
-    "available": "Đã có LibreCorsa {version}",
+    "available": "Đã có Spec Builds Racing {version}",
     "download": "Tải xuống",
-    "failed": "Không thể cài đặt LibreCorsa {version}",
-    "restarting": "Đang khởi động lại LibreCorsa…",
+    "failed": "Không thể cài đặt Spec Builds Racing {version}",
+    "restarting": "Đang khởi động lại Spec Builds Racing…",
     "notBack": "LibreCorsa không tự mở lại. Hãy khởi chạy lại ứng dụng.",
-    "restartFailed": "Không thể khởi động lại LibreCorsa: {error}",
-    "confirmTitle": "Khởi động lại LibreCorsa để cập nhật?",
+    "restartFailed": "Không thể khởi động lại Spec Builds Racing: {error}",
+    "confirmTitle": "Khởi động lại Spec Builds Racing để cập nhật?",
     "confirmRestart": "Khởi động lại",
     "notNow": "Để sau"
   },

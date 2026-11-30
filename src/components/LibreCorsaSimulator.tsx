@@ -21,6 +21,7 @@ import { collectReportFacts } from "@/lib/diagnostics/report-facts";
 import type { ReportFacts } from "@/lib/diagnostics/report-details";
 import { carMaker, circuitMaker } from "@/lib/modders";
 import { isStoreBuild } from "@/lib/store-mode";
+import { SPEC_BUILDS_RELEASE } from "@/lib/hosted-content";
 import { isRegular, markShown, markThanked, OWN_KEY, OWN_MAKER, promptFor, readPromptState, recordDriveDay, writePromptState, type PromptItem } from "@/lib/support-prompt";
 import { withBasePath } from "@/lib/base-path";
 import {
@@ -2393,7 +2394,7 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
     const read = readPromptState(store);
     const state = recordDriveDay(read, driveTime.current.ms, now);
     // My own line, under the modders', for regular players (support-prompt.ts): it opens the support page
-    const own: PromptItem | null = isRegular(state, getAccountState().account !== null)
+    const own: PromptItem | null = !SPEC_BUILDS_RELEASE && isRegular(state, getAccountState().account !== null)
       ? { key: OWN_KEY, kind: "game", title: OWN_MAKER, maker: OWN_MAKER, role: "Game", support: { url: withBasePath("/support"), via: OWN_MAKER } }
       : null;
     const note = promptFor(items, driveTime.current.ms, state, now, own);

@@ -4,7 +4,8 @@
  * just what it has, and the deploy (`.github/workflows/deploy-pages.yml`) sets `NEXT_PUBLIC_HOSTED_CONTENT=1` to list
  * everything. Set it in `.env.local` too if you have the hosted files in `public/` (they are gitignored).
  */
-export const HOSTED_CONTENT = process.env.NEXT_PUBLIC_HOSTED_CONTENT === "1";
+export const SPEC_BUILDS_RELEASE = process.env.NEXT_PUBLIC_SPEC_BUILDS_RELEASE === "1";
+export const HOSTED_CONTENT = !SPEC_BUILDS_RELEASE && process.env.NEXT_PUBLIC_HOSTED_CONTENT === "1";
 
 /** The cars in the repository: both F1 prototypes ship with their models and sound banks */
 export const REPO_CAR_IDS: ReadonlySet<string> = new Set(["lc26", "lc25"]);

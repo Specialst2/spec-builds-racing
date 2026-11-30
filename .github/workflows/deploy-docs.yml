@@ -23,6 +23,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.repository == 'librecorsa/librecorsa'
     runs-on: ubuntu-latest
     defaults:
       run:

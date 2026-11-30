@@ -61,6 +61,7 @@ import { useBestLapSummaries } from "@/lib/sim/use-best-laps";
 import { TIME_OF_DAY_LABELS, WEATHER_LABELS } from "@/lib/sim/weather";
 import { LibreCorsaLogo } from "@/components/ui/LibreCorsaLogo";
 import { AI_SKILL_DEFAULT, aiSkillLabel } from "@/lib/sim/ai-tuning";
+import { SPEC_BUILDS_RELEASE } from "@/lib/hosted-content";
 import { DOCS_URL, REPO_URL, TAKEDOWN_URL } from "@/lib/site";
 import { HOSTED_CONTENT } from "@/lib/hosted-content";
 import { useStoreBuild } from "@/lib/use-store-build";
@@ -300,7 +301,8 @@ const Credits: React.FC = () => {
   const tx = useTranslations("menu.credits");
   return (
     <div className="flex flex-col gap-4.5">
-      <p className="m-0 max-w-[760px] text-[18px] leading-snug font-semibold text-lc-chalk sm:text-[20px]">{tx("intro")}</p>
+      <p className="m-0 max-w-[760px] text-[18px] leading-snug font-semibold text-lc-chalk sm:text-[20px]">{SPEC_BUILDS_RELEASE ? "Spec Builds Racing is based on LibreCorsa by Alp Yalay and contributors. This edition includes Kuwait Motor Town, both RISE layouts and two Formula cars." : tx("intro")}</p>
+      {SPEC_BUILDS_RELEASE && <a href={withBasePath("/credits")} target="_blank" rel="noreferrer" className={linkClass}>Release credits and source code</a>}
 
       <ModderSupport />
 
@@ -933,7 +935,7 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
       run: () => openPanel("request"),
     },
     // The support page (src/app/support), in a new tab; not in the Android app (store-mode.ts)
-    ...(storeBuild
+    ...(storeBuild || SPEC_BUILDS_RELEASE
       ? []
       : [{ id: "support", label: t("support"), icon: "support" as const, href: withBasePath("/support") }]),
     {
@@ -1376,7 +1378,7 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
             <div className="flex shrink-0 items-center gap-x-5 text-[13px] font-semibold">
               {(
                 [
-                  ["press", t("press"), withBasePath("/press")],
+                  ...(SPEC_BUILDS_RELEASE ? [["credits", t("credits"), withBasePath("/credits")] as const] : [["press", t("press"), withBasePath("/press")] as const]),
                   ["privacy", t("privacy"), withBasePath("/privacy")],
                   ["docs", t("docs"), DOCS_URL],
                   ["github", "GitHub", REPO_URL],

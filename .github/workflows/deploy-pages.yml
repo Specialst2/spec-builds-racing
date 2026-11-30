@@ -49,6 +49,7 @@ jobs:
         run: go vet ./... && go test -race ./...
 
   cloudflare:
+    if: github.repository == 'librecorsa/librecorsa'
     runs-on: ubuntu-latest
     needs: test
     environment:

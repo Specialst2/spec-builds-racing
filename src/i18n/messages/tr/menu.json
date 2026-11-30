@@ -443,7 +443,7 @@
     "hide": "Bir daha gösterme"
   },
   "embedded": {
-    "title": "LibreCorsa’yı {site} üzerinde oyna",
+    "title": "Spec Builds Racing’yı {site} üzerinde oyna",
     "body": "Başka bir web sitesi oyunu bir çerçeve içinde gösteriyor. Tek resmi site {site}: turlarının ve ayarlarının kaydedilmesi ve direksiyonunun çalışması için orada oyna.",
     "open": "{site} sitesini aç"
   },
@@ -468,15 +468,15 @@
     "notNow": "Şimdi değil"
   },
   "launcherUpdate": {
-    "ready": "LibreCorsa {version} hazır",
+    "ready": "Spec Builds Racing {version} hazır",
     "restart": "Güncellemek için yeniden başlat",
-    "available": "LibreCorsa {version} yayımlandı",
+    "available": "Spec Builds Racing {version} yayımlandı",
     "download": "İndir",
-    "failed": "LibreCorsa {version} kurulamadı",
-    "restarting": "LibreCorsa yeniden başlatılıyor…",
+    "failed": "Spec Builds Racing {version} kurulamadı",
+    "restarting": "Spec Builds Racing yeniden başlatılıyor…",
     "notBack": "LibreCorsa geri gelmedi. Yeniden başlat.",
-    "restartFailed": "LibreCorsa yeniden başlatılamadı: {error}",
-    "confirmTitle": "Güncelleme için LibreCorsa yeniden başlatılsın mı?",
+    "restartFailed": "Spec Builds Racing yeniden başlatılamadı: {error}",
+    "confirmTitle": "Güncelleme için Spec Builds Racing yeniden başlatılsın mı?",
     "confirmRestart": "Yeniden başlat",
     "notNow": "Şimdi değil"
   },

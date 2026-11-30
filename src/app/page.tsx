@@ -1,5 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import PlayPage from "./play/page";
+import { SPEC_BUILDS_RELEASE } from "@/lib/hosted-content";
 import { HomeHub } from "@/components/home/HomeHub";
 import type { HomeData, HomeLivery, HomeVenueHero, WhatsNewDay } from "@/components/home/home-data";
 import { withBasePath } from "@/lib/base-path";
@@ -108,6 +110,7 @@ function boardCarsByVehicle(): Map<VehicleModelId, CarDefinition[]> {
 
 /** The home page: the game's circuits, cars and press, with Drive into the game at /play */
 export default function HomePage() {
+  if (SPEC_BUILDS_RELEASE) return <PlayPage />;
   const missing = CIRCUIT_VENUES.flatMap((v) => v.layouts.filter((t) => !OUTLINES[t.id]).map((t) => t.id));
   if (missing.length) console.warn(`Home page: no outline for ${missing.join(", ")} (npm run home-outlines)`);
   const articles = coverage();

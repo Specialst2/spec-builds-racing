@@ -19,6 +19,7 @@ import { DISTANCE_LABEL, distanceIn } from "@/lib/settings/units";
 import { carById, type CarId } from "@/lib/cars/car-registry";
 import { supportLabel } from "@/lib/modder-support";
 import { carMaker, circuitMaker, GAME_MAKER } from "@/lib/modders";
+import { REPO_URL, SITE_NAME } from "@/lib/site";
 import { useStoreBuild } from "@/lib/use-store-build";
 
 type LoadingTranslator = ReturnType<typeof useTranslations<"menu.loading">>;
@@ -111,6 +112,7 @@ const MakersLines: React.FC<{ trackId: string; trackName: string; carId: CarId }
           </li>
         ))}
       </ul>
+      <a href={REPO_URL} target="_blank" rel="noreferrer" className="w-fit text-sm text-lc-fog underline">{SITE_NAME} · Source code</a>
       {anySupport ? (
         <p className="m-0 flex items-start gap-1.5 text-[13px] leading-snug text-lc-fog short:hidden">
           <Icon name="support" className="mt-px shrink-0 text-lc-volt" />

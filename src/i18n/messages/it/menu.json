@@ -443,7 +443,7 @@
     "hide": "Non mostrare più"
   },
   "embedded": {
-    "title": "Gioca a LibreCorsa su {site}",
+    "title": "Gioca a Spec Builds Racing su {site}",
     "body": "Un altro sito sta mostrando il gioco in un riquadro. {site} è l’unico sito ufficiale: gioca lì per salvare giri e impostazioni e far funzionare il volante.",
     "open": "Apri {site}"
   },
@@ -468,15 +468,15 @@
     "notNow": "Non ora"
   },
   "launcherUpdate": {
-    "ready": "LibreCorsa {version} è pronta",
+    "ready": "Spec Builds Racing {version} è pronta",
     "restart": "Riavvia per aggiornare",
-    "available": "LibreCorsa {version} è disponibile",
+    "available": "Spec Builds Racing {version} è disponibile",
     "download": "Scarica",
-    "failed": "Impossibile installare LibreCorsa {version}",
-    "restarting": "Riavvio di LibreCorsa…",
+    "failed": "Impossibile installare Spec Builds Racing {version}",
+    "restarting": "Riavvio di Spec Builds Racing…",
     "notBack": "LibreCorsa non è ripartita. Avviala di nuovo.",
-    "restartFailed": "Impossibile riavviare LibreCorsa: {error}",
-    "confirmTitle": "Riavviare LibreCorsa per l’aggiornamento?",
+    "restartFailed": "Impossibile riavviare Spec Builds Racing: {error}",
+    "confirmTitle": "Riavviare Spec Builds Racing per l’aggiornamento?",
     "confirmRestart": "Riavvia",
     "notNow": "Non ora"
   },

@@ -443,7 +443,7 @@
     "hide": "Nicht mehr anzeigen"
   },
   "embedded": {
-    "title": "Spiel LibreCorsa auf {site}",
+    "title": "Spiel Spec Builds Racing auf {site}",
     "body": "Eine andere Website zeigt das Spiel in einem Rahmen. {site} ist die einzige offizielle Seite: Spiel dort, damit deine Runden und Einstellungen gespeichert werden und dein Lenkrad funktioniert.",
     "open": "{site} öffnen"
   },
@@ -468,15 +468,15 @@
     "notNow": "Nicht jetzt"
   },
   "launcherUpdate": {
-    "ready": "LibreCorsa {version} ist bereit",
+    "ready": "Spec Builds Racing {version} ist bereit",
     "restart": "Für Update neu starten",
-    "available": "LibreCorsa {version} ist da",
+    "available": "Spec Builds Racing {version} ist da",
     "download": "Herunterladen",
-    "failed": "LibreCorsa {version} konnte nicht installiert werden",
-    "restarting": "LibreCorsa wird neu gestartet…",
+    "failed": "Spec Builds Racing {version} konnte nicht installiert werden",
+    "restarting": "Spec Builds Racing wird neu gestartet…",
     "notBack": "LibreCorsa ist nicht zurückgekommen. Starte es erneut.",
-    "restartFailed": "LibreCorsa konnte nicht neu starten: {error}",
-    "confirmTitle": "LibreCorsa für das Update neu starten?",
+    "restartFailed": "Spec Builds Racing konnte nicht neu starten: {error}",
+    "confirmTitle": "Spec Builds Racing für das Update neu starten?",
     "confirmRestart": "Neu starten",
     "notNow": "Nicht jetzt"
   },

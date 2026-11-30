@@ -443,7 +443,7 @@
     "hide": "عدم الإظهار مجددًا"
   },
   "embedded": {
-    "title": "العب LibreCorsa على {site}",
+    "title": "العب Spec Builds Racing على {site}",
     "body": "يعرض موقع آخر اللعبة داخل إطار. {site} هو الموقع الرسمي الوحيد: العب هناك لتُحفظ لفّاتك وإعداداتك ويعمل مقودك.",
     "open": "افتح {site}"
   },
@@ -468,15 +468,15 @@
     "notNow": "ليس الآن"
   },
   "launcherUpdate": {
-    "ready": "LibreCorsa {version} جاهز",
+    "ready": "Spec Builds Racing {version} جاهز",
     "restart": "أعد التشغيل للتحديث",
-    "available": "صدر LibreCorsa {version}",
+    "available": "صدر Spec Builds Racing {version}",
     "download": "تنزيل",
-    "failed": "تعذّر تثبيت LibreCorsa {version}",
-    "restarting": "جارٍ إعادة تشغيل LibreCorsa…",
+    "failed": "تعذّر تثبيت Spec Builds Racing {version}",
+    "restarting": "جارٍ إعادة تشغيل Spec Builds Racing…",
     "notBack": "لم يعد LibreCorsa إلى العمل. شغّله من جديد.",
-    "restartFailed": "تعذّرت إعادة تشغيل LibreCorsa: {error}",
-    "confirmTitle": "إعادة تشغيل LibreCorsa من أجل التحديث؟",
+    "restartFailed": "تعذّرت إعادة تشغيل Spec Builds Racing: {error}",
+    "confirmTitle": "إعادة تشغيل Spec Builds Racing من أجل التحديث؟",
     "confirmRestart": "إعادة التشغيل",
     "notNow": "ليس الآن"
   },

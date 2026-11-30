@@ -6,6 +6,7 @@
  */
 import { text as tx } from "@/lib/text";
 import type { ShowMarkers } from "@/lib/show/show-timeline";
+import { SPEC_BUILDS_RELEASE } from "@/lib/hosted-content";
 import { withBasePath } from "@/lib/base-path";
 
 /** The menus, a race, the flag and after; and the career's pre-race show (its own cue, never shuffled with the rest) */
@@ -39,7 +40,7 @@ export interface MusicTrack {
 const COMMONS = "Wikimedia Commons";
 const MUSOPEN = "Musopen Kickstarter recordings (Internet Archive)";
 
-export const MUSIC_TRACKS: readonly MusicTrack[] = [
+export const MUSIC_TRACKS: readonly MusicTrack[] = SPEC_BUILDS_RELEASE ? [] : [
   // The menus: one pool for every menu screen, so a track plays on across them
   { id: "air", title: "Air on the G String", composer: "J.S. Bach", performer: "US Air Force Strings", pool: "menu", gainDb: -0.7, startS: 4.24, endS: 178.8, licence: "Public domain", source: COMMONS, opener: true },
   { id: "clair-de-lune", title: "Clair de Lune", composer: "Claude Debussy", performer: "US Air Force Band of Flight, Wright Brass", pool: "menu", gainDb: -0.1, startS: 0.6, endS: 235.4, licence: "Public domain", source: COMMONS, opener: true },
