@@ -29,6 +29,7 @@ export interface PerfRow {
   /** What the game was doing for most of it */
   phase: PerfPhase;
   fps: number;
+  onePercentLowFps?: number;
   p50: number;
   p95: number;
   max: number;
@@ -67,6 +68,7 @@ export interface PerfReportData {
   notes: readonly PerfNote[];
   durationS: number;
   startup: unknown;
+  overlay?: Record<string, number | string | null>;
 }
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -146,11 +148,15 @@ export class SessionPerfMonitor {
   private hasWorker = false;
   private device = "";
 
+  overlaySample?: () => Record<string, number | string | null>;
+
   constructor(private readonly renderer: THREE.WebGLRenderer) {}
 
   /** Whether the page asked for it (`?perf=1`) */
   static requested(): boolean {
-    return typeof window !== "undefined" && new URLSearchParams(window.location.search).get("perf") === "1";
+    if (typeof window === "undefined") return false;
+    const mode = new URLSearchParams(window.location.search).get("perf");
+    return mode === "1" || mode === "overlay";
   }
 
   private nowS(nowMs: number): number {
@@ -215,7 +221,9 @@ export class SessionPerfMonitor {
     for (const p of Object.keys(w.phases) as PerfPhase[]) if (w.phases[p] > w.phases[phase]) phase = p;
     const memory = (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory;
     const gl = this.renderer.getContext();
+    const slowest = intervals.slice(-Math.max(1, Math.ceil(intervals.length / 100)));
     this.rows.push({
+      onePercentLowFps: slowest.length ? 1000 * slowest.length / slowest.reduce((sum, ms) => sum + ms, 0) : 0,
       t: this.nowS(nowMs),
       phase,
       fps: intervals.length / activeS,
@@ -265,9 +273,14 @@ export class SessionPerfMonitor {
 
   /** The report as text, up to now; `build` the page's build id */
   report(build: string): string {
+    return formatPerfReport(this.data(build));
+  }
+
+  data(build: string): PerfReportData {
     const started = this.startedAt;
     const pad = (n: number) => String(n).padStart(2, "0");
-    return formatPerfReport({
+    return {
+      overlay: this.overlaySample?.(),
       started: `${started.getFullYear()}-${pad(started.getMonth() + 1)}-${pad(started.getDate())} ${pad(started.getHours())}:${pad(started.getMinutes())}`,
       build,
       device: this.deviceLine(),
@@ -276,6 +289,6 @@ export class SessionPerfMonitor {
       notes: this.notes,
       durationS: this.lastFrameMs < 0 ? 0 : this.nowS(this.lastFrameMs),
       startup: (window as unknown as { __lcStartupReport?: unknown }).__lcStartupReport ?? null,
-    });
+    };
   }
 }

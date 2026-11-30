@@ -1,5 +1,6 @@
 "use client";
 
+import { factoryPaint } from "@/lib/spec-builds/paint-store";
 import { CareerScreen } from "@/components/career/CareerScreen";
 import { useCareerDrive } from "@/components/career/useCareerDrive";
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -568,6 +569,7 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
       const race = session.car.telemetry.race;
       const othersStillRacing = race?.phase === "finished" && !race.resultsFinal;
       const leaveForAll = tellManager && !(isMpHostRef.current && othersStillRacing);
+      if (tellManager && !leaveForAll) getMultiplayerManager().finishFromLobby(session.race.race);
       // Off the race before the manager hears: a host's leave comes back as an abort, which must find nothing to end
       session.setRace({ kind: "practice" });
       if (leaveForAll) getMultiplayerManager().leaveRace();
@@ -710,6 +712,7 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
   );
 
   const handleLiveryChange = useCallback((livery: LiveryConfig) => {
+    factoryPaint(carIdRef.current);
     if (livery.id === "custom") {
       setSettings((prev) => ({
         ...prev,
@@ -846,12 +849,12 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
     const c = ownConditionsNow();
     getMultiplayerManager().setLobbySettings({ weather: c.weather, timeOfDay: c.timeOfDay, timeScale: c.timeScale });
   }, [restoreOwnConditionsNow, ownConditionsNow]);
-  const handleHostP2PRoom = useCallback(() => {
-    const code = getMultiplayerManager().hostRoom();
+  const handleHostP2PRoom = useCallback((password?: string) => {
+    const code = getMultiplayerManager().hostRoom(undefined,password);
     syncHostConditionsToLobby();
     return code;
   }, [syncHostConditionsToLobby]);
-  const handleJoinP2PRoom = useCallback((roomCode: string) => getMultiplayerManager().joinRoom(roomCode), []);
+  const handleJoinP2PRoom = useCallback((roomCode: string, password?: string) => getMultiplayerManager().joinRoom(roomCode,password), []);
   const handleCreateManualOffer = useCallback(() => {
     const offer = getMultiplayerManager().createManualOffer();
     syncHostConditionsToLobby();
@@ -1962,7 +1965,8 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
     mp.onRaceAbort = (id) => {
       // Aborted before it could start here (this circuit still loading): it never starts
       if (pendingRaceStart?.id === id) pendingRaceStart = null;
-      if (session && mpRaceOf(session.race)?.start.id === id) endMpRace(false);
+      const race = session && mpRaceOf(session.race);
+      if (race?.start.id === id && !race.reviewingFinalResult) endMpRace(false);
     };
     mp.onRaceFinish = (peerId, finish) => {
       if (session) mpRaceOf(session.race)?.takeFinish(peerId, finish);
@@ -2529,8 +2533,10 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
     isHost: isMpHost,
     peerStats,
     profile: settings.profile,
+    onOpenProfile: () => openSettings(phase === "title" ? "title" : "pause", "profile"),
     currentTrackId: trackId,
     currentVehicle: vehicleModel,
+    currentCarId: carId,
     vehicleLabel,
     vehiclesForClass: vehicleModelsFor,
     carsForClass: classCars,

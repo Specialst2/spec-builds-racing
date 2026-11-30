@@ -547,7 +547,7 @@ export const PauseMenu: React.FC<PauseMenuProps> = (props) => {
                     }}
                   />
                 ) : null}
-                {panel === "multiplayer" ? <MultiplayerPanel {...props} /> : null}
+                {panel === "multiplayer" ? <MultiplayerPanel {...props} onEnterPractice={onTogglePause} /> : null}
                 {panel === "leaderboard" && leaderboardPanel ? <LeaderboardPanel {...leaderboardPanel} /> : null}
                 {panel === "report" && props.reportFacts ? (
                   <RequestPanel

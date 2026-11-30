@@ -29,6 +29,7 @@
  * The host's token is a secret its browser made up: the same host coming back (a network change, the page woken up)
  * takes its room over again, while another device asking for a code in use is told it is taken.
  */
+import { handshakePassword, matchesPassword, verifier, type RoomVerifier } from "./room-password";
 import {
   buildRaceGrid,
   FALLBACK_TRACK_ID,
@@ -156,7 +157,9 @@ function cleanPeerList(raw: unknown): string[] | null {
   return out.length > 0 ? out : null;
 }
 
+
 export class RoomServer {
+  private admitting: Promise<void> = Promise.resolve();
   /** Per socket: messages in the current ten-second window (in memory: starts again when the object wakes) */
   private rates = new WeakMap<ServerSocket, { windowStartMs: number; count: number }>();
 
@@ -184,9 +187,15 @@ export class RoomServer {
     const kind: RoomKind = kindParam === "public" || url.searchParams.get("public") === "1" ? "public" : "private";
     if (role !== "host" && role !== "guest") return new Response("Bad role", { status: 400 });
     if (role === "host" && !TOKEN_RE.test(token)) return new Response("Bad token", { status: 400 });
+    const protocols = request.headers.get("Sec-WebSocket-Protocol");
+    const password = handshakePassword(protocols);
+    if (password === null) return new Response("Invalid room password encoding", {status:400});
     const pair = new workers.WebSocketPair();
-    await this.connect(role, token, pair[1], kind);
-    return new Response(null, { status: 101, webSocket: pair[0] } as ResponseInit);
+    const admission = this.admitting.then(() => this.connect(role, token, pair[1], kind, password));
+    this.admitting = admission.catch(() => {});
+    await admission;
+    const headers = protocols?.split(",").some(p=>p.trim()==="lc-room-v1") ? {"Sec-WebSocket-Protocol":"lc-room-v1"} : undefined;
+    return new Response(null, { status: 101, headers, webSocket: pair[0] } as ResponseInit);
   }
 
   private async loadRoomState(defaultKind: RoomKind = "private"): Promise<RoomSessionState> {
@@ -261,7 +270,7 @@ export class RoomServer {
   }
 
   /** Takes a new socket into the room as its host or a guest, or tells it why not and closes it */
-  async connect(role: "host" | "guest", token: string, server: ServerSocket, kind: RoomKind = "private"): Promise<void> {
+  async connect(role: "host" | "guest", token: string, server: ServerSocket, kind: RoomKind = "private", password = ""): Promise<void> {
     const refuse = (message: unknown) => {
       this.state.acceptWebSocket(server, ["refused"]);
       server.serializeAttachment({ role: "refused" } satisfies Attachment);
@@ -272,7 +281,8 @@ export class RoomServer {
     if (role === "host") {
       const current = this.state.getWebSockets(HOST_TAG).filter((ws) => attachmentOf(ws)?.role === "host");
       const owner = await this.state.storage.get<string>("hostToken");
-      if (current.length > 0 && owner !== token) return refuse({ t: "taken" });
+      const reservedUntil = await this.state.storage.get<number>("ownerReserve");
+      if ((current.length > 0 || (reservedUntil ?? 0) > Date.now()) && owner !== token) return refuse({ t: "taken" });
       // The same host back on a new socket: demote before closing so a still-listed closing socket never triggers peer_id_taken
       for (const old of current) {
         old.serializeAttachment({ role: "refused" } satisfies Attachment);
@@ -281,6 +291,9 @@ export class RoomServer {
       const freshHost = owner !== token || !(await this.state.storage.get<RoomSessionState>(STATE_KEY));
       await this.state.storage.put("hostToken", token);
       if (freshHost) {
+        if (password) await this.state.storage.put("roomVerifier",await verifier(password));
+        else await this.state.storage.delete("roomVerifier");
+        await this.state.storage.delete("kickedGuests");
         // Evict lingering guests from any prior host's room before resetting room state
         for (const ws of this.state.getWebSockets()) {
           if (attachmentOf(ws)?.role === "guest") {
@@ -301,7 +314,11 @@ export class RoomServer {
 
     const activeHostCount = this.state.getWebSockets(HOST_TAG).filter((ws) => attachmentOf(ws)?.role === "host").length;
     if (activeHostCount === 0) return refuse({ t: "nohost" });
+    const saved = await this.state.storage.get<RoomVerifier>("roomVerifier");
+    if (saved && !(await matchesPassword(password,saved))) return refuse({t:"password"});
     const guestToken = TOKEN_RE.test(token) ? token : undefined;
+    const kicked = await this.state.storage.get<string[]>("kickedGuests");
+    if (guestToken && kicked?.includes(guestToken)) return refuse({t:"kicked"});
     const activeGuests = this.state.getWebSockets().filter((ws) => attachmentOf(ws)?.role === "guest");
     const replacedGuests = guestToken
       ? activeGuests.filter((ws) => {
@@ -466,6 +483,21 @@ export class RoomServer {
     }
 
     switch (msg.t) {
+      case "kick": {
+        if (who.role !== "host" || typeof msg.peerId !== "string") return;
+        for (const guest of this.state.getWebSockets()) {
+          const a = attachmentOf(guest);
+          if (a?.role !== "guest" || a.peerId !== msg.peerId) continue;
+          if (a.token) {
+            const blocked = await this.state.storage.get<string[]>("kickedGuests") ?? [];
+            await this.state.storage.put("kickedGuests",[...new Set([...blocked,a.token])].slice(-64));
+          }
+          send(guest,{t:"kicked"});
+          await this.webSocketClose(guest,4003);
+          guest.serializeAttachment({role:"refused"} satisfies Attachment);
+        }
+        return;
+      }
       case "signal": {
         if (typeof msg.data !== "object" || msg.data === null) return;
         if (who.role === "guest") {
@@ -735,6 +767,8 @@ export class RoomServer {
         return oa !== null && oa.role !== "refused" && senderPeerId(oa) === peerId;
       });
       if (!stillOwnedElsewhere) {
+        if (who.role === "host" && await this.state.storage.get("roomVerifier"))
+          await this.state.storage.put("ownerReserve",Date.now()+60000);
         const roomState = await this.loadRoomState();
         const idx = roomState.participants.indexOf(peerId);
         if (idx >= 0) {

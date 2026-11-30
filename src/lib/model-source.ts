@@ -1,6 +1,6 @@
 import type { CarDefinition } from "@/lib/cars/car-registry";
 import { supportOf, type SupportLink } from "@/lib/modder-support";
-import { REPO_URL, SUPPORT_URL } from "@/lib/site";
+import { SUPPORT_URL, UPSTREAM_REPO_URL } from "@/lib/site";
 import type { TrackInfo } from "@/lib/track-registry";
 
 /**
@@ -33,7 +33,7 @@ const RISE_SOURCE: ModelSource = {
   authorUrl: "https://www.overtake.gg/members/khazmeister.1006084/",
   url: "https://www.overtake.gg/downloads/rise-motordrome-bugesera-rwanda.88890/",
   license: "CC BY-NC-SA 4.0",
-  licenseUrl: `${REPO_URL}/blob/main/public/tracks/rwanda_official/LICENSE.md`,
+  licenseUrl: `${UPSTREAM_REPO_URL}/blob/main/public/tracks/rwanda_official/LICENSE.md`,
   note: "Built for LibreCorsa (scripts/tracks/rwanda-official in the repository). Its trees are the acacia by evolveduk and the shrub by Natural_Disbuster, both CC BY 4.0.",
   support: { url: SUPPORT_URL, via: "Buy Me a Coffee" },
 };

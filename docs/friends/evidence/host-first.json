@@ -1,0 +1,30 @@
+{
+  "codeTested": true,
+  "reconnected": true,
+  "returnedToSameLobby": true,
+  "hostReturnedBeforeGuestFinished": true,
+  "classification": [
+    {
+      "driver": "Falcon",
+      "position": 1,
+      "laps": 1,
+      "timeS": 203.8100177326308,
+      "dnf": false
+    },
+    {
+      "driver": "Oryx",
+      "position": 2,
+      "laps": 1,
+      "timeS": 236.37776773265168,
+      "dnf": false
+    }
+  ],
+  "counts": {
+    "observedSeconds": 263.91110000002385,
+    "peakKmh": 187.76574399967362,
+    "bytes": 1432097,
+    "control": 24545,
+    "paint": 8
+  },
+  "errors": []
+}

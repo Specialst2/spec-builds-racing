@@ -1,0 +1,54 @@
+[
+  {
+    "id": "rwanda_official",
+    "last": 1.3821438523546021,
+    "travel": 5902.379866056409,
+    "crossings": 2,
+    "topKmh": 316.8125679630083,
+    "s": 1.3821438523546021,
+    "complete": true,
+    "stations": 12,
+    "hud": "Drive Spec Builds Racing\n\nDrive the original Kuwait Motor Town Grand Prix circuit in your browser. Race Formula cars, run time trials and join friends in an independent simulator based on LibreCorsa.\n\nPRACTICE\nLAP 2\nDRY\nAIR\n27°\nTRACK\n41°\nLIMITS\n0/3\n0:00.004\nLAP TIME\n \nLAST\n2:06.256\nBEST\n2:06.256\nOPTIMAL\n2:06.256\nPRED\n-:--.---\n\n0.004\nS1\n\n--\nS2\n\n--\nS3\n\nTHR\nBRK\nSTR0.0°\nABS\nTC\nSOFT\nLIFE 98%\n74°\n75°\n78°\n78°\nFUEL\n35.0\nKG\n-- LAPS\n285\nX-MODE\nKM/H\nΔ BEST LAP\n--.---\nERS · RACE\n24\n%\nDEPLOY\nTC\n5\nABS\n5\nBIAS\n56.0\nMAP\n1\n7\nELEC\nTC 5/6\nABS 5\nBB 56.0\nEXIT\nLap 1\n2:06.256",
+    "urls": [
+      "http://127.0.0.1:8791/tracks/rwanda_official/track_data.json",
+      "http://127.0.0.1:8791/tracks/rwanda_official/scenery/foliage.glb",
+      "http://127.0.0.1:8791/tracks/rwanda_official/rwanda_official.ktx2.de092d00.glb"
+    ],
+    "errors": []
+  },
+  {
+    "id": "kuwait_motor_town",
+    "last": 2.1555257881145735,
+    "travel": 5618.1593796275165,
+    "crossings": 2,
+    "topKmh": 315.871517506028,
+    "s": 2.1555257881145735,
+    "complete": true,
+    "stations": 12,
+    "hud": "Drive Spec Builds Racing\n\nDrive the original Kuwait Motor Town Grand Prix circuit in your browser. Race Formula cars, run time trials and join friends in an independent simulator based on LibreCorsa.\n\nPRACTICE\nLAP 2\nDRY\nAIR\n28°\nTRACK\n49°\nLIMITS\n0/3\n0:00.020\nLAP TIME\n \nLAST\n1:48.056\nBEST\n1:48.056\nOPTIMAL\n1:48.056\nPRED\n-:--.---\n\n0.020\nS1\n\n--\nS2\n\n--\nS3\n\nTHR\nBRK\nSTR0.1°\nABS\nTC\nSOFT\nLIFE 98%\n77°\n81°\n80°\n81°\nFUEL\n35.0\nKG\n-- LAPS\n245\nX-MODE\nKM/H\nΔ BEST LAP\n--.---\nERS · RACE\n12\n%\nDEPLOY\nTC\n5\nABS\n5\nBIAS\n56.0\nMAP\n1\n6\nELEC\nTC 5/6\nABS 5\nBB 56.0\nEXIT\nLap 1\n1:48.056",
+    "metadataDelivery": "HTTP",
+    "urls": [
+      "http://127.0.0.1:8791/tracks/kuwait_motor_town/track_data.json",
+      "http://127.0.0.1:8791/tracks/kuwait_motor_town/scenery/grandstand.glb",
+      "http://127.0.0.1:8791/tracks/kuwait_motor_town/kuwait_motor_town.glb"
+    ],
+    "errors": []
+  },
+  {
+    "id": "rwanda_official_short",
+    "last": 1.562280409201776,
+    "travel": 5347.562559124335,
+    "crossings": 2,
+    "topKmh": 304.9773168728489,
+    "s": 1.562280409201776,
+    "complete": true,
+    "stations": 12,
+    "hud": "Drive Spec Builds Racing\n\nDrive the original Kuwait Motor Town Grand Prix circuit in your browser. Race Formula cars, run time trials and join friends in an independent simulator based on LibreCorsa.\n\nPRACTICE\nLAP 2\nDRY\nAIR\n27°\nTRACK\n41°\nLIMITS\n0/3\n0:00.016\nLAP TIME\n \nLAST\n1:49.112\nBEST\n1:49.112\nOPTIMAL\n1:49.112\nPRED\n-:--.---\n\n0.016\nS1\n\n--\nS2\n\n--\nS3\n\nTHR\nBRK\nSTR0.0°\nABS\nTC\nSOFT\nLIFE 98%\n75°\n75°\n78°\n78°\nFUEL\n35.0\nKG\n-- LAPS\n286\nX-MODE\nKM/H\nΔ BEST LAP\n--.---\nERS · RACE\n18\n%\nDEPLOY\nTC\n5\nABS\n5\nBIAS\n56.0\nMAP\n1\n7\nELEC\nTC 5/6\nABS 5\nBB 56.0\nEXIT\nLap 1\n1:49.112",
+    "metadataDelivery": "embedded; HTTP copy verified",
+    "urls": [
+      "http://127.0.0.1:8791/tracks/rwanda_official/scenery/foliage.glb",
+      "http://127.0.0.1:8791/tracks/rwanda_official/rwanda_official.glb"
+    ],
+    "errors": []
+  }
+]

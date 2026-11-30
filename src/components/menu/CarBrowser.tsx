@@ -1,5 +1,6 @@
 "use client";
 
+import { StudioButton } from "@/components/spec-builds/StudioButton";
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslations } from "use-intl/react";
 import type { LiveryConfig, VehicleModelId } from "@/types/f1";
@@ -323,6 +324,7 @@ export const CarBrowser: React.FC<{
             ) : (
               <p className="lc-hint m-0">{FACTORY_LIVERY_NOTE}</p>
             )}
+            <StudioButton car={c.id}/>
             {/* The credit and its source sit at the pane's foot, against the main action, when the pane has room */}
             <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
               <span className="flex min-w-0 flex-col gap-0.5">

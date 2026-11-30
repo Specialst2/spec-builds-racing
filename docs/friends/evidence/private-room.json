@@ -1,0 +1,14 @@
+{
+  "codeTested": true,
+  "joinedThroughInvite": true,
+  "reconnected": true,
+  "reconnectedOnTrack": true,
+  "counts": {
+    "observedSeconds": 23.379400000005962,
+    "peakKmh": 51.16004480528491,
+    "bytes": 100680,
+    "control": 3104,
+    "paint": 10
+  },
+  "errors": []
+}

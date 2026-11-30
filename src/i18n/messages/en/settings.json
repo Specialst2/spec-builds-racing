@@ -317,9 +317,13 @@
     "quality": {
       "label": "Quality",
       "options": {
+        "chromebook": "Chromebook / Ultra Low",
         "low": "Low",
         "medium": "Medium",
-        "high": "High"
+        "high": "High",
+        "ultra": "Ultra",
+        "competitive": "Competitive",
+        "battery": "Battery Saver"
       },
       "details": {
         "low": "No shadows or bloom, lower res",
@@ -328,6 +332,19 @@
         "high": "Full effects",
         "highTouch": "Full effects except MSAA"
       }
+    },
+    "detail": {
+      "textures": "Circuit and car textures (next load)",
+      "shadows": "Sun shadows",
+      "reflections": "Live car reflections",
+      "antialias": "Anti-aliasing",
+      "environment": "Scenery density",
+      "distance": "Scenery draw distance",
+      "particles": "Spray and particle quality",
+      "post": "Bloom and post-processing",
+      "mirrors": "Mirror update rate",
+      "standard": "Renderer default",
+      "economy": "Reduced"
     },
     "sharpLow": {
       "label": "Sharp Low",
@@ -344,7 +361,7 @@
     },
     "fpsCap": {
       "label": "Frame rate",
-      "hint": "30 fps lowers heat on mobile",
+      "hint": "The browser synchronizes drawing to the display (VSync). Full follows its refresh rate.",
       "options": {
         "full": "Full",
         "fps30": "30 fps"

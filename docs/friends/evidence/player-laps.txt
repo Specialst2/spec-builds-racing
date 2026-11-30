@@ -1,0 +1,19 @@
+
+> librecorsa@0.2.0 verify:laps
+> node scripts/verify/run-verify.mjs driver-laps
+
+
+=== verify-driver-laps.ts ===
+PASS  LC26 assisted pace 1: lap 103.41 s, max body slip 3.2°, 0 spins, centre 0.0 m past the edge
+PASS  LC26 semi_pro pace 1: lap 103.38 s, max body slip 3.2°, 0 spins, centre 0.0 m past the edge
+PASS  LC26 pro pace 1: lap 103.33 s, max body slip 3.2°, 0 spins, centre 0.0 m past the edge
+PASS  LC26 (rigid-body) assisted pace 1: lap 103.75 s, max body slip 3.5°, 0 spins, centre 0.0 m past the edge
+PASS  LC26 (rigid-body) semi_pro pace 1: lap 103.71 s, max body slip 3.5°, 0 spins, centre 0.0 m past the edge
+PASS  LC26 (rigid-body) pro pace 1: lap 103.61 s, max body slip 3.5°, 0 spins, centre 0.0 m past the edge
+PASS  f12026-car assisted pace 1: lap 105.94 s, max body slip 4.3°, 0 spins, centre 0.0 m past the edge
+PASS  f12026-car semi_pro pace 1: lap 105.96 s, max body slip 4.3°, 0 spins, centre 0.0 m past the edge
+PASS  f12026-car pro pace 1: lap 105.95 s, max body slip 4.3°, 0 spins, centre 0.0 m past the edge
+All driver laps clean.
+--- verify-driver-laps.ts passed in 15.7s
+
+All 1 verify suite(s) passed.

@@ -800,6 +800,22 @@ export class MultiplayerRace {
     this.official = result;
   }
 
+  /** A finisher can keep reading the official classification after the host returns to the lobby. */
+  get reviewingFinalResult(): boolean {
+    return this.lapClock.finishTimeS !== null && this.official?.final === true;
+  }
+
+  /** The host can continue to classify the field from the lobby after taking the flag. */
+  advanceLobbyClassification(hostNowMs: number, peers: readonly InterpolatedPeerState[]): void {
+    const frame = this.frame(hostNowMs);
+    this.ingestPeers(peers, frame.raceTimeS);
+    this.closeResultIfDue(frame);
+  }
+
+  private closeResultIfDue(frame: MultiplayerRaceFrame): void {
+    if (this.book && !this.book.final && frame.phase === "racing" && resultDue(this.book, frame.raceTimeS * 1000)) this.publishResult(frame.raceTimeS);
+  }
+
   /** The official classification, in this game's terms: names and colours from the field, gaps from the times */
   private officialResults(field: readonly RacerProgress[], official: ResultMessage): RaceResultEntry[] {
     const byId = new Map(field.map((r) => [r.id, r]));
@@ -966,7 +982,7 @@ export class MultiplayerRace {
     }
     if (playerFinished) this.reportFinish(frame.raceTimeS);
     // A room's host: the result turns final when everyone is in, or 90 s after the first finish
-    if (this.book && !this.book.final && frame.phase === "racing" && resultDue(this.book, frame.raceTimeS * 1000)) this.publishResult(frame.raceTimeS);
+    this.closeResultIfDue(frame);
     // The official result once there is one (the player's own classification until then, and if none ever comes)
     const official = this.official;
     const officialResults = official && (playerFinished || official.final) ? this.officialResults(field, official) : null;

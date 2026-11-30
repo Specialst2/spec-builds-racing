@@ -36,11 +36,16 @@
  * that was less than 10 minutes ago (the phone is likely still warm). Changing the graphics by hand starts over too.
  */
 
+import type { DetailSettings } from "./graphics-profiles";
+
 export type GraphicsQuality = "low" | "medium" | "high";
 
 /** How the renderer is set up: the preset, and the knobs the step-down turns down on top of it */
 export interface RenderPlan {
   quality: GraphicsQuality;
+  maxPixelRatio?: number;
+  sparseScenery?: boolean;
+  shortDistance?: boolean;
   /** Multiplies the device pixel ratio after the preset's own cap */
   renderScale: number;
   /** The live car reflections (the probe); off on Low */
@@ -58,6 +63,8 @@ export interface RenderPlan {
 }
 
 export interface PlanOptions {
+  detail?: DetailSettings;
+  pixelRatioLimit?: number;
   /** Touch device (phones / tablets): disables MSAA in presets and puts resolution rungs last */
   touch?: boolean;
   /** Keep the 1.5x pixel-ratio cap on Low instead of dropping to 1x ("Sharp Low") */
@@ -77,18 +84,21 @@ export function presetPlan(quality: GraphicsQuality, renderScale: number, opts?:
   return {
     quality,
     renderScale,
-    reflections: quality !== "low",
-    msaa: !touch && quality !== "low",
-    bloom: quality === "high",
-    shadows: quality === "low" ? "off" : "full",
+    reflections: quality !== "low" && opts?.detail?.reflections !== "economy",
+    msaa: !touch && quality !== "low" && opts?.detail?.antialias !== "economy",
+    bloom: quality === "high" && opts?.detail?.post !== "economy",
+    shadows: quality === "low" ? "off" : opts?.detail?.shadows === "economy" ? "half" : "full",
+    maxPixelRatio: opts?.pixelRatioLimit,
+    sparseScenery: opts?.detail?.environment === "economy",
+    shortDistance: opts?.detail?.distance === "economy",
     sharpLow: opts?.sharpLow ?? false,
     sharpen: opts?.sharpen ?? false,
   };
 }
 
 /** The preset's cap on the device pixel ratio, before the render scale multiplies it: 1x on Low, 1.5x otherwise and on Sharp Low */
-export function pixelRatioCap(plan: Pick<RenderPlan, "quality" | "sharpLow">): number {
-  return plan.quality === "low" && !plan.sharpLow ? 1 : 1.5;
+export function pixelRatioCap(plan: Pick<RenderPlan, "quality" | "sharpLow" | "maxPixelRatio">): number {
+  return plan.maxPixelRatio ?? (plan.quality === "low" && !plan.sharpLow ? 1 : 1.5);
 }
 
 /**
@@ -412,7 +422,7 @@ let lastSession: { key: string; level: number; atMs: number } | null = null;
 
 // The Lowest resolution is part of it: a level from another floor's ladder would name another rung
 const choiceKey = (quality: GraphicsQuality, renderScale: number, opts?: PlanOptions) =>
-  `${quality}@${renderScale.toFixed(2)}${opts?.touch ? ":t" : ""}${opts?.sharpLow ? ":s" : ""}>${minScaleOf(opts).toFixed(2)}`;
+  `${quality}@${renderScale.toFixed(2)}${opts?.touch ? ":t" : ""}${opts?.sharpLow ? ":s" : ""}>${minScaleOf(opts).toFixed(2)}:${opts?.pixelRatioLimit ?? "native"}:${JSON.stringify(opts?.detail ?? {})}`;
 
 /** Where a new session starts: one rung better than the last ended, when that was recent and on the same graphics */
 export function carriedLevel(quality: GraphicsQuality, renderScale: number, nowMs: number, opts?: PlanOptions): number {

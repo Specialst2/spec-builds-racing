@@ -1,5 +1,5 @@
 import { text as t } from "@/lib/text";
-import { DOCS_URL, REPO_URL } from "./site";
+import { DOCS_URL, UPSTREAM_REPO_URL } from "./site";
 
 /**
  * The apps' downloads, each app from its own GitHub release:
@@ -77,8 +77,8 @@ export const ANDROID_RELEASE: AppRelease = {
 };
 
 export const RELEASE_LINKS = {
-  allReleasesUrl: `${REPO_URL}/releases`,
-  codeSigningPolicyUrl: `${REPO_URL}#code-signing-policy`,
+  allReleasesUrl: `${UPSTREAM_REPO_URL}/releases`,
+  codeSigningPolicyUrl: `${UPSTREAM_REPO_URL}#code-signing-policy`,
   appGuideUrl: `${DOCS_URL}/playing/downloads/`,
 } as const;
 
@@ -158,7 +158,7 @@ export const PLATFORM_DOWNLOADS: readonly PlatformDownload[] = [
 
 /** A release's own page once it is out, else the releases page (never a dead 404 link) */
 export function releasePageUrl(release: AppRelease): string {
-  return release.published ? `${REPO_URL}/releases/tag/${release.tag}` : RELEASE_LINKS.allReleasesUrl;
+  return release.published ? `${UPSTREAM_REPO_URL}/releases/tag/${release.tag}` : RELEASE_LINKS.allReleasesUrl;
 }
 
 /** Whether an artifact's button downloads the file itself: its release is out and has it */
@@ -169,7 +169,7 @@ export function isDirectDownload(artifact: DownloadArtifact, release: AppRelease
 /** The file on GitHub Releases when it is there, else the release's page or the releases page (releasePageUrl) */
 export function artifactHref(artifact: DownloadArtifact, release: AppRelease): string {
   if (!isDirectDownload(artifact, release)) return releasePageUrl(release);
-  return `${REPO_URL}/releases/download/${release.tag}/${artifact.file}`;
+  return `${UPSTREAM_REPO_URL}/releases/download/${release.tag}/${artifact.file}`;
 }
 
 /**

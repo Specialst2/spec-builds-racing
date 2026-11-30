@@ -1,13 +1,18 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "spec-builds-racing",
+  "main": "./cloudflare/spec-builds.ts",
   "compatibility_date": "2026-10-01",
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "corsa.uptimelabs.dev", "custom_domain": true }],
   "assets": {
     "directory": "./build/spec-builds",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
-  }
+  },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "RoomServer" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoomServer"] }]
 }

@@ -1,0 +1,100 @@
+{
+  "readyMs": 806,
+  "warmReadyMs": 667,
+  "warm": {
+    "responses": 103,
+    "transferBytes": 2612,
+    "cached": 99
+  },
+  "rendererMainPercent": 23.628341128926838,
+  "frames": 1859,
+  "fps": 60.00238847592642,
+  "frameP50": 16.69999999999891,
+  "frameP95": 16.700000000004366,
+  "frameP99": 16.80000000000109,
+  "over50ms": 0,
+  "drawP50": 540,
+  "drawP95": 717,
+  "resources": {
+    "Texture": 77,
+    "Buffer": 919,
+    "Program": 88
+  },
+  "gpuTimerAvailable": true,
+  "gpuSamples": 93,
+  "gpuP50Ms": 9.826624,
+  "gpuP95Ms": 19.437,
+  "heapBytes": 102616886,
+  "sameOriginBytes": 13434111,
+  "urls": [
+    [
+      "/_next/static/chunks/1kfgcmwfqhz2u.css",
+      270992
+    ],
+    [
+      "/_next/static/chunks/39_j1bdzreq0m.js",
+      229288
+    ],
+    [
+      "/_next/static/chunks/33om2u2l1wmz7.js",
+      169904
+    ],
+    [
+      "/_next/static/chunks/3uhgok0ecl0py.js",
+      162741
+    ],
+    [
+      "/_next/static/chunks/12s3x7_6ozadj.js",
+      528858
+    ],
+    [
+      "/_next/static/chunks/3h57qbp1k6wp-.js",
+      380636
+    ],
+    [
+      "/_next/static/chunks/40j86xiqzkdku.js",
+      108419
+    ],
+    [
+      "/_next/static/chunks/2-e1fkhoarclh.js",
+      165689
+    ],
+    [
+      "/_next/static/chunks/31qx4zll6tjnq.js",
+      773973
+    ],
+    [
+      "/_next/static/chunks/22518igjhkkp1.js",
+      226569
+    ],
+    [
+      "/_next/static/chunks/3s0n0-rj6-kw8.js",
+      172484
+    ],
+    [
+      "/_next/static/chunks/27e5kj3ku81on.js",
+      1235489
+    ],
+    [
+      "/_next/static/chunks/3_kcip41e8_c-.js",
+      1324440
+    ],
+    [
+      "/tracks/kuwait_motor_town/track_data.json",
+      499148
+    ],
+    [
+      "/tracks/kuwait_motor_town/scenery/grandstand.glb",
+      215404
+    ],
+    [
+      "/tracks/kuwait_motor_town/kuwait_motor_town.glb",
+      2798208
+    ],
+    [
+      "/cars/f12026/model/f12026.glb",
+      2039876
+    ]
+  ],
+  "report": "LibreCorsa performance report · 2026-11-30 21:30 · build Spec Builds local six-car race · 0:33 recorded\ndevice: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 · GPU ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version) · screen 1440x900 @1 · 10 cores · 16 GB · mouse\nnow: High · render 100% · desktop profile · sharpen off · auto quality off · no fps cap · lowered: nothing · pixel ratio 1.00 · sim worker\n\ntime   state   fps  p50   p95   max   long  work50 work95  sim/s  worker      heap   size        step\n0:10   drive    53  16.7  16.8   200     9      3    3.6      2 5.9% 40.2ms  123MB    1440x900     0\n0:20   drive    60  16.7  16.7    17     0    2.9    3.5      2 14.3% 5.6ms   98MB    1440x900     0\n0:30   drive    60  16.7  16.8    17     0    2.7    3.2      1 13.6% 2.9ms  102MB    1440x900     0\n\nfirst 30 s on track:\n{\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\",\"gpu\":\"ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)\",\"parallelShaderCompile\":true,\"rows\":[{\"second\":0,\"fps\":54,\"worstFrameMs\":67,\"over50ms\":2,\"simMs\":2,\"probeMs\":38,\"renderMs\":150,\"worstRenderMs\":49,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":12,\"newTextures\":17,\"newGeometries\":7},{\"second\":1,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":2,\"probeMs\":35,\"renderMs\":101,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":2,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":2,\"probeMs\":35,\"renderMs\":110,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":3,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":2,\"probeMs\":36,\"renderMs\":109,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":4,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":2,\"probeMs\":35,\"renderMs\":108,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":5,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":2,\"probeMs\":34,\"renderMs\":105,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":1,\"newGeometries\":1},{\"second\":6,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":2,\"probeMs\":32,\"renderMs\":98,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":7,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":1,\"probeMs\":33,\"renderMs\":98,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":8,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":2,\"probeMs\":34,\"renderMs\":98,\"worstRenderMs\":3,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":9,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":2,\"probeMs\":34,\"renderMs\":93,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":10,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":2,\"probeMs\":35,\"renderMs\":96,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":11,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":2,\"probeMs\":35,\"renderMs\":95,\"worstRenderMs\":3,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":12,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":1,\"probeMs\":36,\"renderMs\":94,\"worstRenderMs\":3,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":13,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":1,\"probeMs\":34,\"renderMs\":87,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":14,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":2,\"probeMs\":33,\"renderMs\":84,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":19},{\"second\":15,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":1,\"probeMs\":33,\"renderMs\":89,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":1},{\"second\":16,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":1,\"probeMs\":33,\"renderMs\":84,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":17,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":2,\"probeMs\":35,\"renderMs\":89,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":1},{\"second\":18,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":1,\"probeMs\":28,\"renderMs\":87,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":1},{\"second\":19,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":2,\"probeMs\":30,\"renderMs\":88,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":20,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":2,\"probeMs\":28,\"renderMs\":87,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":21,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":1,\"probeMs\":30,\"renderMs\":89,\"worstRenderMs\":3,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":22,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":1,\"probeMs\":27,\"renderMs\":86,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":23,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":1,\"probeMs\":29,\"renderMs\":87,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":24,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":1,\"probeMs\":28,\"renderMs\":87,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":25,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":2,\"probeMs\":30,\"renderMs\":88,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":26,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":1,\"probeMs\":28,\"renderMs\":86,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":27,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":1,\"probeMs\":28,\"renderMs\":84,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":28,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":2,\"probeMs\":28,\"renderMs\":83,\"worstRenderMs\":2,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0},{\"second\":29,\"fps\":60,\"worstFrameMs\":17,\"over50ms\":0,\"simMs\":2,\"probeMs\":31,\"renderMs\":100,\"worstRenderMs\":6,\"tvRaycastMs\":0,\"worstTvRaycastMs\":0,\"newPrograms\":0,\"newTextures\":0,\"newGeometries\":0}]}"
+}

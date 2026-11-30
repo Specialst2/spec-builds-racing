@@ -17,6 +17,8 @@
  * - Autonomous AI grid peers that publish 25 Hz state packets into the same dead-reckoning pipeline.
  */
 
+import { forgetPaint, rememberPaint, type Appearance } from '../spec-builds/room-paint';
+import type { MultiplayerRace } from './race-session';
 import * as THREE from 'three';
 import { text as tx } from '@/lib/text';
 import { DEFAULT_TRACK_ID } from '@/lib/track-data';
@@ -338,7 +340,7 @@ interface WebRtcPeerEntry {
 /** Host: a guest sending more control messages than this per second is flooding (state: MAX_STATE_PACKETS_PER_S) */
 const MAX_CONTROL_MESSAGES_PER_S = 20;
 /** Only these control messages are passed between guests; the lobby, start and abort come from the host alone */
-const RELAYED_CONTROL: ReadonlySet<ControlMessage['type']> = new Set(['hello', 'ready', 'ping', 'pong']);
+const RELAYED_CONTROL: ReadonlySet<ControlMessage['type']> = new Set(['hello', 'ready', 'ping', 'pong', 'appearance']);
 /** A guest follows a different host only after its own has sent no lobby for this long (ms) */
 const HOST_SILENT_MS = 8000;
 /** How long a WebRTC connection may sit in `disconnected` (often a brief ICE blip) before the peer is dropped */
@@ -346,6 +348,11 @@ const DISCONNECT_GRACE_MS = 5000;
 
 const STATE_CHANNEL = 'f1-telemetry';
 const CONTROL_CHANNEL = 'f1-control';
+
+// A queued pose is already obsolete after a few hundred ms. Reliable lobby and timing messages go on their own channel.
+const MAX_POSE_QUEUE_BYTES = 2048;
+const poseWritable = (dc: RTCDataChannel | null | undefined): dc is RTCDataChannel =>
+  !!dc && dc.readyState === 'open' && (dc.bufferedAmount ?? 0) < MAX_POSE_QUEUE_BYTES;
 
 /** The public PeerJS broker that pairs room codes (it only passes the connection offers; races run peer to peer) */
 const BROKER_URL = 'wss://0.peerjs.com/peerjs?key=peerjs';
@@ -449,7 +456,37 @@ export const DEFAULT_ROOM_COUNTDOWN_MS = 6000;
 const PREDICT_MAX_ACCEL_MS2 = 60;
 const AXIS_Y = new THREE.Vector3(0, 1, 0);
 
+
 export class MultiplayerSyncManager {
+  private appearance: Appearance | null = null;
+  private introduced = new Set<string>();
+  private roomPassword = '';
+  private reconnectAttempts = 0;
+  private get networkRoom(): boolean {
+    return this.status.mode === 'room_host' || this.status.mode === 'room_guest';
+  }
+
+  public setAppearance(next: Appearance | null): void {
+    if (this.appearance?.car === next?.car && this.appearance?.design === next?.design && this.appearance?.skin === next?.skin) return;
+    this.appearance = next;
+    if (next && !this.inScheduledRace && (this.isHost || this.hostId)) this.sendControl({ type: 'appearance', ...next });
+  }
+  public leavePrivateRoom(message = 'You left the room.'): void {
+    this.closeSignaling();
+    this.roomPassword = '';
+    this.becomeGuest();
+    this.emitStatus({ mode:'local', state:'idle', roomCode:'', statusText:message });
+  }
+  public kickGuest(id: string): void {
+    if (!this.isHost || this.inScheduledRace || !this.networkRoom || id === this.localPeerId) return;
+    const entry = [...this.rtcPeers.values()].find((peer) => peer.gamePeerId === id);
+    if (!entry) return;
+    this.sendRoomServer({ t: 'kick', peerId: id });
+    this.sendControl({ type: 'removed' }, id);
+    entry.refused = true;
+    this.dropMember(id);
+    setTimeout(()=>this.losePeer(entry),REFUSED_CLOSE_MS);
+  }
   public readonly localPeerId: string;
   private channel: BroadcastChannel | null = null;
   private ws: WebSocket | null = null;
@@ -534,6 +571,7 @@ export class MultiplayerSyncManager {
   private lapsedMembers = new Map<string, LobbyPlayer>();
   private lobbySettings: LobbySettings = withLobbyDefaults({ trackId: DEFAULT_TRACK_ID, laps: 5, collisions: 'on', carClass: 'any' });
   private activeRace: RaceStartInfo | null = null;
+  private lobbyResultKeeper: MultiplayerRace | null = null;
   /** Active private-room qualifying session (on host and guests) */
   public activeQualifying: RoomSessionInfo | null = null;
   /** Host: best valid qualifying lap (ms) per peer during `activeQualifying` */
@@ -625,7 +663,7 @@ export class MultiplayerSyncManager {
         this.channel.onmessage = (ev: MessageEvent<NetworkVehiclePacket | ControlEnvelope>) => {
           const data = ev.data as Partial<ControlEnvelope> & Partial<NetworkVehiclePacket>;
           // In a scheduled race only its server counts: another tab's lobby or cars would read as a second host
-          if (!data || typeof data !== 'object' || this.inScheduledRace) return;
+          if (!data || typeof data !== 'object' || this.inScheduledRace || this.networkRoom) return;
           if (data.ctl) {
             this.handleEnvelope(data as ControlEnvelope, null);
           } else {
@@ -666,23 +704,20 @@ export class MultiplayerSyncManager {
    */
   public static generateRoomCode(): string {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let code = '';
-    for (let i = 0; i < 6; i++) {
-      code += chars[Math.floor(Math.random() * chars.length)];
-    }
-    return code;
+    return Array.from(crypto.getRandomValues(new Uint8Array(6)), byte => chars[byte % chars.length]).join('');
   }
 
   /**
    * Hosts a serverless WebRTC P2P Room using the public PeerJS Cloud Broker (`0.peerjs.com`)
    * and Google Public STUN (`stun:stun.l.google.com:19302`).
    */
-  public hostRoom(customCode?: string): string {
+  public hostRoom(customCode?: string, password = ''): string {
     if (typeof window === 'undefined' || typeof RTCPeerConnection === 'undefined') {
       return '';
     }
     this.closeSignaling();
-    this.becomeHost();
+    this.becomeGuest();
+    this.roomPassword = password;
     const roomCode = (customCode || MultiplayerSyncManager.generateRoomCode())
       .trim()
       .toUpperCase()
@@ -694,6 +729,7 @@ export class MultiplayerSyncManager {
       state: 'signaling',
       statusText: tx('game.connection.openingRoom', { code: roomCode }),
     });
+    this.becomeHost();
     this.viaRoomServer((server) => (server ? this.connectHostServer(roomCode, 0) : this.connectHostBroker(roomCode, 0)));
     return roomCode;
   }
@@ -704,7 +740,13 @@ export class MultiplayerSyncManager {
    */
   private viaRoomServer(open: (server: boolean) => void): void {
     this.roomIce = [];
+    const needServer = process.env.NEXT_PUBLIC_SPEC_BUILDS_FRIENDS === '1' || !!this.roomPassword;
+    const unavailable = () => this.emitStatus({state:'error',roomCode:'',statusText:'The private room service is unavailable. Check the local server and try again.'});
     if (!onlineApiBase) {
+      if (needServer) {
+        unavailable();
+        return;
+      }
       this.signalVia = 'broker';
       open(false);
       return;
@@ -713,6 +755,10 @@ export class MultiplayerSyncManager {
     // Asked again now when the last read got no answer: a room opened later in the session still finds the server
     void getOnlineConfig({ fresh: true }).then((config) => {
       if (gen !== this.signalGen) return;
+      if (needServer && !config.rooms) {
+        unavailable();
+        return;
+      }
       this.signalVia = config.rooms ? 'server' : 'broker';
       open(config.rooms);
     });
@@ -755,7 +801,11 @@ export class MultiplayerSyncManager {
     this.closeSignaling();
     const url = onlineSocketUrl(path);
     if (!url) throw new Error('No room server');
-    const ws = new WebSocket(url);
+    const password = this.roomPassword;
+    const bytes = new TextEncoder().encode(password);
+    if (bytes.length > 96) throw new Error('Room password is too long');
+    const encoded = btoa(String.fromCharCode(...bytes)).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
+    const ws = password ? new WebSocket(url, ['lc-room-v1', 'pw.' + encoded]) : new WebSocket(url);
     this.signalingWs = ws;
     this.brokerHeartbeat = setInterval(() => {
       if (ws.readyState === WebSocket.OPEN) ws.send('ping');
@@ -935,7 +985,7 @@ export class MultiplayerSyncManager {
   /**
    * Joins an existing 6-character WebRTC P2P Room via the public PeerJS Cloud Broker.
    */
-  public joinRoom(rawCode: string): void {
+  public joinRoom(rawCode: string, password = ''): void {
     if (typeof window === 'undefined' || typeof RTCPeerConnection === 'undefined') {
       return;
     }
@@ -944,6 +994,8 @@ export class MultiplayerSyncManager {
 
     this.closeSignaling();
     this.becomeGuest();
+    this.roomPassword = password;
+    this.reconnectAttempts = 0;
     this.emitStatus({
       mode: 'room_guest',
       roomCode,
@@ -974,9 +1026,13 @@ export class MultiplayerSyncManager {
   /** Guest: joins a room through this site's room server, which says at once when nobody hosts the code */
   private joinRoomServer(roomCode: string): void {
     if (!this.guestToken) {
-      const bytes = new Uint8Array(18);
-      crypto.getRandomValues(bytes);
-      this.guestToken = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+      const bytes = crypto.getRandomValues(new Uint8Array(18));
+      this.guestToken = Array.from(bytes, b=>b.toString(16).padStart(2,'0')).join('');
+      try {
+        const existing = sessionStorage.getItem('spec-builds.guest-token');
+        if (existing && /^[a-f0-9]{36}$/.test(existing)) this.guestToken = existing;
+        else sessionStorage.setItem('spec-builds.guest-token',this.guestToken);
+      } catch { /* Keep the in-memory token when browser storage is disabled. */ }
     }
     let ws: WebSocket;
     try {
@@ -1029,7 +1085,13 @@ export class MultiplayerSyncManager {
           } else {
             fail(tx('game.connection.playerIdTaken'));
           }
+        } else if (msg.t === 'password') {
+          fail(this.roomPassword ? 'Incorrect room password.' : 'This room requires a password.');
+        } else if (msg.t === 'kicked') {
+          this.leavePrivateRoom();
+          this.emitStatus({ state: 'error', statusText: 'The host removed you from the room.' });
         } else if (msg.t === 'nohost') {
+          if (this.reconnectAttempts && this.scheduleGuestReconnect()) return;
           notFound();
         } else if (msg.t === 'full') {
           fail(tx('game.connection.roomFull', { code: roomCode }));
@@ -1054,7 +1116,7 @@ export class MultiplayerSyncManager {
       if (this.signalingWs !== ws) return; // Closed on purpose
       this.signalingWs = null;
       this.clearBrokerTimers();
-      if (!answered) fail(BROKER_UNREACHABLE());
+      if (!answered && !(this.reconnectAttempts && this.scheduleGuestReconnect())) fail(BROKER_UNREACHABLE());
     };
   }
 
@@ -1305,6 +1367,19 @@ export class MultiplayerSyncManager {
     this.emitPeersStatus(strictNat);
   }
 
+  private scheduleGuestReconnect(): boolean {
+    const code = this.status.roomCode;
+    if (this.status.mode !== 'room_guest' || this.signalVia !== 'server' || !code || this.reconnectAttempts >= 5) return false;
+    this.closeSignaling();
+    const delay = Math.min(8000, 700 * 2 ** this.reconnectAttempts++);
+    this.emitStatus({state:'signaling',statusText:'Connection lost. Rejoining room ' + code + '…'});
+    this.brokerRetry = setTimeout(() => {
+      this.brokerRetry = null;
+      this.joinRoomServer(code);
+    }, delay);
+    return true;
+  }
+
   /** The connection status once a peer has gone, from what is still open */
   private emitPeersStatus(strictNat: boolean): void {
     const open = this.openPeerCount();
@@ -1318,6 +1393,7 @@ export class MultiplayerSyncManager {
           : tx('game.connection.peerBlocked'),
       });
     } else if (!this.isHost) {
+      if (this.scheduleGuestReconnect()) return;
       // A guest's one connection is to its host, and nothing dials it again: say so rather than wait forever
       this.emitStatus({ state: 'error', statusText: tx('game.connection.lostHost') });
     } else if (this.status.mode === 'room_host') {
@@ -1344,8 +1420,10 @@ export class MultiplayerSyncManager {
 
   private bindControlChannel(entry: WebRtcPeerEntry, ctl: RTCDataChannel): void {
     ctl.onopen = () => {
+      this.reconnectAttempts = 0;
       // Introduce ourselves; the host answers with the lobby, a guest starts pinging
       this.sendControl(this.helloMessage());
+      if (this.appearance) this.sendControl({ type: 'appearance', ...this.appearance });
       if (this.isHost) this.broadcastLobby();
     };
     ctl.onmessage = (ev) => {
@@ -1423,18 +1501,19 @@ export class MultiplayerSyncManager {
       this.ingestPacket(pkt, false);
       // The host relays every guest's state to the other guests (star topology: guests only connect to it). The
       // cleaned packet goes on, never the raw bytes, with its slow fields when it carried them
-      if (this.isHost) this.relay(encodeState(pkt, decoded.info ? stateInfoJson(pkt) : undefined), remoteId, 'state');
+      if (this.isHost) this.relay(() => encodeState(pkt, decoded.info ? stateInfoJson(pkt) : undefined), remoteId, 'state');
     };
   }
 
   /** Host: forwards a guest's message to every other guest (only to `toPeerId` when it is addressed) */
-  private relay(serialized: string | ArrayBuffer, fromRemoteId: string, channel: 'state' | 'control', toPeerId?: string): void {
+  private relay(serialized: string | ArrayBuffer | (() => ArrayBuffer), fromRemoteId: string, channel: 'state' | 'control', toPeerId?: string): void {
     for (const entry of this.rtcPeers.values()) {
       if (entry.remoteId === fromRemoteId || entry.refused) continue;
       if (toPeerId !== undefined && entry.gamePeerId !== toPeerId) continue;
       const ch = channel === 'state' ? entry.dc : entry.ctl;
-      if (ch && ch.readyState === 'open') {
+      if (ch && ch.readyState === 'open' && (channel !== 'state' || poseWritable(ch))) {
         try {
+          if (typeof serialized === 'function') serialized = serialized();
           if (typeof serialized === 'string') ch.send(serialized);
           else ch.send(serialized);
         } catch {
@@ -1552,6 +1631,9 @@ export class MultiplayerSyncManager {
   }
 
   private becomeGuest(): void {
+    this.introduced.clear();
+    forgetPaint();
+    this.peers.clear();
     // A guest has one connection, to its host: close any left from hosting or from an earlier room
     this.closePeers();
     // Whatever race ran here (our own as host, or an old host's) is not the new host's
@@ -1587,6 +1669,7 @@ export class MultiplayerSyncManager {
 
   /** Hosts a race for the other tabs of this browser (no network needed) */
   public hostLocal(): void {
+    if (this.networkRoom) this.leavePrivateRoom();
     // A room left on the broker would keep retrying and write its own status over this one
     this.closeSignaling();
     this.emitStatus({ mode: 'local', state: 'connected', statusText: tx('game.connection.hostingTabs') });
@@ -1829,6 +1912,10 @@ export class MultiplayerSyncManager {
     if (this.isHost) this.sendControl(result);
   }
 
+  public finishFromLobby(race: MultiplayerRace): void {
+    if (this.isHost && this.activeRace?.id === race.start.id) this.lobbyResultKeeper = race;
+  }
+
   /**
    * Leaves the race in progress. The host ends it for everyone (abortRace). A guest drops out alone: the race is
    * forgotten here, and neither the host repeating its start nor its lobby puts this player back in it.
@@ -1918,6 +2005,8 @@ export class MultiplayerSyncManager {
   }
 
   private dropMember(peerId: string): void {
+    this.introduced.delete(peerId);
+    forgetPaint(peerId);
     this.lapsedMembers.delete(peerId);
     this.memberSeenMs.delete(peerId);
     if (this.members.delete(peerId)) this.broadcastLobby();
@@ -1959,13 +2048,14 @@ export class MultiplayerSyncManager {
       }
       return;
     }
-    if (this.channel) {
+    if (this.channel && !this.networkRoom) {
       try {
         this.channel.postMessage(env);
       } catch {
         // Ignore postMessage failure
       }
     }
+    if (this.rtcPeers.size === 0) return;
     const serialized = JSON.stringify(env);
     for (const entry of this.rtcPeers.values()) {
       // A refused guest hears nothing more (it was told why on its own channel)
@@ -1995,7 +2085,20 @@ export class MultiplayerSyncManager {
     if (to && to !== this.localPeerId) return;
 
     switch (msg.type) {
+      case 'appearance':
+        if (!this.inScheduledRace) rememberPaint(from, msg);
+        break;
+      case 'removed':
+        if (!this.isHost && via && from === this.hostId) {
+          this.leavePrivateRoom();
+          this.emitStatus({state:'error',statusText:'The host removed you from the room.'});
+        }
+        break;
       case 'hello':
+        if (!this.introduced.has(from) && this.introduced.size < 32) {
+          this.introduced.add(from);
+          if (this.appearance && !this.inScheduledRace) this.sendControl({type:'appearance',...this.appearance},from);
+        }
         if (this.isHost) {
           // Another version of the game (an older one says none): told so, and nothing more taken from it
           if (msg.proto !== PROTOCOL_VERSION || msg.sim !== this.simVersion()) {
@@ -2157,7 +2260,10 @@ export class MultiplayerSyncManager {
         this.onRaceAbort?.(msg.id);
         break;
       case 'finish':
-        if (this.isHost) this.onRaceFinish?.(from, msg);
+        if (this.isHost) {
+          if (this.lobbyResultKeeper?.start.id === msg.id && this.activeRace?.id === msg.id) this.lobbyResultKeeper.takeFinish(from, msg);
+          else this.onRaceFinish?.(from, msg);
+        }
         break;
       case 'result':
         // As the start: only from the host (or the race server), over the connection to it
@@ -2403,6 +2509,7 @@ export class MultiplayerSyncManager {
    * 100% Brokerless Manual SDP Offer Generator (works forever with zero servers).
    */
   public async createManualOffer(): Promise<string> {
+    if (this.networkRoom) this.leavePrivateRoom();
     if (typeof window === 'undefined' || typeof RTCPeerConnection === 'undefined') {
       return '';
     }
@@ -2735,6 +2842,36 @@ export class MultiplayerSyncManager {
     }
   }
 
+  private encodeOutboundState(packet: NetworkVehiclePacket, nowMs: number): ArrayBuffer {
+    const info = stateInfoJson(packet);
+    if (info !== this.sentInfoJson) {
+      this.sentInfoJson = info;
+      this.infoRepeats = 3;
+    }
+    const withInfo = this.infoRepeats > 0 || nowMs - this.sentInfoMs >= STATE_INFO_EVERY_MS;
+    if (withInfo) {
+      this.infoRepeats = Math.max(0, this.infoRepeats - 1);
+      this.sentInfoMs = nowMs;
+    }
+    return encodeState(packet, withInfo ? info : undefined);
+  }
+
+  /** Browser data-channel statistics are sampled only when diagnostics request them. */
+  public async transportBytes(): Promise<{ sent: number; received: number } | null> {
+    let sent = 0, received = 0, available = false;
+    for (const peer of this.rtcPeers.values()) {
+      const stats = await peer.pc.getStats();
+      stats.forEach((item) => {
+        if (item.type === 'data-channel' && typeof item.bytesSent === 'number' && typeof item.bytesReceived === 'number') {
+          available = true;
+          sent += item.bytesSent;
+          received += item.bytesReceived;
+        }
+      });
+    }
+    return available ? { sent, received } : null;
+  }
+
   /** Effective outbound car-state send rate (Hz): 20 Hz over TCP WebSocket in scheduled races, 60 Hz over WebRTC P2P */
   private activeStateSendHz(): number {
     return this.inScheduledRace ? Math.min(this.stateSendHz, this.raceServerStateSendHz) : this.stateSendHz;
@@ -2759,7 +2896,9 @@ export class MultiplayerSyncManager {
       localPacket !== null &&
       activeRule !== null &&
       !isVehicleAllowed(localPacket.vehicle ?? this.localVehicle, activeRule, { allowUnspecified: false });
-    const canSendState = !this.inScheduledRace || (this.activeRace !== null && this.raceWs?.readyState === WebSocket.OPEN);
+    const canSendState = this.inScheduledRace
+      ? this.activeRace !== null && this.raceWs?.readyState === WebSocket.OPEN
+      : !this.networkRoom || this.rtcPeers.size > 0 || this.ws?.readyState === WebSocket.OPEN;
     if (localPacket && canSendState && !localVehicleBlocked && nowMs >= this.nextSendDueMs - intervalMs / 4) {
       this.nextSendDueMs = nowMs - this.nextSendDueMs >= intervalMs ? nowMs + intervalMs : this.nextSendDueMs + intervalMs;
       // Stamped with the frame's time, the moment its pose is from; how much later it leaves goes with it, so a
@@ -2774,28 +2913,19 @@ export class MultiplayerSyncManager {
       };
       // Binary: the name, car and race progress go along when they change, and every STATE_INFO_EVERY_MS anyway (a
       // receiver keeps the last it had). A change goes in the next three packets, in case one is lost
-      const infoJson = stateInfoJson(fullPacket);
-      if (infoJson !== this.sentInfoJson) {
-        this.sentInfoJson = infoJson;
-        this.infoRepeats = 3;
-      }
-      const withInfo = this.infoRepeats > 0 || nowMs - this.sentInfoMs >= STATE_INFO_EVERY_MS;
-      if (withInfo) {
-        this.infoRepeats = Math.max(0, this.infoRepeats - 1);
-        this.sentInfoMs = nowMs;
-      }
-      const binary = encodeState(fullPacket, withInfo ? infoJson : undefined);
+      // Local tabs use structured clone. Only serialize after finding a writable binary transport.
+      let binary: ArrayBuffer | undefined;
 
       if (this.inScheduledRace) {
         // The race server passes cars on only once the race is made, so nothing is sent while waiting in its lobby
         if (this.activeRace && this.raceWs?.readyState === WebSocket.OPEN) {
           try {
-            this.raceWs.send(binary);
+            this.raceWs.send(binary ??= this.encodeOutboundState(fullPacket, nowMs));
           } catch {
             // Ignore send failure
           }
         }
-      } else if (this.channel) {
+      } else if (this.channel && !this.networkRoom) {
         try {
           this.channel.postMessage(fullPacket);
         } catch {
@@ -2810,9 +2940,9 @@ export class MultiplayerSyncManager {
         }
       }
       for (const entry of this.rtcPeers.values()) {
-        if (entry.dc && entry.dc.readyState === 'open' && !entry.refused) {
+        if (!entry.refused && poseWritable(entry.dc)) {
           try {
-            entry.dc.send(binary);
+            entry.dc.send(binary ??= this.encodeOutboundState(fullPacket, nowMs));
           } catch {
             // Ignore DataChannel send failure
           }
@@ -2848,6 +2978,17 @@ export class MultiplayerSyncManager {
       activeStates.push(buf.renderedState);
     }
 
+    const keeper = this.lobbyResultKeeper;
+    if (keeper) {
+      if (!this.isHost || this.activeRace?.id !== keeper.start.id) this.lobbyResultKeeper = null;
+      else {
+        keeper.advanceLobbyClassification(this.hostNowMs(nowMs), activeStates);
+        if (keeper.reviewingFinalResult) {
+          this.lobbyResultKeeper = null;
+          this.abortRace();
+        }
+      }
+    }
     return activeStates;
   }
 

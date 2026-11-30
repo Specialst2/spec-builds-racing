@@ -1,3 +1,4 @@
+import { factoryPaint } from "../spec-builds/paint-store";
 import { useSyncExternalStore } from "react";
 import { carById, carSkin, type CarId, type CarSkin } from "@/lib/cars/car-registry";
 import { parseModContentId } from "@/lib/mods/mod-manifest";
@@ -37,7 +38,9 @@ function all(): Record<string, string> {
 /** The skin a car wears (null for a car without skins of its own) */
 export const carSkinFor = (car: CarId): CarSkin | null => carSkin(car, all()[car]);
 
+
 export function setCarSkin(car: CarId, skinId: string): void {
+  if (carById(car).skins?.some(s=>s.id===skinId)) factoryPaint(car);
   if (!carById(car).skins?.some((s) => s.id === skinId) || all()[car] === skinId) return;
   current = { ...all(), [car]: skinId };
   try {

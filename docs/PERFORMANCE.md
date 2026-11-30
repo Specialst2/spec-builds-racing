@@ -2,6 +2,8 @@
 
 Because LibreCorsa runs directly in your browser, frame pacing and visual quality depend on your hardware, browser, and graphics configuration. This page covers requirements, graphics settings, automatic quality scaling, offline caching, and solutions for common problems.
 
+For the Spec Builds friends edition, see the [hardware profiles, measured results and benchmark guide](kmt-performance/README.md).
+
 ## System requirements
 
 - **WebGL2 with hardware acceleration:** Required by every browser. If disabled, the game displays `"3D graphics are off in your browser"`.
@@ -22,7 +24,7 @@ Configure visual quality under **Settings > Display > Graphics**.
 
 On desktop browsers, **Medium** and **High** enable MSAA anti-aliasing; on phones and tablets, MSAA stays off.
 
-- **Quality:** `Low`, `Medium`, or `High` (defaults to `High` on desktop, `Medium` on mobile).
+- **Quality:** The upstream renderer tiers are Low, Medium and High. Spec Builds also offers Chromebook / Ultra Low, Ultra, Competitive and Battery Saver. See the [edition profiles](kmt-performance/README.md).
 - **Sharp Low:** Available when **Quality** is set to `Low`. Renders Low effects at Medium internal resolution (`"Draws Low at Medium resolution"`).
 - **Render resolution:** Scales internal rendering from `50%` to `150%` in `5%` increments (`100%` default), multiplied on top of the active preset.
 - **Driver body:** Shows drivers' bodies and arms inside cars that have them (`Off` by default; helmets always render).

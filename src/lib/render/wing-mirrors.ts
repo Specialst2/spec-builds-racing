@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { sceneColorType } from "./render-target-type";
 import { planarUvGeometry } from "./planar-uv";
 import { aimMirrorCamera, fitMirrorView, reflectingGeometry, reflectingMirrorMaterial, type MirrorIsland } from "./mirror-reflection";
 
@@ -242,7 +243,7 @@ export class WingMirrors {
     }
 
     const rt = new THREE.WebGLRenderTarget(view?.width ?? RT_WIDTH, view?.height ?? RT_HEIGHT, {
-      type: THREE.HalfFloatType,
+      type: sceneColorType(renderer),
       samples: 0,
       depthBuffer: true,
     });

@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { useTranslations } from "use-intl/react";
+import { pageBuild } from "@/lib/build-id";
+import type { SessionPerfMonitor } from "@/lib/render/session-perf";
 import { Button, Card } from "@/components/ui";
 import { Icon } from "@/components/ui/icons/Icon";
 
@@ -44,13 +46,16 @@ export function PerfReportCard({ report }: { report: () => string }) {
     if (!navigator.clipboard?.writeText) return fallback();
     navigator.clipboard.writeText(text).then(() => setDone("copied"), fallback);
   };
-  const save = () => {
+  const save = (json = false) => {
     const now = new Date();
     const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
-    const url = URL.createObjectURL(new Blob([report()], { type: "text/plain" }));
+    const monitor = (window as unknown as { __lcPerfReport?: SessionPerfMonitor }).__lcPerfReport;
+    if (json && !monitor) return;
+    const data = json ? JSON.stringify(monitor!.data(pageBuild()), null, 2) : report();
+    const url = URL.createObjectURL(new Blob([data], { type: json ? "application/json" : "text/plain" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = `librecorsa-performance-${stamp}.txt`;
+    link.download = `librecorsa-performance-${stamp}.${json ? "json" : "txt"}`;
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
     setDone("saved");
@@ -65,9 +70,10 @@ export function PerfReportCard({ report }: { report: () => string }) {
         <Button variant="secondary" size="sm" icon={<Icon name={done === "copied" ? "copied" : "copy"} />} onClick={copy}>
           {done === "copied" ? tx("copied") : tx("copy")}
         </Button>
-        <Button variant="secondary" size="sm" icon={<Icon name="download" />} onClick={save}>
+        <Button variant="secondary" size="sm" icon={<Icon name="download" />} onClick={() => save()}>
           {done === "saved" ? tx("saved") : tx("saveFile")}
         </Button>
+        <Button variant="secondary" size="sm" icon={<Icon name="download" />} onClick={() => save(true)}>JSON</Button>
       </div>
     </Card>
   );

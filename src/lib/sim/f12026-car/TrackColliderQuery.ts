@@ -157,7 +157,7 @@ export interface TrackColliderBuffers {
   nz: number;
   cellStart: Uint32Array;
   cellTris: Uint32Array;
-  /** Per grid cell: -1, or the first of the k × k finer cells it is split into (`cellSplitK` holds k) */
+  /** Empty on an undivided grid. Otherwise -1 per ordinary cell or the first finer cell (`cellSplitK` holds k). */
   cellSplit: Int32Array;
   cellSplitK: Uint8Array;
   fitted: boolean;
@@ -232,12 +232,17 @@ function splitDenseCells(
   tris: Float32Array
 ): { cellStart: Uint32Array; items: Uint32Array; cellSplit: Int32Array; cellSplitK: Uint8Array } {
   const cells = grid.nx * grid.nz;
-  const cellSplit = new Int32Array(cells).fill(-1);
-  const cellSplitK = new Uint8Array(cells);
+  // A venue with no dense cells needs no subdivision tables on either physics thread.
+  let cellSplit = new Int32Array(0);
+  let cellSplitK = new Uint8Array(0);
   let leaves = cells;
   for (let c = 0; c < cells; c++) {
     const count = grid.cellStart[c + 1] - grid.cellStart[c];
     if (count <= DENSE_CELL_TRIS) continue;
+    if (cellSplit.length === 0) {
+      cellSplit = new Int32Array(cells).fill(-1);
+      cellSplitK = new Uint8Array(cells);
+    }
     const k = Math.min(SPLIT_MAX, Math.max(2, Math.ceil(Math.sqrt(count / SPLIT_CELL_TRIS))));
     cellSplit[c] = leaves;
     cellSplitK[c] = k;
@@ -1258,6 +1263,7 @@ export class TrackColliderQuery implements GroundQuery {
     const cx = Math.floor(fx);
     const cz = Math.floor(fz);
     const cell = cz * this.nx + cx;
+    if (this.cellSplit.length === 0) return cell;
     const first = this.cellSplit[cell];
     if (first < 0) return cell;
     const k = this.cellSplitK[cell];

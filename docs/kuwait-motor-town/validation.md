@@ -44,7 +44,9 @@ The Chrome runs used ANGLE Metal, a 60 Hz test display cadence and worker physic
 | Six cars, Low, 1280 × 720 viewport | 75% render scale produced a 960 × 540 drawing buffer. Four warmed windows each averaged 60 fps, with a frame p95 of 16.7–16.8 ms. |
 | Floodlit light rain, High, 1440 × 900 | Four settled 10-second driving windows averaged 60 fps, with 16.7 ms frame p95 and 2.5–2.7 ms main-thread work p95. The conditions transition included a 533 ms frame. |
 
-The final main GLB is 2,798,208 bytes and holds 264,566 triangles including collision, decals and scenery. Fourteen embedded WebP textures share materials across the venue. The 215,404-byte grandstand file supplies 16 instanced seat groups. Both files together are 2.87 MiB. The 1,122-sample track description is about 487 KiB. Browser startup also loads the vehicle and the simulator's shared assets. [Recorded performance windows](performance.txt)
+The original validation build’s main GLB is 2,798,208 bytes and holds 264,566 triangles including collision, decals and scenery. Fourteen embedded WebP textures share materials across the venue. The 215,404-byte grandstand file supplies 16 instanced seat groups. Both files together are 2.87 MiB. A later performance pass retained the 6,936 seat centres and colours in four batches and reduced the grandstand to 172,096 bytes. [Performance measurements](../kmt-performance/README.md)
+
+The 1,122-sample track description is about 487 KiB. Browser startup also loads the vehicle and the simulator's shared assets. [Recorded performance windows](performance.txt)
 
 ## Limits of validation
 

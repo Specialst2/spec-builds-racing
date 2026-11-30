@@ -1,5 +1,6 @@
 import type { SolarSite } from "@/lib/sim/weather";
 import * as THREE from "three";
+import { sceneColorType } from "./render-target-type";
 import { Sky } from "three/examples/jsm/objects/Sky.js";
 import { SunLight } from "three/examples/jsm/lights/SunLight.js";
 import { DRIVER_HEAD_LAYER, SHADOW_PROXY_LAYER } from "@/lib/render/layers";
@@ -296,8 +297,8 @@ export function applyGraphicsQuality(renderer: THREE.WebGLRenderer, postFx: Post
   if (env.physicalSky) postFx.setClouds(env.physicalSky);
   // Scenery & asphalt aggregate noise/bump off on Low (baked shading & rubber line stay); fewer instanced trees below High
   setAsphaltQuality(quality);
-  setSceneryQuality(quality);
-  setSceneryDensity(quality);
+  setSceneryQuality(plan.sparseScenery ? "low" : quality);
+  setSceneryDensity(quality, plan.sparseScenery, plan.shortDistance);
 }
 
 /** The largest pixel ratio at which the canvas still fits the GPU's largest drawing buffer and viewport */
@@ -316,10 +317,11 @@ function maxCanvasPixelRatio(renderer: THREE.WebGLRenderer): number {
 // Renderer
 // ---------------------------------------------------------------------------
 
-export function configureRenderer(renderer: THREE.WebGLRenderer): void {
+export function configureRenderer(renderer: THREE.WebGLRenderer, initialPlan?: RenderPlan): void {
   renderer.toneMapping = THREE.AgXToneMapping;
   renderer.toneMappingExposure = EXPOSURE;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  const cap = initialPlan ? pixelRatioCap(initialPlan) : 1.5;
+  renderer.setPixelRatio(Math.max(0.35, Math.min(window.devicePixelRatio || 1, cap) * (initialPlan?.renderScale ?? 1)));
   renderer.shadowMap.enabled = true;
   // PCFSoftShadowMap was removed in three r186; PCF + shadow.radius replaces it.
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -659,17 +661,17 @@ export function createGoldenHourEnvironment(
   let physicalSky: PhysicalSky | null = null;
 
   // --- Environment map (PMREM, re-baked only when the sky changes visibly) ---
-  const baker = new SkyBaker(renderer);
+  const baker = sceneColorType(renderer) === THREE.HalfFloatType ? new SkyBaker(renderer) : null;
   const skyLook = skyLookFor(GOLDEN_HOUR_SKY, {} as SkyLook);
   const skySunDir = sunDirection.clone();
   // The first bake, before the scene's lights exist: their starting values. Later bakes refresh this same texture
-  const envMap = baker.bake(
+  const envMap = baker?.bake(
     skySunDir,
     sunDirection,
     skyLook,
     { color: new THREE.Color(SUN_COLOR), intensity: SUN_INTENSITY },
     new THREE.HemisphereLight(FILL_SKY, FILL_GROUND, FILL_INTENSITY)
-  );
+  ) ?? null;
   let baked: SkyConditions = { ...GOLDEN_HOUR_SKY };
   let lastBakeMs = -Infinity;
   let pendingBake = false;
@@ -717,7 +719,7 @@ export function createGoldenHourEnvironment(
   let classicCloudClockS = 0;
 
   const rebake = () => {
-    baker.bake(skySunDir, sunDirection, skyLook, sunLight, fillLight);
+    baker?.bake(skySunDir, sunDirection, skyLook, sunLight, fillLight);
     baked = { ...current };
     lastBakeMs = performance.now();
     pendingBake = false;
@@ -744,7 +746,7 @@ export function createGoldenHourEnvironment(
     if (disposed) return;
     qualityNow = quality;
     aerialAllowedNow = aerialAllowed;
-    if (!physicalSky && options.physicalSky && !physicalSkyHeld && quality !== "low") {
+    if (baker && !physicalSky && options.physicalSky && !physicalSkyHeld && quality !== "low") {
       physicalSky = new PhysicalSky(renderer, applySkyChoice, options.solarSite);
       scene.add(physicalSky.mesh);
       baker.setPhysicalSky(physicalSky.bakeMesh);
@@ -908,7 +910,7 @@ export function createGoldenHourEnvironment(
       sky.material.dispose();
       sunLight.shadow.dispose();
       // The environment map with it
-      baker.dispose();
+      baker?.dispose();
       physicalSky?.dispose();
     },
   };
@@ -1126,7 +1128,9 @@ export function createPostFx(
   // When the edge glow came on (null: off), and whether it holds still for reduced motion
   let edgeGlowSinceMs: number | null = null;
   let edgeGlowSteady = false;
-  let quality: { samples: number; bloom: boolean } = { samples: opts?.multisampling ?? 4, bloom: true };
+  const frameBufferType = sceneColorType(renderer);
+  const hdr = frameBufferType === THREE.HalfFloatType;
+  let quality: { samples: number; bloom: boolean } = { samples: opts?.multisampling ?? 4, bloom: hdr };
   /** The sky the main chain composites (setClouds), and how to give another camera its own */
   let skySource: (PostFxSky & { createView?: (camera: THREE.Camera) => PostFxSkyView }) | null = null;
 
@@ -1166,7 +1170,7 @@ export function createPostFx(
 
   const buildChain = (cam: THREE.Camera, samples: number): Chain => {
     const composer = new EffectComposer(renderer, {
-      frameBufferType: THREE.HalfFloatType,
+      frameBufferType,
       multisampling: samples,
     });
     keepOutputNonMsaa(composer);
@@ -1313,6 +1317,7 @@ export function createPostFx(
   let sides: Chain[] = [];
   /** Where each screen draws (left, centre, right) while there are three */
   let views: PostFxView[] | null = null;
+  let viewOrder: Array<[Chain, PostFxView]> = [];
   const chains = () => (sides.length > 0 ? [main, ...sides] : [main]);
 
   const sizeChainToView = (chain: Chain, view: PostFxView) => {
@@ -1347,12 +1352,7 @@ export function createPostFx(
       const height = renderer.domElement.clientHeight || views[1].rect.h;
       // The main chain (centre screen) first: the side screens' clouds catch up with its drift and draw with no time
       // step of their own
-      const order: Array<[Chain, PostFxView]> = [
-        [main, views[1]],
-        ...(sides[0] ? ([[sides[0], views[0]]] as Array<[Chain, PostFxView]>) : []),
-        ...(sides[1] ? ([[sides[1], views[2]]] as Array<[Chain, PostFxView]>) : []),
-      ];
-      for (const [chain, view] of order) {
+      for (const [chain, view] of viewOrder) {
         const { x, y, w, h } = view.rect;
         // three's viewport is from the bottom left, and floors each value times the pixel ratio: a quarter pixel in
         // keeps neighbouring screens on the same device-pixel seam
@@ -1393,6 +1393,7 @@ export function createPostFx(
         if (!views) return;
         for (const chain of sides) disposeChain(chain);
         sides = [];
+        viewOrder = [];
         views = null;
         main.sizePx = null;
         setChainCamera(main, baseCamera);
@@ -1419,6 +1420,7 @@ export function createPostFx(
         sizeChainToView(chain, next[viewIndex]);
       }
       sizeChainToView(main, next[1]);
+      viewOrder = [[main, next[1]], [sides[0], next[0]], [sides[1], next[2]]];
     },
 
     setCamera(next: THREE.Camera): void {
@@ -1428,7 +1430,7 @@ export function createPostFx(
 
     setQuality(q: "low" | "medium" | "high", msaa = true, bloom = q === "high" && msaa): void {
       const touch = mobileClassGpu();
-      quality = { samples: !msaa || touch ? 0 : q === "high" ? 4 : q === "medium" ? 2 : 0, bloom: bloom && q === "high" };
+      quality = { samples: !msaa || touch ? 0 : q === "high" ? 4 : q === "medium" ? 2 : 0, bloom: hdr && bloom && q === "high" };
       for (const chain of chains()) {
         applyQuality(chain);
         // A new sample count re-made the buffers at the composer's own idea of the size
@@ -1486,6 +1488,7 @@ export function createPostFx(
     dispose(): void {
       for (const chain of chains()) disposeChain(chain);
       sides = [];
+      viewOrder = [];
       views = null;
     },
   };

@@ -13,7 +13,9 @@
 import { steerNormOf } from './car-pose';
 import * as THREE from 'three';
 import { createF1Car2026, type PortedSkin, type SimCarRig } from '@/lib/car-builder-2026';
-import { anyCarForVehicle, carForVehicle, portedSkinFor, type CarSkin } from '@/lib/cars/car-registry';
+import { peerPaint } from "../spec-builds/room-paint";
+import { paintRig } from "../spec-builds/paint-atlas";
+import { anyCarForVehicle, carSkin, carForVehicle, portedSkinFor, type CarSkin } from '@/lib/cars/car-registry';
 import type { WheelSeating } from '@/lib/render/corner-rig';
 import { createPortedCarRig, loadTemplate as loadPortedTemplate } from '@/lib/ported-car-model';
 import { defaultGtTyreBrand, type GtTyreBrand } from '@/lib/render/gt-tyre-sidewall';
@@ -230,10 +232,12 @@ export class SimVisualFxManager {
   /** Active graphics quality tier: Low drops opponent LOD1 threshold and skips per-frame main-thread tyre collider probing */
   private graphicsQuality: 'low' | 'medium' | 'high' = 'high';
 
-  public setGraphicsQuality(quality: 'low' | 'medium' | 'high'): void {
+  private particleBudget: number = MAX_PARTICLES;
+
+  public setGraphicsQuality(quality: keyof typeof PARTICLE_BUDGET, particles = quality): void {
     this.graphicsQuality = quality;
-    this.spray.setQuality(quality);
-    const budget = PARTICLE_BUDGET[quality];
+    this.spray.setQuality(particles);
+    const budget = this.particleBudget = PARTICLE_BUDGET[particles];
     if (this.activeParticles > budget) {
       for (let i = budget; i < this.activeParticles; i++) this.particles[i].active = false;
       this.activeParticles = budget;
@@ -733,7 +737,7 @@ export class SimVisualFxManager {
     colorHex: number,
     alpha: number
   ): void {
-    const budget = PARTICLE_BUDGET[this.graphicsQuality];
+    const budget = this.particleBudget;
     let idx: number;
     if (this.activeParticles < budget) {
       idx = this.activeParticles++;
@@ -957,7 +961,10 @@ export class SimVisualFxManager {
         entry.ghostMats = undefined;
         entry.ghostCheckS = 0;
       }
-      const liveryKey = liveryKeyOf(peer);
+      const appearance = ghost ? undefined : peerPaint(peer.peerId);
+      const liveryKey = appearance ? liveryKeyOf(peer) + '/' + appearance.revision : liveryKeyOf(peer);
+      const repaint = !entry || entry.liveryKey !== liveryKey;
+
       if (!entry) {
         entry = { rig: this.createOpponentRig(peer), vehicle: peer.vehicle, ghost, wheelRot: 0, liveryKey };
         this.opponentCars.set(peer.peerId, entry);
@@ -968,6 +975,10 @@ export class SimVisualFxManager {
         entry.rig.setLivery(this.liveryOf(peer));
       }
       const carRig = entry.rig;
+      if (repaint && appearance && peer.vehicle && carForVehicle(peer.vehicle).id === appearance.car) {
+        const car = carForVehicle(peer.vehicle).id;
+        void paintRig(carRig, appearance.design, this.liveryOf(peer), portedSkinFor(car, carSkin(car, appearance.skin))).catch(console.warn);
+      }
       // A late model load adds meshes to a ghost: look for them twice a second, not by walking the rig every frame
       if (ghost && (entry.ghostCheckS = (entry.ghostCheckS ?? 0) - dt) <= 0) {
         ghostify(carRig.root);

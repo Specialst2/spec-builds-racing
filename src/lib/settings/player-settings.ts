@@ -5,6 +5,7 @@
 import { DEFAULT_SCREEN_SETTINGS, parseScreenSettings, type ScreenSettings } from "@/lib/display/screen-layout";
 import { DEFAULT_RACE_SETUP, parseRaceSetup, type RaceSetup } from "@/lib/sim/race-setup";
 import { MUSIC_TRACK_IDS } from "@/lib/audio/music-catalog";
+import { GRAPHICS_PROFILES, DETAIL_KEYS, PROFILE_TIER, profileDetail, recommendedProfile, type GraphicsProfile, type DetailSettings } from "@/lib/render/graphics-profiles";
 import { RENDER_SCALE_FLOOR } from "@/lib/render/adaptive-quality";
 import type { AssistPreset, CameraMode, CustomLiveryColors } from "@/types/f1";
 import {
@@ -313,6 +314,8 @@ export type VirtualMirrorMode = "auto" | "always" | "off";
 export type GraphicsQuality = "low" | "medium" | "high";
 
 export interface GraphicsSettings {
+  profile?: GraphicsProfile;
+  detail?: DetailSettings;
   quality: GraphicsQuality;
   /** Render resolution relative to the screen (0.5..1.5) */
   renderScale: number;
@@ -337,8 +340,8 @@ export interface GraphicsSettings {
   sharpen: boolean;
 }
 
-export type FpsCap = 0 | 30;
-export const FPS_CAPS: readonly FpsCap[] = [0, 30];
+export type FpsCap = 0 | 30 | 60 | 120;
+export const FPS_CAPS: readonly FpsCap[] = [0, 30, 60, 120];
 
 export type AutoQualityMinScale = 0.6 | 0.7 | 0.8 | 0.9 | 1;
 export const AUTO_QUALITY_MIN_SCALES: readonly AutoQualityMinScale[] = [0.6, 0.7, 0.8, 0.9, 1];
@@ -483,6 +486,8 @@ const LIBRARY_ID_MAX_LENGTH = 64;
 
 /** The graphics defaults the page is prerendered with (no device to ask on the server); see defaultGraphicsSettings */
 export const DEFAULT_GRAPHICS_SETTINGS: GraphicsSettings = {
+  profile: "high",
+  detail: {},
   quality: "high",
   renderScale: 1,
   driverBody: false,
@@ -505,14 +510,16 @@ export const DEFAULT_GRAPHICS_SETTINGS: GraphicsSettings = {
  * The frame rate is the screen's everywhere: 60 fps feels better while a phone is cool, and the step-down handles the
  * heat; 30 fps is the player's choice for long sessions.
  */
+export function graphicsForProfile(profile: GraphicsProfile, touch = false): GraphicsSettings {
+  const economical = profile === "chromebook" || profile === "battery";
+  return { ...DEFAULT_GRAPHICS_SETTINGS, profile, detail: profileDetail(profile), quality: PROFILE_TIER[profile],
+    autoQuality: economical || touch, sharpen: touch && !economical, fpsCap: economical ? 30 : 0 };
+}
+
 export function defaultGraphicsSettings(): GraphicsSettings {
   const touch = mobileClassGpu();
-  return {
-    ...DEFAULT_GRAPHICS_SETTINGS,
-    quality: touch ? "medium" : DEFAULT_GRAPHICS_SETTINGS.quality,
-    autoQuality: touch,
-    sharpen: touch,
-  };
+  const profile = typeof navigator === "undefined" ? "high" : recommendedProfile(navigator, touch);
+  return graphicsForProfile(profile, touch);
 }
 
 export const DEFAULT_TOUCH_SETTINGS: TouchSettings = { mode: "auto", layout: "sliders", tiltSteer: false, tiltRangeDeg: 30 };
@@ -884,10 +891,20 @@ function parseHud(v: unknown): HudSettings {
 
 function parseGraphics(v: unknown): GraphicsSettings {
   // A save without graphics (or without a valid preset) gets this device's default; a saved preset is kept
-  const d = defaultGraphicsSettings();
-  if (!isObj(v)) return d;
+  const initial = defaultGraphicsSettings();
+  if (!isObj(v)) return initial;
+  const legacy = oneOf(v.quality, ["low", "medium", "high"] as const, initial.profile ?? initial.quality);
+  const saved = oneOf(v.profile, GRAPHICS_PROFILES, legacy);
+  // Older callers can still change the renderer tier on a settings object carrying a profile.
+  const profile = (v.quality === "low" || v.quality === "medium" || v.quality === "high") && PROFILE_TIER[saved] !== v.quality ? v.quality : saved;
+  const d = graphicsForProfile(profile, mobileClassGpu());
+  const detail = { ...d.detail };
+  if (isObj(v.detail)) for (const key of DETAIL_KEYS) {
+    const value = v.detail[key];
+    if (value === "auto" || value === "economy") detail[key] = value;
+  }
   return {
-    quality: oneOf(v.quality, ["low", "medium", "high"] as const, d.quality),
+    profile, detail, quality: PROFILE_TIER[profile],
     renderScale: num(v.renderScale, 0.5, 1.5, d.renderScale),
     driverBody: bool(v.driverBody, d.driverBody),
     // Saves from before these take this device's defaults

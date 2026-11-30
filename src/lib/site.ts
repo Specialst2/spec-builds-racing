@@ -5,6 +5,7 @@ export const SITE_NAME = "Spec Builds Racing";
 export const SITE_TITLE = "Spec Builds Racing | Kuwait Motor Town";
 export const SITE_DESCRIPTION =
   "Drive the original Kuwait Motor Town Grand Prix circuit in your browser. Race Formula cars, run time trials and join friends in an independent simulator based on LibreCorsa.";
+export const UPSTREAM_REPO_URL = "https://github.com/librecorsa/librecorsa";
 export const REPO_URL = "https://github.com/Specialst2/spec-builds-racing";
 /** Where a rights holder asks for an asset to be credited, corrected or removed */
 export const TAKEDOWN_URL = `${REPO_URL}/issues/new?template=takedown-request.yml`;

@@ -11,6 +11,7 @@ const turbopackRoot = process.env.NEXT_TURBOPACK_ROOT;
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  ...(process.env.NEXT_PUBLIC_SPEC_BUILDS_FRIENDS === "1" ? { experimental: { cpus: 2 } } : {}),
   ...(turbopackRoot ? { turbopack: { root: turbopackRoot } } : {}),
   ...(devOrigins.length ? { allowedDevOrigins: devOrigins } : {}),
   output: "export",

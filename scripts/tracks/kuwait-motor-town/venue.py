@@ -1,7 +1,7 @@
 """As-built grandstand / pit complex, paddock, club facilities and the surrounding Kuwait landscape."""
 
 import numpy as np
-from geometry import Scene
+from geometry import Scene, linear
 from layout import LENGTH, OUT, interpolate_way, right, unit, xyz
 from materials import sign
 from scipy.spatial import Delaunay
@@ -288,8 +288,8 @@ def buildings(scene, layout, cells):
     seating = Scene()
     seat_mats = ["Red seat", "Orange seat", "Amber seat", "Yellow seat"]
     colors = ["bd3933", "e56325", "ef9a22", "edb633"]
-    for mat, color in zip(seat_mats, colors):
-        seating.material(mat, color)
+    seat_shell = seating.material("Seat shell", "ffffff")
+    palette = [linear(color) for color in colors]
     rng = np.random.default_rng(56)
     inst = {}
     count = 0
@@ -317,15 +317,16 @@ def buildings(scene, layout, cells):
             for j in range(17):
                 along = u + (j - 8) * 0.5
                 col = np.clip(tint + (rng.choice([-1, 0, 1]) if rng.random() < 0.14 else 0), 0, 3)
-                inst.setdefault((bay // 6, int(col)), []).append(at(along, v, h + 0.15))
+                inst.setdefault(bay // 6, []).append((at(along, v, h + 0.15), int(col)))
                 count += 1
     # Local X follows the rows, local Z faces the rear of the seats.
     yaw = np.arctan2(-t[1], t[0])
-    rot = [0, np.sin(yaw / 2), 0, np.cos(yaw / 2)]
-    for (tile, col), positions in inst.items():
-        mat = seat_mats[col]
-        name = f"Seats_{tile}_{col}"
-        uvkey = f"seat-{tile}-{col}"
+    # All shells face the same way. Bake this one rotation into the shared shape.
+    c, s = np.cos(yaw), np.sin(yaw)
+    rotation = np.array([[c, 0, -s], [0, 1, 0], [s, 0, c]])
+    for tile, chairs in inst.items():
+        name = f"Seats_{tile}"
+        uvkey = f"seat-{tile}"
         # Small folded pan and inclined back, eight triangles per chair including the sides of the back.
         v = np.array(
             [
@@ -341,15 +342,19 @@ def buildings(scene, layout, cells):
         )
         seating.mesh(
             name,
-            mat,
-            v,
+            seat_shell,
+            v @ rotation,
             [[0, 3, 1], [1, 3, 2], [3, 4, 2], [2, 4, 5], [4, 7, 5], [5, 7, 6], [4, 3, 7], [2, 5, 6]],
             tile=uvkey,
             level=0,
             **{"from": 0, "until": 230, "shadow": False},
         )
-        rng.shuffle(positions)
-        seating.instances[name] = {"TRANSLATION": positions, "ROTATION": [rot] * len(positions)}
+        # A uniformly mixed prefix lets reduced density keep every section and colour represented.
+        order = rng.permutation(len(chairs))
+        seating.instances[name] = {
+            "TRANSLATION": [chairs[i][0] for i in order],
+            "_COLOR_0": [palette[chairs[i][1]] for i in order],
+        }
     (OUT / "scenery").mkdir(exist_ok=True)
     seating.write(OUT / "scenery/grandstand.glb")
     # Deep cantilever roof. Front and rear edges are pitched independently, with a shallow crown along the length.

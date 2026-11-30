@@ -1414,7 +1414,7 @@ export class WindscreenWaterPass extends Pass {
   /** Whether the renderer's depth runs reversed (the water maps' highest-water test writes depth to match) */
   private reversedDepth: THREE.IUniform<number>;
 
-  constructor(private readonly host: THREE.Scene) {
+  constructor(private readonly host: THREE.Scene, sceneType: typeof THREE.HalfFloatType | typeof THREE.UnsignedByteType = THREE.HalfFloatType) {
     super("WindscreenWaterPass");
     this.needsSwap = false;
     this.enabled = false;
@@ -1497,7 +1497,7 @@ export class WindscreenWaterPass extends Pass {
     // frame's linear HDR
     const rt = (w: number, h: number, hdr: boolean) =>
       new THREE.WebGLRenderTarget(w, h, {
-        type: hdr ? THREE.HalfFloatType : THREE.UnsignedByteType,
+        type: hdr ? sceneType : THREE.UnsignedByteType,
         depthBuffer: !hdr,
         minFilter: THREE.LinearFilter,
         magFilter: THREE.LinearFilter,

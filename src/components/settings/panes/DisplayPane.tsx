@@ -18,6 +18,7 @@ import {
   engineeringTelemetry,
   fieldOfView,
   frameRate,
+  graphicsDetail,
   fullPodium,
   headMovement,
   hudAdvanced,
@@ -86,7 +87,7 @@ export function GraphicsTab() {
   const tx = useTranslations("settings.display.graphics");
   const vrOff = env.vrSupported ? null : tx("vrOff");
   return (
-    <SettingsCard title={tx("title")} rows={[quality, sharpLow, renderScale, sharpen, frameRate, autoQuality, autoQualityMinScale, driverBody]} first>
+    <SettingsCard title={tx("title")} rows={[quality, sharpLow, renderScale, sharpen, frameRate, autoQuality, autoQualityMinScale, driverBody, ...graphicsDetail]} first>
       <SettingRow
         label={tx("vr")}
         disabled={vrOff !== null}

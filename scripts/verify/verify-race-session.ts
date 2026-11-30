@@ -432,6 +432,7 @@ console.log("Multiplayer: the official result");
   ];
   g.applyResult({ type: "result", id: "race-1", final: false, rows: rows(false) });
   const prov = g.status(g.frame(lightsOut + 212_000), 50);
+  check("a host ending a race before the official classification dismisses the race", !g.reviewingFinalResult);
   check("then the official result, not yet final", prov.resultsOfficial === true && prov.resultsFinal === false && prov.results?.[0].name === "host" && prov.position === 2);
   check("its times and gaps with the penalty in, names from the field, grid places from it", prov.results?.[1].finishTimeS === 205 && prov.results[1].gapS === 15 && prov.results[1].gridPosition === 2 && prov.results[0].gridPosition === 1, JSON.stringify(prov.results?.[1]));
   check("and the finish is not sent again once the result has it", sent.length === 2);
@@ -439,6 +440,7 @@ console.log("Multiplayer: the official result");
   g.applyResult({ type: "result", id: "race-1", final: false, rows: rows(false).reverse() });
   g.applyResult({ type: "result", id: "race-9", final: true, rows: [] });
   const fin = g.status(g.frame(lightsOut + 300_000), 50);
+  check("a finisher keeps the final classification when the host returns to the lobby", g.reviewingFinalResult);
   check("a final result stands: not replaced by a provisional one or another race's", fin.resultsFinal === true && fin.results?.[0].name === "host" && fin.results[2].dnf === true);
 
   // A room: the host keeps the book; a guest's finish reaches it, the result reaches the guest
@@ -470,6 +472,8 @@ console.log("Multiplayer: the official result");
   check("a guest's finish reaches the host", out.length === 2 && out[1].rows[1].peer === "me" && out[1].rows[1].timeS === 150);
   hostRace.status(hostRace.frame(lightsOut + 200_000), 50);
   check("not final while a car is still out and 90 s have not passed", out.every((r) => !r.final));
+  hostRace.advanceLobbyClassification(lightsOut + 241_000, []);
+  check("the hosting finisher closes the classification from the lobby", hostRace.reviewingFinalResult);
   const closed = hostRace.status(hostRace.frame(lightsOut + 241_000), 50);
   const last = out[out.length - 1];
   check("final 90 s after the first finish, the car still out DNF", last.final && last.rows[2].peer === "other" && last.rows[2].dnf && last.rows[2].laps === 1, JSON.stringify({ n: out.length, final: last.final, rows: last.rows }));

@@ -44,6 +44,7 @@ import { focusables, useMoveHandler } from "./useFocusNav";
 import { carTakesPhysicsSwitch } from "@/lib/cars/f1-mod-physics";
 import { TyreBrakeGrid } from "@/components/hud/TyreBrakeWidget";
 import { liveriesForCar } from "@/lib/track-data";
+import { StudioButton } from "@/components/spec-builds/StudioButton";
 import { FACTORY_LIVERY_NOTE, carById, carClass, carTakesLivery, type CarId } from "@/lib/cars/car-registry";
 import { carTyreCompounds, vehicleModelSpec } from "@/lib/cars/vehicle-models";
 
@@ -654,6 +655,7 @@ export const EngineersGarage: React.FC<
               />
             ) : null}
           </SettingRow>
+          <StudioButton car={p.carId}/>
         </div>
       </Card>
 

@@ -4,6 +4,7 @@
  *
  *   npx tsx scripts/verify/verify-model-sources.ts
  */
+import { statSync } from "node:fs";
 import { CARS, carById } from "../../src/lib/cars/car-registry";
 import { carModelSource, trackModelSource } from "../../src/lib/model-source";
 import { TRACKS } from "../../src/lib/track-registry";
@@ -17,8 +18,13 @@ function check(name: string, ok: boolean, detail = ""): void {
   if (!ok) failed++;
 }
 
+function sourceLink(url: string): boolean {
+  if (/^https?:\/\//.test(url)) return true;
+  // Original work can link directly to a notice bundled with the game.
+  return /^\/[\w/-]+\/[\w-]+\.txt$/.test(url) && statSync(`public${url}`, { throwIfNoEntry: false })?.isFile() === true;
+}
 const complete = (s: { title: string; author: string; url: string; license: string } | null) =>
-  !!s && [s.title, s.author, s.license].every((v) => v.trim().length > 0) && /^https?:\/\//.test(s.url);
+  !!s && [s.title, s.author, s.license].every((v) => v.trim().length > 0) && sourceLink(s.url);
 
 for (const car of CARS) {
   const s = carModelSource(car);

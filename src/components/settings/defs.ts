@@ -1,6 +1,7 @@
 import { keyLabel, PAD_PEDALS, pedalsOnTriggers } from "@/lib/input/bindings";
 import { PAD_SENSITIVITY } from "@/lib/input/device-input";
 import { isTouchDevice, requestTiltPermission } from "@/lib/input/touch-input";
+import { DETAIL_KEYS, GRAPHICS_PROFILES, type GraphicsProfile } from "@/lib/render/graphics-profiles";
 import { mobileClassGpu } from "@/lib/vr/headset";
 import { CAMERA_MODES, DEFAULT_DRIVING_CAMERA, DRIVING_CAMERA_MODES } from "@/lib/render/camera-modes";
 import { RENDER_SCALE_FLOOR, sharpLowStepAllowed } from "@/lib/render/adaptive-quality";
@@ -10,6 +11,8 @@ import {
   COCKPIT_FOV_MIN_DEG,
   DEFAULT_PLAYER_SETTINGS,
   defaultPlayerSettings,
+  graphicsForProfile,
+  FPS_CAPS,
   UI_SCALE_MAX,
   UI_SCALE_MIN,
   type PlayerSettings,
@@ -607,20 +610,23 @@ export const revLights = toggle({
 
 // ---- Display > Graphics
 
-export const quality = choice("tiles", {
+export const quality = choice("select", {
   id: "quality",
   get label() { return rt("quality.label"); },
-  // Phones and tablets draw without MSAA at every level (drive-session.ts): only they are told so
-  options: () => {
-    const touch = mobileClassGpu();
-    return [
-      { id: "low", label: rt("quality.options.low"), detail: rt("quality.details.low") },
-      { id: "medium", label: rt("quality.options.medium"), detail: rt(touch ? "quality.details.mediumTouch" : "quality.details.medium") },
-      { id: "high", label: rt("quality.options.high"), detail: rt(touch ? "quality.details.highTouch" : "quality.details.high") },
-    ];
-  },
-  ...graphics("quality"),
+  options: () => GRAPHICS_PROFILES.map((id) => ({ id, label: rt(`quality.options.${id}`) })),
+  read: ({ settings }) => settings.graphics.profile ?? settings.graphics.quality,
+  write: (env, id) => env.update((s) => ({ ...s, graphics: { ...graphicsForProfile(id as GraphicsProfile, mobileClassGpu()), driverBody: s.graphics.driverBody } })),
+  initial: () => defaultPlayerSettings().graphics.profile ?? "high",
 });
+
+export const graphicsDetail = DETAIL_KEYS.map((key) => choice("select", {
+  id: `graphics-${key}`, advanced: true,
+  get label() { return rt(`detail.${key}`); },
+  options: () => [{ id: "auto", label: rt("detail.standard") }, { id: "economy", label: rt("detail.economy") }],
+  read: ({ settings }) => settings.graphics.detail?.[key] ?? "auto",
+  write: (env, id) => env.update((s) => ({ ...s, graphics: { ...s.graphics, detail: { ...s.graphics.detail, [key]: id } } })),
+  initial: () => defaultPlayerSettings().graphics.detail?.[key] ?? "auto",
+}));
 
 export const sharpLow = toggle({
   id: "sharpLow",
@@ -655,10 +661,10 @@ export const frameRate = choice("segmented", {
   hint: () => rt("fpsCap.hint"),
   options: () => [
     { id: "0", label: rt("fpsCap.options.full") },
-    { id: "30", label: rt("fpsCap.options.fps30") },
+    ...FPS_CAPS.filter((rate) => rate > 0).map((rate) => ({ id: String(rate), label: `${rate} FPS` })),
   ],
   read: (env) => String(env.settings.graphics.fpsCap),
-  write: (env, id) => env.update((s) => ({ ...s, graphics: { ...s.graphics, fpsCap: id === "30" ? 30 : 0 } })),
+  write: (env, id) => env.update((s) => ({ ...s, graphics: { ...s.graphics, fpsCap: FPS_CAPS.find((v) => String(v) === id) ?? 0 } })),
   initial: () => String(defaultPlayerSettings().graphics.fpsCap),
 });
 

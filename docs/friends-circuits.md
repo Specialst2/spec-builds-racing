@@ -1,0 +1,45 @@
+# Circuit permissions for the friends edition
+
+The official machine-readable catalogue listed 39 layouts across 24 venues on 30 November 2026. Las Vegas and Jeddah are marked unlisted and remain reachable by direct ID upstream. This inventory includes them. Kuwait Motor Town is an additional Spec Builds circuit. [Official circuit index](https://librecorsa.org/tracks/index.json) · [Upstream credits](https://github.com/librecorsa/librecorsa/blob/main/CREDITS.md)
+
+## Local assets
+
+| Circuit and layout | Length | Corners | Grid slots | Sectors | Replay cameras |
+|---|---:|---:|---:|---:|---:|
+| RISE Motordrome · Short layout | 5.340 km | 14 | 20 | 3 | 11 |
+| RISE Motordrome · Grand Prix layout | 5.895 km | 17 | 20 | 3 | 12 |
+| Kuwait Motor Town · Grand Prix circuit | 5.609 km | 20 | 20 | 3 | 16 |
+
+Both RISE layouts share one venue model, foliage, and venue photograph rendered by the upstream simulator. Their own track data retain centerline samples, road limits, pit boxes, grid transforms, checkpoints, sectors, and replay positions. The fork now includes the upstream mobile texture conversion on the same origin. Its embedded source SHA-256 matches the bundled desktop mesh. Desktop SHA-256 `afdb3df31ce06556395d7863c6fac27b97681f8c49de2ad1136fc1c3145a7ec5`. Mobile SHA-256 `de092d00b299c3946ed1337a9617631e5c31799ba2f0551ef2b689f16f752563`.
+
+RISE Motordrome by Alp Yalay (LibreCorsa) permits noncommercial sharing and adaptation under CC BY-NC-SA 4.0. Its tree models retain their individual CC BY 4.0 credits and its Poly Haven surface scans are CC0. See the [asset licence](../public/tracks/rwanda_official/LICENSE.md) and [foliage credits](../public/tracks/rwanda_official/scenery/credits.json). Kuwait uses independently generated venue geometry and credited OpenStreetMap geographic data. See the [Kuwait asset notice](../public/tracks/kuwait_motor_town/NOTICE.txt).
+
+## Other official entries
+
+The following 36 layouts credit permission to LibreCorsa. The releases and upstream credits reviewed do not document redistribution rights for Spec Builds. Dunsfold carries a conversion credit only. These 37 layouts are excluded from the friends edition.
+
+| Venue | Official layouts | Credited creator and release | Upstream evidence |
+|---|---|---|---|
+| Chang International Circuit | Grand Prix layout (`chang`) | [Mitja Bonca](https://www.overtake.gg/downloads/chang-international-circuit.20997/) | Used with permission |
+| Okayama International Circuit | Grand Prix layout (`okayama`), Piper course (`okayama_piper`), Formula Drift layout (`okayama_drift`) | [Mitja Bonca](https://www.overtake.gg/downloads/okayama-international-circuit.15846/) | Used with permission |
+| Red Bull Ring | Grand Prix layout (`spielberg`), South course (`spielberg_south`), Inner skill course (`spielberg_inner`) | [Mitja Bonca](https://www.overtake.gg/downloads/spielberg.6437/) | Used with permission |
+| Circuit de Monaco | Grand Prix layout (`monaco`) | [Mitja Bonca](https://www.overtake.gg/downloads/monaco.3340/) | Used with permission |
+| Dunsfold Aerodrome | Full lap (`dunsfold`) | [ACU](https://assettocorsa.club/) | AC conversion v1.01, 2015 |
+| Istanbul Park | Grand Prix layout (`istanbul_park`) | [Enver Bozkaya (SRTR)](http://www.simracerstr.net/forum/viewtopic.php?t=903) | Used with permission |
+| Motorsport Arena Oschersleben | Grand Prix layout (`oschersleben`) | [Mitja Bonca](https://www.overtake.gg/downloads/oschersleben.4549/) | Used with permission |
+| Automotodrom Grobnik | Full circuit (`grobnik`) | [Mitja Bonca](https://www.overtake.gg/downloads/automotodrom-grobnik.4835/) | Used with permission |
+| Barbagallo Raceway | Long circuit (`barbagallo`) | [dazzyb2k3](https://www.overtake.gg/downloads/barbagallo-raceway.4407/) | Used with permission |
+| Virginia International Raceway | Full course (`vir`), North course (`vir_north`), South course (`vir_south`), Grand East course (`vir_grand_east`), Grand West course (`vir_grand_west`), Patriot course (`vir_patriot`), Patriot course reversed (`vir_patriot_reverse`) | [dazzyb2k3](https://www.overtake.gg/downloads/virginia-international-raceway.11892/) | Used with permission |
+| Circuit de la Sarthe 1982 | Full circuit (`le_mans_82`) | [gunnar333](https://www.overtake.gg/downloads/le-mans-1982.52192/) | Used with permission |
+| Sachsenring | Grand Prix layout (`sachsenring`), Short course (`sachsenring_short`) | [gunnar333](https://www.overtake.gg/downloads/sachsenring-2022.41511/) | Used with permission |
+| Norisring | Street circuit (`norisring`) | [gunnar333](https://www.overtake.gg/downloads/norisring-2009.27646/) | Used with permission |
+| Borgloh | Osnabrück hill climb (`borgloh`) | [gunnar333](https://www.overtake.gg/downloads/borgloh-2024.18393/) | Used with permission |
+| Goodwood | Festival of Speed hill climb (`goodwood`) | [gunnar333](https://www.overtake.gg/downloads/goodwood-festival-of-speed-2017.26839/) | Used with permission |
+| Bridgehampton Race Circuit | Full circuit (`bridgehampton`) | [LilSki](https://www.overtake.gg/downloads/bridgehampton-race-circuit.6604/) | Used with permission |
+| SpeedVegas | Full circuit (`speedvegas`) | [Gogol](https://www.overtake.gg/downloads/speedvegas-2025.86996/) | Used with permission |
+| Riverside International Raceway | Long course (`riverside`), Short course (`riverside_short`), NASCAR course (`riverside_nascar`) | [LilSki](https://www.overtake.gg/downloads/riverside-international-raceway.9492/) | Used with permission |
+| Watkins Glen International | Grand Prix course (`watkins_glen`), Short course (`watkins_glen_short`) | [LilSki](https://www.overtake.gg/downloads/watkins-glen-international.20204/) | Used with permission |
+| Willow Springs International Raceway | Big Willow (`willow_springs`) | [Nukedrop](https://www.overtake.gg/downloads/willow-springs-big-willow.32338/) | Used with permission |
+| Qiddiya Speed Park | Grand Prix layout (`qiddiya`) | [Maxim555 (circuit) & Zhenix (scenery)](https://www.overtake.gg/members/maxim555king.1524527/) | Used with permission |
+| Las Vegas Strip Circuit | Grand Prix layout (`las_vegas`) | [Nukedrop](https://www.patreon.com/cw/nukedrop/) | Used with permission |
+| Jeddah Corniche Circuit | Grand Prix layout (`jeddah`) | [Nukedrop](https://www.patreon.com/cw/nukedrop/) | Used with permission |

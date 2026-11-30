@@ -23,6 +23,7 @@ const check = (name: string, ok: boolean, detail = '') => {
 interface FakeChannel {
   label: string;
   readyState: 'open';
+  bufferedAmount?: number;
   sent: (string | ArrayBuffer)[];
   send(s: string | ArrayBuffer): void;
   close(): void;
@@ -237,6 +238,17 @@ const startOf = (trackId: string) => ({
   b.dc.sent.length = 0;
   sendState(a, packet('peer_a', { pos: [NaN, 0, 0] }));
   check('a bad packet is not relayed', b.dc.sent.length === 0);
+
+  b.dc.bufferedAmount = 4096;
+  sendState(a, packet('peer_a'));
+  check('a backed-up telemetry channel skips old poses', b.dc.sent.length === 0);
+  b.ctl.sent.length = 0;
+  sendCtl(a, 'peer_a', { type: 'ready', ready: false });
+  check('lobby controls remain reliable during pose congestion', b.ctl.sent.length > 0);
+  b.dc.bufferedAmount = 0;
+  sendState(a, packet('peer_a'));
+  check('fresh poses resume as the queue drains', b.dc.sent.length === 1);
+  b.dc.sent.length = 0;
 
   // Flooding: the excess is dropped
   b.dc.sent.length = 0;

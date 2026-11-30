@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { createGltfLoader } from "@/lib/render/gltf-loader";
 import { assetProgress } from "@/lib/loading/asset-progress";
+import { compactModelUrl, loadModelVariant } from "@/lib/spec-builds/compact-model";
 import { withBasePath } from "@/lib/base-path";
 import type { CarTelemetry, TireCompound } from "@/types/f1";
 import type { PortedSkin, SimCarRig } from "@/lib/car-builder-2026";
@@ -140,7 +141,7 @@ const WHEELS = WHEEL_NODES;
 const SIDE = WHEEL_SIDES;
 const CAMERA_KEYS = ["cockpit", "tcam", "dash", "bumper", "nearChase", "farChase"] as const;
 
-const templates = new Map<string, Promise<THREE.Group | null>>();
+const templates = new Map<string, { variant: string; loaded: Promise<THREE.Group | null> }>();
 
 /**
  * The `CAR` root a ported GLB's extras sit on. Found by its `wheelCentres`, not its name: three's GLTFLoader names the
@@ -310,14 +311,17 @@ function detachUnpaintedInteriorMeshes(body: THREE.Object3D): void {
 
 /** Loads (once) and caches a ported car GLB; the rigs clone it. Exported to pre-warm opponents before a race */
 export function loadTemplate(url: string): Promise<THREE.Group | null> {
-  let template = templates.get(url);
+  const compact = compactModelUrl(url);
+  const cacheKey = compact ?? url;
+  // Keep one template per source. Live rigs retain their own references across a quality change.
+  const entry = templates.get(url);
+  let template = entry?.variant === cacheKey ? entry.loaded : undefined;
   if (!template) {
     template = (async () => {
       if (typeof window === "undefined") return null;
-      const full = withBasePath(url);
       assetProgress.begin("car");
       try {
-        const gltf = await createGltfLoader().loadAsync(full, (event) => assetProgress.progress("car", event));
+        const gltf = await loadModelVariant(url, compact, (path) => createGltfLoader().loadAsync(withBasePath(path), (event) => assetProgress.progress("car", event)));
         const scene = gltf.scene;
         // A driver's steering and shift clips, carried by the template to every rig cloned from it
         scene.animations = gltf.animations;
@@ -369,7 +373,7 @@ export function loadTemplate(url: string): Promise<THREE.Group | null> {
         return null;
       }
     })();
-    templates.set(url, template);
+    templates.set(url, { variant: cacheKey, loaded: template });
   }
   return template;
 }

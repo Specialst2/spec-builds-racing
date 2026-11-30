@@ -1,0 +1,28 @@
+{
+  "codeTested": true,
+  "reconnected": true,
+  "returnedToSameLobby": true,
+  "classification": [
+    {
+      "driver": "Falcon",
+      "position": 1,
+      "laps": 1,
+      "timeS": 203.621704140381,
+      "dnf": false
+    },
+    {
+      "driver": "Oryx",
+      "position": 2,
+      "laps": 1,
+      "timeS": 206.51200414037206,
+      "dnf": false
+    }
+  ],
+  "counts": {
+    "peakKmh": 186.92425069552914,
+    "bytes": 1266916,
+    "control": 21318,
+    "paint": 8
+  },
+  "errors": []
+}

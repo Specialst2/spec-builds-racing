@@ -1,0 +1,42 @@
+[
+  {
+    "car": "lc26",
+    "changedPercent": 3.5578862444534085,
+    "contexts": {
+      "created": 2,
+      "lost": 1
+    },
+    "heap": [],
+    "errors": []
+  },
+  {
+    "car": "lc25",
+    "changedPercent": 3.4789373595343744,
+    "contexts": {
+      "created": 2,
+      "lost": 1
+    },
+    "heap": [],
+    "errors": []
+  },
+  {
+    "car": "amg-gt3",
+    "changedPercent": 4.304154901169826,
+    "contexts": {
+      "created": 2,
+      "lost": 1
+    },
+    "heap": [],
+    "errors": []
+  },
+  {
+    "car": "lc-lmdh",
+    "changedPercent": 4.713882325822624,
+    "contexts": {
+      "created": 2,
+      "lost": 1
+    },
+    "heap": [],
+    "errors": []
+  }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "path": "/play",
+    "status": 200,
+    "bytes": 34114
+  },
+  {
+    "path": "/credits",
+    "status": 200,
+    "bytes": 3564
+  },
+  {
+    "path": "/privacy",
+    "status": 200,
+    "bytes": 1315
+  },
+  {
+    "path": "/source",
+    "status": 200,
+    "bytes": 1588
+  },
+  {
+    "path": "/notices/LICENSE.txt",
+    "status": 200,
+    "bytes": 34523
+  },
+  {
+    "path": "/notices/CIRCUITS.txt",
+    "status": 200,
+    "bytes": 6319
+  },
+  {
+    "path": "/notices/friends-source.tar.gz",
+    "status": 200,
+    "bytes": 17218693,
+    "sha256": "5e66b13cad6ea1e50634040cd6cdb9288d845a68f7ed41d810b59b493e7c833c"
+  },
+  {
+    "path": "/tracks/index.json",
+    "status": 200,
+    "bytes": 1175,
+    "layouts": [
+      "rwanda_official_short",
+      "rwanda_official",
+      "kuwait_motor_town"
+    ]
+  },
+  {
+    "path": "/tracks/rwanda_official/rwanda_official.ktx2.de092d00.glb",
+    "status": 200,
+    "bytes": 18601336,
+    "sha256": "de092d00b299c3946ed1337a9617631e5c31799ba2f0551ef2b689f16f752563"
+  },
+  {
+    "path": "/tracks/rwanda_official_short/hero-960.webp",
+    "status": 200,
+    "bytes": 49394
+  },
+  {
+    "path": "/tracks/kuwait_motor_town/hero-960.webp",
+    "status": 200,
+    "bytes": 40080
+  },
+  {
+    "path": "/api/config",
+    "status": 200,
+    "bytes": 42,
+    "config": {
+      "rooms": true,
+      "races": false,
+      "board": false
+    }
+  }
+]

@@ -6,6 +6,7 @@ node_modules/
 # Next.js build output
 /.next/
 /out/
+/public/spec-builds/compact/
 /build/
 
 # TypeScript & caches
@@ -70,6 +71,7 @@ UI-RESEARCH-*.md
 !/public/tracks/kuwait_motor_town/
 # RISE's KTX2 model for phones (src/lib/ktx2-models.ts) is hosted like the other circuits
 /public/tracks/rwanda_official/*.ktx2.*.glb
+!/public/tracks/rwanda_official/rwanda_official.ktx2.de092d00.glb
 /public/cars/*
 !/public/cars/f12026/
 !/public/cars/lc25/

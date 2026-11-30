@@ -33,6 +33,8 @@ import {
 import { DAMAGE_LEVEL_LABELS, DAMAGE_LEVELS, type DamageLevel } from "@/lib/sim/car-damage";
 import { RULE_PRESET_HINTS, RULE_PRESET_LABELS, TRACK_LIMITS_CHOICE_LABELS, type TrackLimitsChoice } from "@/lib/sim/race-rules";
 import { RACE_START_MODE_HINTS, RACE_START_MODE_LABELS, RACE_START_MODES, type RaceStartMode } from "@/lib/sim/race-start";
+import { StudioButton } from "@/components/spec-builds/StudioButton";
+import { getMultiplayerManager } from "@/lib/sim/multiplayer-sync";
 import { CARS, carClass, carClassesInUse } from "@/lib/cars/car-registry";
 import { getTrackInfo, TRACKS } from "@/lib/track-registry";
 import { roomTrackStatus } from "@/lib/mods/room-content";
@@ -52,8 +54,8 @@ import { RacesCard, type RacesCardProps } from "./RacesCard";
 export interface MultiplayerPanelProps {
   p2pStatus?: P2PConnectionStatus;
   initialRoomCode?: string;
-  onHostP2PRoom?: () => string;
-  onJoinP2PRoom?: (roomCode: string) => void;
+  onHostP2PRoom?: (password?: string) => string;
+  onJoinP2PRoom?: (roomCode: string, password?: string) => void;
   onCreateManualOffer?: () => Promise<string>;
   onAcceptManualOffer?: (offerToken: string) => Promise<string>;
   onAcceptManualAnswer?: (answerToken: string) => Promise<boolean>;
@@ -66,6 +68,7 @@ export interface MultiplayerPanelProps {
   profile?: { name: string; code: string; color: string };
   currentTrackId?: string;
   currentVehicle?: string;
+  currentCarId?: string;
   vehicleLabel?: (id: string) => string;
   /** Vehicle ids allowed by a car-class rule (every model of the class: what a driver may race in) */
   vehiclesForClass?: (rule: CarClassRule) => string[];
@@ -76,6 +79,7 @@ export interface MultiplayerPanelProps {
   startBlocked?: string;
   onHostLocal?: () => void;
   onSetLobbySettings?: (patch: Partial<LobbySettings>) => void;
+  onEnterPractice?: () => void;
   onSetReady?: (ready: boolean) => void;
   onStartRace?: () => void;
   onAbortRace?: () => void;
@@ -583,12 +587,14 @@ export const MultiplayerPanel: React.FC<MultiplayerPanelProps> = ({
   profile,
   currentTrackId,
   currentVehicle,
+  currentCarId,
   vehicleLabel,
   vehiclesForClass,
   carsForClass,
-  raceRunning = false,
+  raceRunning: racingHere = false,
   startBlocked,
   onHostLocal,
+  onEnterPractice,
   onSetLobbySettings,
   onSetReady,
   onStartRace,
@@ -600,7 +606,9 @@ export const MultiplayerPanel: React.FC<MultiplayerPanelProps> = ({
   races,
 }) => {
   const tx = useTranslations("hud.multiplayerPanel");
+  const raceRunning = racingHere || Boolean(lobby?.race);
   // Connect box
+  const [password, setPassword] = useState("");
   const [roomCodeInput, setRoomCodeInput] = useState(initialRoomCode);
   /** What the player did last in the room card: a failed join is told at the code field */
   const [lastAction, setLastAction] = useState<"host" | "join" | null>(null);
@@ -697,8 +705,8 @@ export const MultiplayerPanel: React.FC<MultiplayerPanelProps> = ({
 
   // Once in a room, its own code leaves the join field (an invite link put it there)
   useEffect(() => {
-    if (activeCode) setRoomCodeInput((typed) => (typed.trim().toUpperCase() === activeCode ? "" : typed));
-  }, [activeCode]);
+    if (activeCode && p2pStatus?.mode === "room_host") setRoomCodeInput("");
+  }, [activeCode, p2pStatus?.mode]);
 
   const getInviteUrl = (): string | null => {
     if (!activeCode || typeof window === "undefined") return null;
@@ -756,7 +764,8 @@ export const MultiplayerPanel: React.FC<MultiplayerPanelProps> = ({
 
   // A new room always gets a fresh code: the field below is only for joining a friend's
   const hostRoom = () => {
-    onHostP2PRoom?.();
+    onHostP2PRoom?.(password);
+    setPassword("");
     setRoomCodeInput("");
     setJoinHint(null);
     setLastAction("host");
@@ -768,7 +777,8 @@ export const MultiplayerPanel: React.FC<MultiplayerPanelProps> = ({
     }
     setJoinHint(null);
     setLastAction("join");
-    onJoinP2PRoom?.(roomCodeInput.trim());
+    onJoinP2PRoom?.(roomCodeInput.trim(), password);
+    setPassword("");
   };
 
   const connected = p2pStatus?.connectedWebRtcPeers ?? 0;
@@ -801,6 +811,7 @@ export const MultiplayerPanel: React.FC<MultiplayerPanelProps> = ({
   /** The drivers in the room, the warnings for this player, and the start (host) or ready (guest) button */
   const renderDrivers = ({ state, settings, qualifyingActive, isHost, allowedVehicles, requiredLabel }: NonNullable<typeof view>) => {
     const isPrivate = state.roomKind !== "public";
+    const selectedCar = currentCarId ?? CARS.find((car) => car.physics === currentVehicle)?.id;
     const qualifyingTimes = new Map((state.session?.times ?? []).map((t) => [t.peer, t.ms]));
     const isHostPlayer = (p: LobbyPlayer) => p.peerId === state.hostId;
     const hostPlayer = state.players.find(isHostPlayer);
@@ -846,6 +857,28 @@ export const MultiplayerPanel: React.FC<MultiplayerPanelProps> = ({
         }
         bodyClassName="gap-3"
       >
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="flex flex-col gap-1 text-xs font-semibold">
+            Your car
+            <select
+              className="rounded-md border border-white/20 bg-lc-well p-2"
+              value={selectedCar ?? ""}
+              disabled={raceRunning || qualifyingActive}
+              onChange={(event) => onSwitchCar?.(event.target.value)}
+            >
+              {CARS.filter((car) => !outOfClass(car.physics) || car.physics === currentVehicle).map((car) => (
+                <option key={car.id} value={car.id}>{car.title}</option>
+              ))}
+            </select>
+          </label>
+          <StudioButton car={selectedCar} />
+          {onEnterPractice && !qualifyingActive && !raceRunning && (
+            <Button size="sm" variant="secondary" disabled={trackMismatch || vehicleBlocked} onClick={onEnterPractice}>
+              Drive open practice
+            </Button>
+          )}
+        </div>
+        <p className="lc-hint m-0">Private rooms race human drivers. Configure AI opponents in Race AI.</p>
         <ul className="m-0 flex list-none flex-col p-0">
           {orderedPlayers.map((p) => {
             const isMe = p.peerId === localPeerId;
@@ -886,6 +919,7 @@ export const MultiplayerPanel: React.FC<MultiplayerPanelProps> = ({
                       {tx("drivers.wrongClass")}
                     </Badge>
                   ) : null}
+                  {isHost && !isMe && p2pStatus?.mode === "room_host" ? <Button size="sm" variant="ghost" aria-label={"Remove "+p.name+" from room"} onClick={()=>getMultiplayerManager().kickGuest(p.peerId)}>Remove</Button> : null}
                   {!isMe ? <NetBadge stats={peerStats?.find((s) => s.peerId === p.peerId)} /> : null}
                   {!qualifyingActive ? (
                     p.ready ? (
@@ -1048,6 +1082,10 @@ export const MultiplayerPanel: React.FC<MultiplayerPanelProps> = ({
       {/* Room */}
       <div className="flex min-w-0 flex-col gap-3">
         <Card title={tx("room.title")} action={roomStatus} bodyClassName="gap-3.5">
+          {process.env.NEXT_PUBLIC_SPEC_BUILDS_FRIENDS === "1" &&
+            <label className="flex flex-col gap-1 text-sm font-medium">{hostedCode ? "Password for the next room (optional)" : "Room password (optional)"}
+              <input type="password" maxLength={24} autoComplete="off" value={password} onChange={e=>setPassword(e.target.value)} className="rounded-md border border-white/20 bg-lc-well px-3 py-2" />
+            </label>}
           {hostedCode ? (
             <>
               <Well className="flex flex-col gap-1 px-4 py-3">
@@ -1060,6 +1098,7 @@ export const MultiplayerPanel: React.FC<MultiplayerPanelProps> = ({
                 <span className="lc-hint">{tx("room.codeCaption")}</span>
               </Well>
               <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant="ghost" onClick={()=>{getMultiplayerManager().leavePrivateRoom();setPassword("");}}>Leave room</Button>
                 <Button
                   variant={lobby ? "secondary" : "primary"}
                   className="flex-1"

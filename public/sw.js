@@ -32,7 +32,7 @@ const USED = "librecorsa-files-v1-used";
 /** The earlier worker's caches, one per build (`librecorsa-assets-<build>`): deleted */
 const LEGACY_PREFIX = "librecorsa-assets-";
 /** Folders (under the site's base path) of hosted files: models, textures, sounds, track data */
-const ASSET_PATH = /\/(tracks|cars|lc26|gt3|audio|spec-builds\/engines)\/[^?#]+\.(glb|gltf|bin|webp|png|jpg|jpeg|ktx2|ogg|wav|mp3|json)$/i;
+const ASSET_PATH = /\/(tracks|cars|lc26|gt3|audio|spec-builds\/(?:engines|compact))\/[^?#]+\.(glb|gltf|bin|webp|png|jpg|jpeg|ktx2|ogg|wav|mp3|json)$/i;
 /** The KTX2 texture transcoder (src/lib/render/ktx2.ts), which a phone fetches with every circuit: kept and checked the same way */
 const TRANSCODER_PATH = /\/basis\/basis_transcoder\.(js|wasm)$/;
 /** The site's base path, where this file is served (`/` or `/<base>/`) */

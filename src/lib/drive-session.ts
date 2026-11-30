@@ -14,6 +14,9 @@ import { createF1Car2026, type F1CarRig2026, type PortedSkin, type SimCarRig } f
 import { LC25_MODEL_URL, LC26_MODEL_URL } from "@/lib/lc26-car-model";
 import { createGt3CarRig, gt3RigCameraAnchors } from "@/lib/gt3-car-model";
 import { disposeTree } from "@/lib/render/dispose-tree";
+import { activePaint, subscribePaint } from "./spec-builds/paint-store";
+import { cancelPaint, paintRig } from "./spec-builds/paint-atlas";
+import { isStudioCar } from "./spec-builds/paint";
 import { setKtx2Renderer } from "@/lib/render/ktx2";
 import { Gt3DashDisplay, gt3MirrorPatches } from "@/lib/render/gt3-dash-display";
 import { createPortedCarRig, lcLmdhCameraAnchors } from "@/lib/ported-car-model";
@@ -137,10 +140,14 @@ import { loadTyreSetup } from "@/lib/sim/tyre-setup";
 import { assetProgress } from "@/lib/loading/asset-progress";
 import { prefetchSoundBank } from "@/lib/sim/lc26-audio";
 import { CarReflectionProbe } from "@/lib/render/car-reflection-probe";
+import { sceneColorType } from "@/lib/render/render-target-type";
 import { makeWetLamp, pickWetRoadLamps, WET_LAMPS_BY_QUALITY, type WetLamp } from "@/lib/render/wet-road-lamps";
 import { StartupMonitor } from "@/lib/render/startup-monitor";
 import { browserStore, classifyRenderer, noteRenderer, readLossMemory, recordContextLoss, rendererName, safeStartPlan } from "@/lib/render/gpu-health";
 import { gpuFinished, partsByNewKeys, slicesByBytes, textureBytes } from "@/lib/render/gpu-pace";
+import { kuwaitDetail } from "@/lib/spec-builds/kuwait-detail";
+import { DETAIL_KEYS, profilePixelRatio } from "@/lib/render/graphics-profiles";
+import { PerformanceOverlay } from "@/lib/render/performance-overlay";
 import { SessionPerfMonitor, type PerfPhase } from "@/lib/render/session-perf";
 import { FramePacer } from "@/lib/render/frame-pacer";
 import {
@@ -1514,7 +1521,7 @@ export class DriveSession {
         // here: three gives the headset's eye buffers 4x MSAA only with it, and its tiled GPU resolves it on chip
         antialias: headset,
         stencil: false,
-        powerPreference: "high-performance",
+        powerPreference: initialSettings.graphics.profile === "battery" ? "low-power" : "high-performance",
         // Float precision across the 0.12 m .. 5.5 km depth range (kerbs, lines and decals stop z-fighting at
         // distance). three falls back to the standard buffer without EXT_clip_control; ?depth=standard forces it.
         reversedDepthBuffer: new URLSearchParams(window.location.search).get("depth") !== "standard",
@@ -1532,7 +1539,7 @@ export class DriveSession {
      * physical sky (its GPU precompute), and a loading warm-up of what the camera sees rather than the whole circuit
      */
     const gpuClass = classifyRenderer(gpuName);
-    const { gentle } = safeStartPlan(readLossMemory(browserStore(), Date.now()), gpuClass);
+    const gentle = safeStartPlan(readLossMemory(browserStore(), Date.now()), gpuClass).gentle || settings.graphics.profile === "chromebook" || settings.graphics.profile === "battery";
     console.info(`[gpu] ${gpuName ?? "renderer not named"} (${gpuClass})${gentle ? ": gentle start" : ""}`);
     /**
      * The context is gone: the frame loop keeps the network and the menus going but draws nothing and moves nothing,
@@ -1564,7 +1571,12 @@ export class DriveSession {
     renderer.domElement.addEventListener("webglcontextlost", onContextLost);
     renderer.domElement.addEventListener("webglcontextrestored", onContextRestored);
     // AgX exposure, pixel ratio clamp and shadow type; set before the composer is created
-    configureRenderer(renderer);
+    const touchGraphics = mobileClassGpu();
+    const initialPlan = presetPlan(initialSettings.graphics.quality, initialSettings.graphics.renderScale, {
+      touch: touchGraphics, detail: initialSettings.graphics.detail, sharpLow: initialSettings.graphics.sharpLow,
+      pixelRatioLimit: profilePixelRatio(initialSettings.graphics.profile, container.clientHeight),
+    });
+    configureRenderer(renderer, initialPlan);
     // The GPU formats the circuit's KTX2 textures transcode to (render/ktx2.ts)
     setKtx2Renderer(renderer);
     renderer.setSize(container.clientWidth, container.clientHeight);
@@ -1590,12 +1602,11 @@ export class DriveSession {
     // applyGraphicsQuality puts the physical sky's clouds in front of it.
     // Read the phone profile once per session so MSAA, the reflection probe, the step-down order and the
     // HUD rate always agree (and phones never allocate a 4x MSAA renderbuffer at startup).
-    const touchGraphics = mobileClassGpu();
     const postFx = createPostFx(renderer, scene, camera, {
-      multisampling: touchGraphics ? 0 : undefined,
+      multisampling: initialPlan.msaa ? undefined : 0,
     });
     // Rain on the windscreen (closed cars) or the visor (open cars) in the onboard views, drawn on the frame's own glass
-    const windscreenWater = new WindscreenWaterPass(scene);
+    const windscreenWater = new WindscreenWaterPass(scene, sceneColorType(renderer));
     postFx.addScenePass(windscreenWater);
     // Live reflections of the world on the cars (High / Medium); Low keeps the sky's
     const reflectionProbe = new CarReflectionProbe(renderer, scene, { mobile: touchGraphics });
@@ -1603,7 +1614,14 @@ export class DriveSession {
     // (session-perf.ts) with the simulation worker's own timing in it
     const startupMonitor = StartupMonitor.requested() ? new StartupMonitor(renderer) : null;
     const sessionPerf = SessionPerfMonitor.requested() ? new SessionPerfMonitor(renderer) : null;
+    const overlay = sessionPerf && new URLSearchParams(location.search).get("perf") === "overlay"
+      ? new PerformanceOverlay(renderer, container, async () => ({
+          bytes: await multiplayerSync.transportBytes(),
+          rtt: multiplayerSync.getPeerStats().find((peer) => peer.rttMs !== null)?.rttMs ?? null,
+        }))
+      : null;
     if (sessionPerf) {
+      if (overlay) sessionPerf.overlaySample = () => overlay.latest;
       (window as unknown as { __lcPerfReport?: SessionPerfMonitor }).__lcPerfReport = sessionPerf;
       // The rain's own parts, for timing them on and off in one session
       (window as unknown as { __lcRain?: object }).__lcRain = { water: windscreenWater, rain: rainFx };
@@ -1694,6 +1712,7 @@ export class DriveSession {
     const screenRigNow = () => (screensNow ? screenRig(settings.screens, screensNow.aspect) : null);
 
     const builtCircuit = buildCircuitScene(track);
+    let updateKuwaitDetail: ReturnType<typeof kuwaitDetail> | undefined;
     scene.add(builtCircuit.sceneGroup);
     /**
      * The racing line is a driving aid: never drawn behind the title menu, the setup screens or Settings over them
@@ -1760,6 +1779,7 @@ export class DriveSession {
     void builtCircuit.trackRoot.then((root) => {
       if (disposed) return;
       trackRoot = root;
+      if (trackId === "kuwait_motor_town") updateKuwaitDetail = kuwaitDetail(root);
       ensureVenueNight(root);
       ensureOpponentBeams(root);
       physics.attachTrackRoot?.(root);
@@ -1838,6 +1858,8 @@ export class DriveSession {
               def.physics === "lc25" ? { chassis: model.rigConfig.chassis } : undefined
             );
       rig.setLivery(livery);
+      const design = activePaint(car);
+      if (design) void paintRig(rig, design, livery).catch(console.warn);
       rig.setTireCompound(physics.tireCompound);
       reflectionProbe.track(rig.root);
       addContactShadow(rig.root, def.physics);
@@ -1879,7 +1901,8 @@ export class DriveSession {
       }
       const next = skinFor(carRigCar);
       if ((next?.modelUrl ?? null) !== carRigBody) swapCarRig(carRigCar, true);
-      else void carRig.setSkin?.(next);
+      else if (!activePaint(carRigCar)) void carRig.setSkin?.(next);
+      sharePaint();
     });
     const swapCarRig = (car: CarId, rebuild = false) => {
       if (car === carRigCar && !rebuild) return;
@@ -1896,12 +1919,15 @@ export class DriveSession {
       portedDash = null;
       carHeadlights.dispose();
       reflectionProbe.untrack(carRig.root);
+      cancelPaint(carRig);
       carRig.dispose();
       // Free the old car's GPU memory: switching cars otherwise stacks every model's textures on the GPU
       disposeTree(carRig.root);
       livery = resolveLivery(settings.liveryId, settings.customLivery, car);
       carRig = createCarRig(car);
       carRigCar = car;
+      previousPaint = activePaint(car);
+      sharePaint();
       carHeadlights = new CarHeadlights(car, { spotCount: desiredHeadlightSpots() });
       carHeadlights.attach(carRig.chassisGroup);
       // A different model for the opponents and the ghost: build and compile them now, not at the next race start
@@ -1919,6 +1945,17 @@ export class DriveSession {
     void visualFx.prewarm(carPhysics(carIdNow));
     // One connection for the page: it survives a circuit switch (which remounts this component)
     const multiplayerSync = getMultiplayerManager();
+    function sharePaint() {
+      multiplayerSync.setAppearance(isStudioCar(carRigCar) ? {car:carRigCar,design:activePaint(carRigCar),skin:carSkinFor(carRigCar)?.id ?? ""} : null);
+    }
+    sharePaint();
+    let previousPaint = activePaint(carRigCar);
+    const unsubscribePaint = subscribePaint(() => {
+      const design = activePaint(carRigCar);
+      if (design !== previousPaint) void paintRig(carRig, design, livery, skinFor(carRigCar)).catch(console.warn);
+      previousPaint = design;
+      sharePaint();
+    });
     const syncNameplateBadges = () => {
       if (disposed) return;
       const lobbySettings = multiplayerSync.lobby?.settings;
@@ -1968,6 +2005,8 @@ export class DriveSession {
     const displayRate = new DisplayRate();
     const planOpts = (g: PlayerSettings["graphics"]): PlanOptions => ({
       touch: touchGraphics,
+      detail: g.detail,
+      pixelRatioLimit: profilePixelRatio(g.profile, container.clientHeight),
       sharpLow: g.sharpLow,
       sharpen: g.sharpen,
       // The player's Lowest resolution: the resolution rungs stop there (the effects rungs still run)
@@ -1990,7 +2029,7 @@ export class DriveSession {
     let lastQualityNoticeMs = -Infinity;
     const graphicsLine = (g: PlayerSettings["graphics"], lowered: string | null) =>
       [
-        `${g.quality[0].toUpperCase()}${g.quality.slice(1)}`,
+        `${(g.profile ?? g.quality)[0].toUpperCase()}${(g.profile ?? g.quality).slice(1)}`,
         `render ${Math.round(g.renderScale * 100)}%`,
         touchGraphics ? "phone profile" : "desktop profile",
         ...(g.quality === "low" && g.sharpLow ? ["Sharp Low"] : []),
@@ -2014,8 +2053,9 @@ export class DriveSession {
       const plan = level > 0 ? planAt(g.quality, g.renderScale, level, opts) : presetPlan(g.quality, g.renderScale, opts);
       applyGraphicsQuality(renderer, postFx, env, plan);
       venueNight?.setQuality(g.quality);
-      visualFx.setGraphicsQuality(g.quality);
-      rainFx.setQuality(g.quality, plan.renderScale);
+      const fxTier = g.detail?.particles === "economy" ? "low" : g.quality;
+      visualFx.setGraphicsQuality(g.quality, fxTier);
+      rainFx.setQuality(fxTier, plan.renderScale);
       headlightCones.setQuality(g.quality);
       // Phones keep Low's drop count and water map whatever the preset
       windscreenWater.setQuality(touchGraphics ? "low" : g.quality);
@@ -2080,12 +2120,13 @@ export class DriveSession {
         next.customLivery.accent !== prev.customLivery.accent;
       if (next.liveryId !== prev.liveryId || (next.liveryId === "custom" && customChanged)) {
         livery = resolveLivery(next.liveryId, next.customLivery, carRigCar);
-        carRig.setLivery(livery);
+        if (!activePaint(carRigCar)) carRig.setLivery(livery);
       }
       const g = next.graphics;
       const pg = prev.graphics;
       if (
-        g.quality !== pg.quality ||
+        g.quality !== pg.quality || g.profile !== pg.profile ||
+        (g.detail !== pg.detail && DETAIL_KEYS.some((key) => g.detail?.[key] !== pg.detail?.[key])) ||
         g.renderScale !== pg.renderScale ||
         g.autoQuality !== pg.autoQuality ||
         g.sharpLow !== pg.sharpLow ||
@@ -2715,7 +2756,8 @@ export class DriveSession {
       camera.aspect =
         container.clientWidth / Math.max(1, container.clientHeight);
       camera.updateProjectionMatrix();
-      postFx.setSize(container.clientWidth, container.clientHeight);
+      if (settings.graphics.profile === "chromebook" || settings.graphics.profile === "battery") this.applyGraphics();
+      else postFx.setSize(container.clientWidth, container.clientHeight);
     };
     window.addEventListener("resize", onResize);
 
@@ -3158,6 +3200,7 @@ export class DriveSession {
     this.podium = podium;
     // Which drawn frames render the live mirrors (every second one, every one at a low frame rate)
     const mirrorClock = new MirrorClock();
+    let nextEconomyMirrorMs = -Infinity;
     // How the full-screen podium's aerial is filmed (set each frame)
     const podiumView: PodiumView = { fogDensity: 0.00035, still: false };
     // The career's pre-race show takes the camera while it plays; the drive's cameras start over after it
@@ -5398,6 +5441,7 @@ export class DriveSession {
           reflectionProbe.update(podium.focus ?? preRaceShow.focus ?? physics.worldPosition, carRig.root, scene.environmentIntensity);
         }
         startupMonitor?.end("probe");
+        updateKuwaitDetail?.(camera.position, nowMs, settingsNow.graphics.detail?.distance === "economy", inVr);
         // The wet road reflects what the probe filmed round the car (none on Low: the sky's environment map)
         setWetRoadProbe(reflectionProbe.texture, reflectionProbe.position, scene.environmentIntensity);
         // Virtual mirror: on its own in the views whose wing mirrors are off screen (or that have none), and in the
@@ -5436,7 +5480,13 @@ export class DriveSession {
         // The mirrors render every second drawn frame (30 times a second at 60 fps), and every drawn frame once the game
         // draws under about 45 fps (the 30 fps cap included), so they never drop below about 25 Hz. Low's every fourth
         // frame showed a 7-10 Hz mirror on a 30-40 fps machine (#186)
-        const mirrorRefresh = mirrorClock.tick(drawIntervalMs);
+        const mirrorRefresh = settingsNow.graphics.detail?.mirrors === "economy" && !inVr
+          ? nowMs >= nextEconomyMirrorMs - 1
+          : mirrorClock.tick(drawIntervalMs);
+        if (mirrorRefresh) {
+          const intervalMs = 1000 / 20;
+          nextEconomyMirrorMs = (nowMs - nextEconomyMirrorMs >= intervalMs ? nowMs : nextEconomyMirrorMs) + intervalMs;
+        }
         virtualMirror.update(mirrorRefresh, vmOn, carRig.chassisGroup, carRig.root);
         if (vmOn !== virtualMirrorShown) {
           virtualMirrorShown = vmOn;
@@ -5583,6 +5633,7 @@ export class DriveSession {
 
     // `?perf=1`: each frame's own time on the page, whether it drew, and what the game was doing, for the report
     const timedAnimate = (nowMs: number) => {
+      overlay?.begin(nowMs);
       const startMs = performance.now();
       frameSimMs = 0;
       animate(nowMs);
@@ -5597,13 +5648,22 @@ export class DriveSession {
               : this.snapshot.paused || this.snapshot.seatPanel
                 ? "pause"
                 : "drive";
-      sessionPerf.frame(nowMs, lastDrawMs === nowMs, phase, performance.now() - startMs, frameSimMs);
+      const workMs = performance.now() - startMs;
+      const drawn = lastDrawMs === nowMs;
+      sessionPerf.frame(nowMs, drawn, phase, workMs, frameSimMs);
+      overlay?.end(nowMs, drawn, workMs, frameSimMs);
     };
     // setAnimationLoop runs on window rAF normally and on the headset's frame loop in VR
     renderer.setAnimationLoop(sessionPerf ? timedAnimate : animate);
 
     this.teardown = () => {
       disposed = true;
+      overlay?.dispose();
+      const debug = window as unknown as { __lcPerfReport?: SessionPerfMonitor; __lcRain?: object; };
+      if (sessionPerf && debug.__lcPerfReport === sessionPerf) {
+        delete debug.__lcPerfReport;
+        delete debug.__lcRain;
+      }
       // A context the browser gave back after a loss holds none of this session's GPU objects: let go of it first, and
       // the disposals below are no-ops instead of a WebGL warning each
       const gl = renderer.getContext();
@@ -5649,6 +5709,8 @@ export class DriveSession {
       visualFx.disposeHeadlights();
       visualFx.spray.dispose();
       headlightCones.dispose();
+      unsubscribePaint();
+      cancelPaint(carRig);
       unsubscribeCarSkins();
       postFx.dispose();
       reflectionProbe.dispose();

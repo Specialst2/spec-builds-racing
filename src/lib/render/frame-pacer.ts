@@ -40,7 +40,10 @@ export class FramePacer {
     if (sinceDueMs < intervalMs - TOLERANCE_MS) return false;
     const nextDueMs = this.dueMs + intervalMs;
     // On time (within the tolerance either side): keep the schedule; late or the first frame: start it from here
-    this.dueMs = Math.abs(nowMs - nextDueMs) <= TOLERANCE_MS ? nextDueMs : nowMs;
+    // At 60/120 fps, a fractionally related display (e.g. 90 Hz at 60 fps)
+    // regularly arrives half a target interval late. Retain the phase across that beat.
+    const lateLimit = this.capFps >= 60 ? intervalMs * 0.75 : TOLERANCE_MS;
+    this.dueMs = nowMs - nextDueMs <= lateLimit ? nextDueMs : nowMs;
     return true;
   }
 }

@@ -3,6 +3,7 @@ import { createGltfLoader } from "@/lib/render/gltf-loader";
 import { sharpenCarMaps } from "@/lib/render/ported-car-materials";
 import { assetProgress, type AssetTaskId } from "@/lib/loading/asset-progress";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { compactModelUrl, loadModelVariant } from "@/lib/spec-builds/compact-model";
 import { withBasePath } from "@/lib/base-path";
 import { LC26_CHASSIS } from "@/lib/sim/lc26-data";
 import type { CarTelemetry, F1AtlasCarId, LiveryConfig, TireCompound } from "@/types/f1";
@@ -84,7 +85,7 @@ interface TemplateAssets {
   animations: THREE.AnimationClip[];
 }
 
-const templatePromises = new Map<string, Promise<THREE.Group | null>>();
+const templatePromises = new Map<string, { variant: string; loaded: Promise<THREE.Group | null> }>();
 // Kept out of userData: Object3D.clone() JSON-serialises userData, which would encode every texture per car
 const templateAssets = new WeakMap<THREE.Object3D, TemplateAssets>();
 /** Shared merged static BODY BufferGeometries per template so every opponent reuses one GPU buffer & one LOD1 build */
@@ -92,14 +93,17 @@ const opponentMergedCache = new WeakMap<THREE.Object3D, Map<string, THREE.Buffer
 
 /** `task`: the loading-screen task its download counts toward (the player's car, or the opponents' when it differs) */
 export function loadLc26Template(modelUrl: string = LC26_MODEL_URL, task: AssetTaskId = "car"): Promise<THREE.Group | null> {
-  let promise = templatePromises.get(modelUrl);
+  const compact = compactModelUrl(modelUrl);
+  const cacheKey = compact ?? modelUrl;
+  // Keep one template per source. Live rigs retain their own references across a quality change.
+  const entry = templatePromises.get(modelUrl);
+  let promise = entry?.variant === cacheKey ? entry.loaded : undefined;
   if (!promise) {
     promise = (async () => {
       if (typeof window === "undefined") return null;
-      const url = withBasePath(modelUrl);
       assetProgress.begin(task);
       try {
-        const gltf = await createGltfLoader().loadAsync(url, (event) => assetProgress.progress(task, event));
+        const gltf = await loadModelVariant(modelUrl, compact, (path) => createGltfLoader().loadAsync(withBasePath(path), (event) => assetProgress.progress(task, event)));
         const scene = gltf.scene;
         // Per-compound tyre maps are stored as extra textures (index list in the root node extras)
         const tyreIdx = ((scene.getObjectByName("LC26") ?? scene.getObjectByName("VF26"))?.userData /* keep-old-id */?.tyreMaps ?? {}) as Record<string, number>;
@@ -135,7 +139,7 @@ export function loadLc26Template(modelUrl: string = LC26_MODEL_URL, task: AssetT
         return null;
       }
     })();
-    templatePromises.set(modelUrl, promise);
+    templatePromises.set(modelUrl, { variant: cacheKey, loaded: promise });
   }
   return promise;
 }

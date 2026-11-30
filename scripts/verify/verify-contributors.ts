@@ -7,7 +7,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { CODE_CONTRIBUTORS } from '../../src/lib/contributors';
-import { REPO_URL } from '../../src/lib/site';
+import { UPSTREAM_REPO_URL } from '../../src/lib/site';
 
 const failures: string[] = [];
 const check = (name: string, ok: boolean, detail = '') => {
@@ -24,7 +24,7 @@ for (const c of CODE_CONTRIBUTORS) {
   check(`${c.name}: has pull requests, oldest first`, c.pulls.length > 0 && c.pulls.every((n, i) => Number.isInteger(n) && n > 0 && (i === 0 || c.pulls[i - 1] < n)));
   for (const [file, text] of [['README.md', readme], ['CREDITS.md', credits]] as const) {
     check(`${c.name}: ${file} links their profile`, text.includes(`(${c.url})`));
-    for (const n of c.pulls) check(`${c.name}: ${file} links #${n}`, text.includes(`[#${n}](${REPO_URL}/pull/${n})`));
+    for (const n of c.pulls) check(`${c.name}: ${file} links #${n}`, text.includes(`[#${n}](${UPSTREAM_REPO_URL}/pull/${n})`));
   }
 }
 const hub = readFileSync('src/components/home/HomeHub.tsx', 'utf8');

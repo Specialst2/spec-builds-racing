@@ -11,6 +11,7 @@ import {
 import type { RacingLineId, RunoffStyle } from "@/types/f1";
 import { createGltfLoader } from "@/lib/render/gltf-loader";
 import { acquireKtx2Loader, ktx2Ready, releaseKtx2Loader } from "@/lib/render/ktx2";
+import { compactModelUrl } from "@/lib/spec-builds/compact-model";
 import { ktx2ModelUrl } from "@/lib/ktx2-models";
 import { assetProgress } from "@/lib/loading/asset-progress";
 import { applySceneryDetail, prepareTreeGeometry, sceneryKind, setSceneryTime } from "@/lib/render/scenery-detail";
@@ -301,7 +302,8 @@ function loadTrackGlb(
   const loadOwnGlb = () => loadGlb(ownUrl);
   // GPU-compressed textures for phones (ktx2-models.ts, a venue's ktx2Build; render/ktx2.ts decides who gets them)
   const ktx2Url = ktx2ModelUrl(url);
-  const ktx2 = ktx2Url || split?.ktx2 ? acquireKtx2Loader() : null;
+  const compact = new URLSearchParams(window.location.search).has("ktx2") ? undefined : compactModelUrl(url);
+  const ktx2 = !compact && (ktx2Url || split?.ktx2) ? acquireKtx2Loader() : null;
   // A load with KTX2 textures also fails when the transcoder can't start (else it would wait for them forever)
   const transcoded = <T>(load: Promise<T>) => (ktx2 ? Promise.all([load, ktx2Ready()]).then(([result]) => result) : load);
   // A layout of a venue with a shared model loads that pair (the same scene); its own GLB if the pair can't load
@@ -316,7 +318,7 @@ function loadTrackGlb(
   const loadWebpPairOrOwn = () => (split ? loadPair(split, `Venue model ${split.venue} ${split.build}`, loadOwnGlb) : loadOwnGlb());
   const loadSplitOrOwn = () =>
     split?.ktx2 && ktx2 ? loadPair(split.ktx2, `Venue model ${split.venue} ${split.ktx2.build} (KTX2)`, loadWebpPairOrOwn) : loadWebpPairOrOwn();
-  const chosen =
+  const standard = () =>
     ktx2Url && ktx2
       ? transcoded(loadGlb(ktx2Url)).catch((err) => {
           if (!current()) throw new SupersededLoad();
@@ -325,6 +327,7 @@ function loadTrackGlb(
         })
       : loadSplitOrOwn();
   // The transcoder's workers are freed once the circuit's textures are in
+  const chosen = compact ? loadGlb(compact).catch((err) => { if (!current()) throw err; return standard(); }) : standard();
   const loaded = ktx2 ? chosen.finally(releaseKtx2Loader) : chosen;
   loaded
     .then((root) => {
@@ -440,7 +443,7 @@ function loadTrackGlb(
             applyTracksideWetness(mat, topName === "Track_Model");
           }
           for (const tex of [mat.map, mat.roughnessMap, mat.metalnessMap, mat.normalMap]) {
-            if (tex) tex.anisotropy = 8;
+            if (tex) tex.anisotropy = compact ? 2 : 8;
           }
           if (offset !== undefined) {
             mat.polygonOffset = true;

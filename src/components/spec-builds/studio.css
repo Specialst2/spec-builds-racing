@@ -1,0 +1,181 @@
+.sp-studio {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(960px, 95vw);
+  max-height: 92dvh;
+  padding: clamp(14px, 2.6vw, 30px);
+  overflow: auto;
+  background: #151c22;
+  color: #f1f3f3;
+  border: 1px solid #46515b;
+  border-radius: 16px;
+  box-shadow: 0 24px 96px #000a;
+  font:
+    500 14px/1.4 var(--font-sans, system-ui),
+    sans-serif;
+  color-scheme: dark;
+}
+.sp-studio::backdrop {
+  background: #070b10c9;
+}
+.sp-studio header,
+.sp-caption,
+.sp-actions,
+.sp-palette,
+.sp-pair {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sp-studio header {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.sp-studio small,
+.sp-caption {
+  font-family: monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b5c6ca;
+}
+.sp-studio h2 {
+  font-size: clamp(23px, 3vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.sp-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(220px, 1fr);
+  gap: 24px;
+}
+.sp-fields,
+.sp-display {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 11px;
+}
+.sp-preview {
+  aspect-ratio: 1.55;
+  background: radial-gradient(ellipse at 47% 64%, #536261 0%, #293539 36%, #10191d 84%);
+  border: 1px solid #394749;
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+.sp-preview:active {
+  cursor: grabbing;
+}
+.sp-preview canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.sp-caption {
+  font-size: 11px;
+  justify-content: space-between;
+  border-bottom: 1px solid #394749;
+  padding-bottom: 14px;
+}
+.sp-caption strong {
+  margin-right: auto;
+  color: #ffbf73;
+}
+.sp-studio label {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 650;
+  min-width: 0;
+}
+.sp-studio label span,
+.sp-studio p {
+  font-size: 12px;
+  color: #bdcccd;
+  margin: 0;
+}
+.sp-studio input,
+.sp-studio select,
+.sp-studio button,
+.sp-file {
+  box-sizing: border-box;
+  background: #202a31;
+  color: #f2f3ef;
+  border: 1px solid #46545c;
+  border-radius: 6px;
+  padding: 7px 10px;
+  min-height: 34px;
+}
+.sp-studio button,
+.sp-studio .sp-file {
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.sp-studio :focus-visible {
+  outline: 2px solid #ffc27d;
+  outline-offset: 2px;
+}
+.sp-studio button:hover,
+.sp-file:hover {
+  border-color: #deae7b;
+}
+.sp-actions {
+  flex-wrap: wrap;
+}
+.sp-pair label:first-child {
+  flex: 2;
+}
+.sp-pair label:last-child {
+  flex: 1;
+}
+.sp-palette label {
+  flex: 1;
+  text-transform: capitalize;
+}
+.sp-palette input {
+  width: 100%;
+  height: 36px;
+  padding: 2px;
+}
+.sp-file {
+  position: relative;
+  overflow: hidden;
+}
+.sp-file input {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.sp-studio .sp-save {
+  background: #ffc184;
+  color: #21170d;
+  border-color: #ffc184;
+  font-size: 14px;
+}
+.sp-studio button:disabled {
+  opacity: 0.6;
+}
+@media (max-width: 680px) {
+  .sp-columns {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .sp-preview {
+    aspect-ratio: 2;
+  }
+  .sp-studio {
+    max-height: 94dvh;
+  }
+  .sp-caption {
+    padding-bottom: 6px;
+  }
+}

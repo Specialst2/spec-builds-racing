@@ -1216,6 +1216,7 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
                   {panel === "multiplayer" ? (
                     <MultiplayerPanel
                       {...props}
+                      onEnterPractice={onDrive}
                       onPickCircuit={onSelectTrack ? () => openPanel("circuit", { returnTo: "multiplayer" }) : undefined}
                     />
                   ) : null}

@@ -6,7 +6,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "assets:compact": "node scripts/spec-builds/compact-models.mjs public",
     "build": "next build",
+    "build:friends": "node scripts/site/build-spec-builds.mjs --friends",
+    "friends": "wrangler dev --local --config wrangler.friends-local.jsonc --ip 127.0.0.1 --port 8791",
     "build:spec": "node scripts/site/build-spec-builds.mjs",
     "deploy:spec": "npm run build:spec && wrangler deploy --config wrangler.spec-builds.jsonc",
     "postbuild": "node scripts/site/build-offline-manifest.mjs",

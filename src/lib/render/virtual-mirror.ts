@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { sceneColorType } from "./render-target-type";
 
 /**
  * Virtual rear-view mirror: a top-centre strip on screen showing the road behind, for the views where the car's own
@@ -88,7 +89,7 @@ export class VirtualMirror {
   constructor(renderer: THREE.WebGLRenderer, scene: THREE.Scene) {
     this.renderer = renderer;
     this.scene = scene;
-    this.rt = new THREE.WebGLRenderTarget(RT_W, RT_H, { type: THREE.HalfFloatType, samples: 0, depthBuffer: true });
+    this.rt = new THREE.WebGLRenderTarget(RT_W, RT_H, { type: sceneColorType(renderer), samples: 0, depthBuffer: true });
     this.cam = new THREE.PerspectiveCamera(V_FOV_DEG, ASPECT, 0.3, 300);
     this.material = new THREE.ShaderMaterial({
       uniforms: {

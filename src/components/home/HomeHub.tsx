@@ -18,6 +18,7 @@ import { withBasePath } from "@/lib/base-path";
 import { useSavedInterfaceSettings, useUnits } from "@/lib/settings/ui-prefs";
 import { DISTANCE_LABEL, distanceIn, SPEED_LABEL, speedIn } from "@/lib/settings/units";
 import { AUTHOR_LINKS, DOCS_CONTROLS_URL, DOCS_FAQ_URL, DOCS_URL, REPO_URL, SITE_DESCRIPTION } from "@/lib/site";
+import { UPSTREAM_REPO_URL } from "@/lib/site";
 import { CODE_CONTRIBUTORS } from "@/lib/contributors";
 import { useStoreBuild } from "@/lib/use-store-build";
 import { FeaturedBadges } from "./FeaturedBadges";
@@ -975,7 +976,7 @@ export const HomeHub: React.FC<{ data: HomeData }> = ({ data: built }) => {
                           </a>
                           <span className="lc-hint flex flex-wrap gap-x-3 text-[13px]">
                             {c.pulls.map((n) => (
-                              <a key={n} href={`${REPO_URL}/pull/${n}`} target="_blank" rel="noopener" onPointerEnter={focusOnHover} className={`inline-flex items-center tabular-nums pointer-coarse:min-h-11 ${TEXT_LINK}`}>
+                              <a key={n} href={`${UPSTREAM_REPO_URL}/pull/${n}`} target="_blank" rel="noopener" onPointerEnter={focusOnHover} className={`inline-flex items-center tabular-nums pointer-coarse:min-h-11 ${TEXT_LINK}`}>
                                 #{n}
                               </a>
                             ))}

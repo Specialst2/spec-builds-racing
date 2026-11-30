@@ -33,18 +33,22 @@ const QUADRANT_SPLIT_TILES = 16;
 const MAIN_CAMERA_LAYERS = new THREE.Layers();
 MAIN_CAMERA_LAYERS.set(DETAIL_LAYER);
 
-let quality: Quality = "high";
+let density = 1;
+let distanceScale = 1;
 const meshes = new Set<THREE.InstancedMesh>();
 const farBatches = new Set<FarTileBatch>();
 
 function applyDensity(mesh: THREE.InstancedMesh): void {
   const full = mesh.userData.sceneryFullCount as number;
-  mesh.count = Math.max(1, Math.round(full * DENSITY[quality]));
+  mesh.count = Math.max(1, Math.round(full * density));
 }
 
 /** Graphics quality: how many of the trees and shrubs to draw (remembered for scenery that loads later) */
-export function setSceneryDensity(q: Quality): void {
-  quality = q;
+export function setSceneryDensity(q: Quality, sparse = false, short = false): void {
+  distanceScale = short ? 1.8 : 1;
+  const next = sparse ? 0.25 : DENSITY[q];
+  if (next === density) return;
+  density = next;
   for (const m of meshes) applyDensity(m);
   for (const b of farBatches) b.dirty = true;
 }
@@ -176,7 +180,6 @@ class FarTileBatch {
     this.dirty = false;
     const matDst = this.mesh.instanceMatrix.array as Float32Array;
     const colDst = this.mesh.instanceColor ? (this.mesh.instanceColor.array as Float32Array) : null;
-    const density = DENSITY[quality];
     let written = 0;
     for (const slot of this.slots) {
       if (!slot.active) continue;
@@ -226,7 +229,7 @@ class TileLod extends THREE.LOD {
     const levels = this.levels;
     if (levels.length <= 1) return;
     _camPos.setFromMatrixPosition(camera.matrixWorld);
-    const distance = this.box.distanceToPoint(_camPos) / ((camera as THREE.PerspectiveCamera).zoom ?? 1);
+    const distance = distanceScale * this.box.distanceToPoint(_camPos) / ((camera as THREE.PerspectiveCamera).zoom ?? 1);
     levels[0].object.visible = true;
     let i = 1;
     for (; i < levels.length; i++) {

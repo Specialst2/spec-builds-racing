@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { sceneColorType } from "./render-target-type";
 import { mobileClassGpu } from "@/lib/vr/headset";
 
 /**
@@ -47,6 +48,7 @@ export class CarReflectionProbe {
   private face = 0;
   private frame = 0;
   private quality: ReflectionQuality = "high";
+  private readonly hdr: boolean;
   /** Car roots whose materials take the probe (the player's car, the opponents) */
   private readonly roots = new Set<THREE.Object3D>();
   private readonly assigned = new WeakSet<THREE.Material>();
@@ -60,6 +62,7 @@ export class CarReflectionProbe {
     private readonly scene: THREE.Scene,
     options?: CarReflectionProbeOptions
   ) {
+    this.hdr = sceneColorType(renderer) === THREE.HalfFloatType;
     this.isMobile = options?.mobile ?? mobileClassGpu();
     this.faceSize = this.isMobile ? CUBE_SIZE_MOBILE : CUBE_SIZE;
     this.farDistanceM = this.isMobile ? PROBE_FAR_MOBILE_M : PROBE_FAR_M;
@@ -71,6 +74,10 @@ export class CarReflectionProbe {
     // Sanitize NaN/Inf/overflow texels from the cube map before PMREM blurs them across the car's reflection map
     // (one bad texel from a trackside mesh otherwise poisons the whole car for a full 7-frame probe turn and blooms
     // into a transient black square right on the car).
+    if (!this.hdr) {
+      this.quality = "off";
+      return;
+    }
     this.pmrem.compileCubemapShader();
     const cm = (this.pmrem as unknown as { _cubemapMaterial?: THREE.ShaderMaterial | null })._cubemapMaterial;
     if (cm && typeof cm.fragmentShader === "string" && cm.fragmentShader.includes("textureCube( envMap,")) {
@@ -103,7 +110,7 @@ export class CarReflectionProbe {
   }
 
   setQuality(quality: ReflectionQuality): void {
-    if (quality === this.quality) return;
+    if (!this.hdr || quality === this.quality) return;
     const wasOff = this.quality === "off";
     this.quality = quality;
     // Off: hand the cars back to the sky's environment map

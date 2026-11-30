@@ -41,7 +41,9 @@ export class StartupMonitor {
 
   /** Whether the page asked for the report (`?perf=1`) */
   static requested(): boolean {
-    return typeof window !== "undefined" && new URLSearchParams(window.location.search).get("perf") === "1";
+    if (typeof window === "undefined") return false;
+    const mode = new URLSearchParams(window.location.search).get("perf");
+    return mode === "1" || mode === "overlay";
   }
 
   private bucket(nowMs: number): Bucket | null {

@@ -1,0 +1,1989 @@
+{
+  "dateLocal": "2026-11-30",
+  "machine": {
+    "hardware": "Apple M5 MacBook Pro, 10-core CPU and 10-core GPU, 24 GB unified memory",
+    "os": "macOS 27.2.1",
+    "node": "26.13.0, ARM64",
+    "browser": "Chrome 158.0.8127.88, ANGLE Metal",
+    "physicalLenovoQualified": false,
+    "physicalWindowsQualified": false,
+    "physical120HzFrameRateMeasured": false,
+    "systemPowerAndTemperaturesMeasured": false,
+    "endurancePowerSpotCheck": "On AC power, Low Power Mode disabled, macOS thermal pressure nominal at one point. Physical temperature and system watts unmeasured."
+  },
+  "versions": {
+    "upstreamCommit": "e2430c333ce34eb9ebe765a93811765e779df6e6",
+    "forkBaseCommit": "fa33fe43a600d1502ea0006cb5af89eac0cc5c22",
+    "upstreamShell": "25b0183567ef",
+    "beforeForkShell": "33b75ca75d6b",
+    "matchedKuwaitBenchShell": "adedfa3bfb0f",
+    "fallbackQualifiedFriendsShell": "29dd8d2745e0",
+    "finalDrivingBenchShell": "37c8eaa819b8",
+    "staticEditionValidatedShell": "4b0021f1c970"
+  },
+  "buildGroupDescriptions": {
+    "upstream": "Original upstream with its stock LC26 and RISE GP. Kuwait exists only in the fork.",
+    "before": "Archived customized friends edition as it stood before the performance changes.",
+    "compact": "After compact assets, before final Kuwait grandstand packaging.",
+    "batched": "Optimized fork with batched Kuwait grandstand. Physical M5 with Metal and float renderability.",
+    "final": "Optimized fork including the restricted-WebGL fallback. The accelerated M5 uses its existing HDR path.",
+    "soak": "Started on the accelerated batched build. The warm reload at the end can include the subsequent fallback fix. Other functional checks and CPU suites ran during part of this endurance run.",
+    "oldOverlay": "Experimental 16 s run: both harness and HUD sampled GPU timers. Excluded from improvement comparisons."
+  },
+  "measurementDefinitions": {
+    "privateRaceTraffic": "Guest RTCDataChannel.send payload totals. bytes is binary state, control is UTF-8 text. Observation includes admission, room time and the race. No DTLS/IP headers.",
+    "fps": "Actual frames with WebGL draw calls divided by total rendered intervals. The render callback may skip drawing for a cap.",
+    "onePercentLowFps": "1000 divided by the mean of the slowest one percent of rendered intervals.",
+    "gpuTimes": "Sampled asynchronous elapsed GPU work in milliseconds. The overlay-only run reports its own value in overlay.gpuMs.",
+    "peakSampledHeapBytes": "Highest page JS heap reading sampled at about 1 Hz, excluding worker/native/VRAM.",
+    "rendererMainPercent": "CDP renderer-main task time divided by elapsed time, excludes GPU/worker/browser processes.",
+    "sameOriginBytes": "Resource Timing encoded response body bytes from same-origin requests, headers excluded.",
+    "timeUnits": "Frame p50, p95 and p99, asset completion from navigation and ready times are milliseconds.",
+    "sizes": "Viewport in CSS pixels in desktop harness, sampledDrawingSizes in physical rendering-buffer pixels."
+  },
+  "drivingRuns": [
+    {
+      "rawLocalFile": "kmt-rise-stock.json",
+      "buildGroup": "upstream",
+      "scenario": "solo",
+      "track": "rwanda_official",
+      "car": "lc26",
+      "preset": "low",
+      "width": 1280,
+      "height": 720,
+      "seconds": 31,
+      "options": {
+        "track": "rwanda_official",
+        "scenario": "solo",
+        "preset": "low",
+        "cap": "30",
+        "width": "1280",
+        "height": "720",
+        "force-gpu": ""
+      },
+      "browser": "158.0.8127.88",
+      "sceneStartMs": 2440,
+      "readyMs": 1229,
+      "warmReadyMs": 919,
+      "warm": {
+        "responses": 101,
+        "transferBytes": 17187576,
+        "cached": 49
+      },
+      "rendererMainPercent": 17.88309,
+      "motion": {
+        "topKmh": 280.5287,
+        "poses": 2030
+      },
+      "onePercentLowFps": 29.88643,
+      "frames": 929,
+      "fps": 30.00123,
+      "frameP50": 33.3,
+      "frameP95": 33.4,
+      "frameP99": 33.4,
+      "over50ms": 0,
+      "drawP50": 199,
+      "drawP95": 282,
+      "resources": {
+        "Texture": 92,
+        "Buffer": 1706,
+        "Program": 63
+      },
+      "gpuTimerAvailable": true,
+      "gpuSamples": 48,
+      "gpuP50Ms": 5.98292,
+      "gpuP95Ms": 8.91967,
+      "peakSampledHeapBytes": 281728013,
+      "heapBytes": 136260481,
+      "sameOriginBytes": 29336067,
+      "sampledDrawingSizes": [
+        "1280x720"
+      ],
+      "sampledGovernorLevels": [
+        0
+      ]
+    },
+    {
+      "rawLocalFile": "kmt-stockfork-high.json",
+      "buildGroup": "before",
+      "scenario": "race",
+      "track": "kuwait_motor_town",
+      "car": "lc26",
+      "preset": "high",
+      "width": 1440,
+      "height": 900,
+      "seconds": 31,
+      "options": {
+        "preset": "high",
+        "force-gpu": ""
+      },
+      "browser": "158.0.8127.88",
+      "sceneStartMs": 2324,
+      "readyMs": 951,
+      "warmReadyMs": 691,
+      "warm": {
+        "responses": 104,
+        "transferBytes": 16612,
+        "cached": 49
+      },
+      "rendererMainPercent": 24.05438,
+      "motion": {
+        "topKmh": 316.25418,
+        "poses": 1984
+      },
+      "onePercentLowFps": 59.52381,
+      "frames": 1860,
+      "fps": 60.00232,
+      "frameP50": 16.7,
+      "frameP95": 16.7,
+      "frameP99": 16.8,
+      "over50ms": 0,
+      "drawP50": 559,
+      "drawP95": 721,
+      "resources": {
+        "Texture": 77,
+        "Buffer": 919,
+        "Program": 88
+      },
+      "gpuTimerAvailable": true,
+      "gpuSamples": 93,
+      "gpuP50Ms": 11.58212,
+      "gpuP95Ms": 23.64379,
+      "peakSampledHeapBytes": 156398012,
+      "heapBytes": 115015322,
+      "sameOriginBytes": 8293316,
+      "overlayVisible": false,
+      "sampledDrawingSizes": [
+        "1440x900"
+      ],
+      "sampledGovernorLevels": [
+        0
+      ]
+    },
+    {
+      "rawLocalFile": "kmt-baseline-high-repeat.json",
+      "buildGroup": "before",
+      "scenario": "race",
+      "track": "kuwait_motor_town",
+      "car": "lc26",
+      "preset": "high",
+      "width": 1440,
+      "height": 900,
+      "seconds": 31,
+      "options": {
+        "preset": "high",
+        "force-gpu": ""
+      },
+      "browser": "158.0.8127.88",
+      "sceneStartMs": 2301,
+      "readyMs": 937,
+      "warmReadyMs": 764,
+      "warm": {
+        "responses": 104,
+        "transferBytes": 16612,
+        "cached": 49
+      },
+      "rendererMainPercent": 20.31618,
+      "motion": {
+        "topKmh": 316.46678,
+        "poses": 1477
+      },
+      "onePercentLowFps": 29.92732,
+      "frames": 1353,
+      "fps": 43.69393,
+      "frameP50": 16.7,
+      "frameP95": 33.4,
+      "frameP99": 33.4,
+      "over50ms": 0,
+      "drawP50": 586,
+      "drawP95": 731,
+      "resources": {
+        "Texture": 77,
+        "Buffer": 920,
+        "Program": 88
+      },
+      "gpuTimerAvailable": true,
+      "gpuSamples": 68,
+      "gpuP50Ms": 12.07554,
+      "gpuP95Ms": 29.04042,
+      "peakSampledHeapBytes": 159094837,
+      "heapBytes": 100298360,
+      "sameOriginBytes": 8293296,
+      "overlayVisible": false,
+      "sampledDrawingSizes": [
+        "1440x900"
+      ],
+      "sampledGovernorLevels": [
+        0
+      ]
+    },
+    {
+      "rawLocalFile": "kmt-baseline-720-repeat.json",
+      "buildGroup": "before",
+      "scenario": "race",
+      "track": "kuwait_motor_town",
+      "car": "lc26",
+      "preset": "low",
+      "width": 1280,
+      "height": 720,
+      "seconds": 31,
+      "options": {
+        "preset": "low",
+        "cap": "30",
+        "width": "1280",
+        "height": "720",
+        "force-gpu": ""
+      },
+      "browser": "158.0.8127.88",
+      "sceneStartMs": 2159,
+      "readyMs": 951,
+      "warmReadyMs": 680,
+      "warm": {
+        "responses": 103,
+        "transferBytes": 16312,
+        "cached": 49
+      },
+      "rendererMainPercent": 17.4293,
+      "motion": {
+        "topKmh": 314.25491,
+        "poses": 1006
+      },
+      "onePercentLowFps": 29.91325,
+      "frames": 929,
+      "fps": 30.00123,
+      "frameP50": 33.3,
+      "frameP95": 33.4,
+      "frameP99": 33.4,
+      "over50ms": 0,
+      "drawP50": 328,
+      "drawP95": 409,
+      "resources": {
+        "Texture": 40,
+        "Buffer": 866,
+        "Program": 58
+      },
+      "gpuTimerAvailable": true,
+      "gpuSamples": 47,
+      "gpuP50Ms": 7.20046,
+      "gpuP95Ms": 11.03208,
+      "peakSampledHeapBytes": 145519383,
+      "heapBytes": 98667061,
+      "sameOriginBytes": 8276912,
+      "overlayVisible": false,
+      "sampledDrawingSizes": [
+        "1280x720"
+      ],
+      "sampledGovernorLevels": [
+        0
+      ]
+    },
+    {
+      "rawLocalFile": "kmt-rise-low-final.json",
+      "buildGroup": "compact",
+      "scenario": "solo",
+      "track": "rwanda_official",
+      "car": "lc26",
+      "preset": "low",
+      "width": 1280,
+      "height": 720,
+      "seconds": 31,
+      "options": {
+        "scenario": "solo",
+        "track": "rwanda_official",
+        "preset": "low",
+        "cap": "30",
+        "width": "1280",
+        "height": "720",
+        "force-gpu": ""
+      },
+      "browser": "158.0.8127.88",
+      "sceneStartMs": 2424,
+      "readyMs": 1168,
+      "warmReadyMs": 923,
+      "warm": {
+        "responses": 103,
+        "transferBytes": 17189274,
+        "cached": 49
+      },
+      "rendererMainPercent": 18.28018,
+      "motion": {
+        "topKmh": 280.51922,
+        "poses": 2031
+      },
+      "onePercentLowFps": 29.88643,
+      "frames": 929,
+      "fps": 30.00123,
+      "frameP50": 33.3,
+      "frameP95": 33.4,
+      "frameP99": 33.4,
+      "over50ms": 0,
+      "drawP50": 199,
+      "drawP95": 282,
+      "resources": {
+        "Texture": 92,
+        "Buffer": 1753,
+        "Program": 63
+      },
+      "gpuTimerAvailable": true,
+      "gpuSamples": 48,
+      "gpuP50Ms": 6.42017,
+      "gpuP95Ms": 10.1925,
+      "peakSampledHeapBytes": 252007022,
+      "heapBytes": 137726179,
+      "sameOriginBytes": 24638637,
+      "overlayVisible": false,
+      "sampledDrawingSizes": [
+        "1280x720"
+      ],
+      "sampledGovernorLevels": [
+        0
+      ]
+    },
+    {
+      "rawLocalFile": "kmt-rise-compact-final.json",
+      "buildGroup": "compact",
+      "scenario": "solo",
+      "track": "rwanda_official",
+      "car": "lc26",
+      "preset": "chromebook",
+      "width": 1280,
+      "height": 720,
+      "seconds": 31,
+      "options": {
+        "scenario": "solo",
+        "track": "rwanda_official",
+        "preset": "chromebook",
+        "cap": "30",
+        "width": "1280",
+        "height": "720",
+        "force-gpu": ""
+      },
+      "browser": "158.0.8127.88",
+      "sceneStartMs": 2439,
+      "readyMs": 1491,
+      "warmReadyMs": 1266,
+      "warm": {
+        "responses": 103,
+        "transferBytes": 13453866,
+        "cached": 49
+      },
+      "rendererMainPercent": 17.32159,
+      "motion": {
+        "topKmh": 280.53505,
+        "poses": 2053
+      },
+      "onePercentLowFps": 29.85966,
+      "frames": 929,
+      "fps": 30.00123,
+      "frameP50": 33.3,
+      "frameP95": 33.4,
+      "frameP99": 33.4,
+      "over50ms": 0,
+      "drawP50": 186,
+      "drawP95": 262,
+      "resources": {
+        "Texture": 87,
+        "Buffer": 1374,
+        "Program": 63
+      },
+      "gpuTimerAvailable": true,
+      "gpuSamples": 48,
+      "gpuP50Ms": 6.22692,
+      "gpuP95Ms": 8.14029,
+      "peakSampledHeapBytes": 250490871,
+      "heapBytes": 134734053,
+      "sameOriginBytes": 20825153,
+      "overlayVisible": false,
+      "sampledDrawingSizes": [
+        "1280x720"
+      ],
+      "sampledGovernorLevels": [
+        0
+      ]
+    },
+    {
+      "rawLocalFile": "kmt-shipping-high.json",
+      "buildGroup": "batched",
+      "scenario": "race",
+      "track": "kuwait_motor_town",
+      "car": "lc26",
+      "preset": "high",
+      "width": 1440,
+      "height": 900,
+      "seconds": 31,
+      "options": {
+        "preset": "high",
+        "force-gpu": ""
+      },
+      "browser": "158.0.8127.88",
+      "sceneStartMs": 2317,
+      "readyMs": 1002,
+      "warmReadyMs": 677,
+      "warm": {
+        "responses": 104,
+        "transferBytes": 17690,
+        "cached": 49
+      },
+      "rendererMainPercent": 23.58494,
+      "motion": {
+        "topKmh": 315.15034,
+        "poses": 1981
+      },
+      "onePercentLowFps": 59.52381,
+      "frames": 1859,
+      "fps": 60.00239,
+      "frameP50": 16.7,
+      "frameP95": 16.7,
+      "frameP99": 16.8,
+      "over50ms": 0,
+      "drawP50": 551,
+      "drawP95": 712,
+      "resources": {
+        "Texture": 77,
+        "Buffer": 875,
+        "Program": 88
+      },
+      "gpuTimerAvailable": true,
+      "gpuSamples": 93,
+      "gpuP50Ms": 11.87821,
+      "gpuP95Ms": 21.02167,
+      "peakSampledHeapBytes": 153474090,
+      "heapBytes": 119703654,
+      "sameOriginBytes": 8255164,
+      "overlayVisible": false,
+      "sampledDrawingSizes": [
+        "1440x900"
+      ],
+      "sampledGovernorLevels": [
+        0
+      ]
+    },
+    {
+      "rawLocalFile": "kmt-shipping-low.json",
+      "buildGroup": "batched",
+      "scenario": "race",
+      "track": "kuwait_motor_town",
+      "car": "lc26",
+      "preset": "low",
+      "width": 1280,
+      "height": 720,
+      "seconds": 31,
+      "options": {
+        "preset": "low",
+        "cap": "30",
+        "width": "1280",
+        "height": "720",
+        "force-gpu": ""
+      },
+      "browser": "158.0.8127.88",
+      "sceneStartMs": 2482,
+      "readyMs": 883,
+      "warmReadyMs": 607,
+      "warm": {
+        "responses": 103,
+        "transferBytes": 17390,
+        "cached": 49
+      },
+      "rendererMainPercent": 18.01308,
+      "motion": {
+        "topKmh": 314.88815,
+        "poses": 2025
+      },
+      "onePercentLowFps": 29.88643,
+      "frames": 929,
+      "fps": 30.00123,
+      "frameP50": 33.3,
+      "frameP95": 33.4,
+      "frameP99": 33.4,
+      "over50ms": 0,
+      "drawP50": 328,
+      "drawP95": 400,
+      "resources": {
+        "Texture": 40,
+        "Buffer": 822,
+        "Program": 58
+      },
+      "gpuTimerAvailable": true,
+      "gpuSamples": 48,
+      "gpuP50Ms": 7.46425,
+      "gpuP95Ms": 10.97117,
+      "peakSampledHeapBytes": 147198193,
+      "heapBytes": 121608447,
+      "sameOriginBytes": 8238780,
+      "overlayVisible": false,
+      "sampledDrawingSizes": [
+        "1280x720"
+      ],
+      "sampledGovernorLevels": [
+        0
+      ]
+    },
+    {
+      "rawLocalFile": "kmt-shipping-chromebook.json",
+      "buildGroup": "batched",
+      "scenario": "race",
+      "track": "kuwait_motor_town",
+      "car": "lc26",
+      "preset": "chromebook",
+      "width": 1280,
+      "height": 720,
+      "seconds": 31,
+      "options": {
+        "preset": "chromebook",
+        "cap": "30",
+        "width": "1280",
+        "height": "720",
+        "force-gpu": ""
+      },
+      "browser": "158.0.8127.88",
+      "sceneStartMs": 2486,
+      "readyMs": 1220,
+      "warmReadyMs": 958,
+      "warm": {
+        "responses": 103,
+        "transferBytes": 17390,
+        "cached": 49
+      },
+      "rendererMainPercent": 16.97547,
+      "motion": {
+        "topKmh": 316.80812,
+        "poses": 2045
+      },
+      "onePercentLowFps": 29.90431,
+      "frames": 929,
+      "fps": 30.00123,
+      "frameP50": 33.3,
+      "frameP95": 33.4,
+      "frameP99": 33.4,
+      "over50ms": 0,
+      "drawP50": 289,
+      "drawP95": 398,
+      "resources": {
+        "Texture": 40,
+        "Buffer": 794,
+        "Program": 58
+      },
+      "gpuTimerAvailable": true,
+      "gpuSamples": 48,
+      "gpuP50Ms": 6.34863,
+      "gpuP95Ms": 9.90596,
+      "peakSampledHeapBytes": 145425048,
+      "heapBytes": 128965292,
+      "sameOriginBytes": 7870692,
+      "assetCompletionsMs": [
+        {
+          "path": "/tracks/kuwait_motor_town/track_data.json",
+          "finishMs": 244,
+          "durationMs": 12
+        },
+        {
+          "path": "/tracks/kuwait_motor_town/scenery/grandstand.glb",
+          "finishMs": 418,
+          "durationMs": 2
+        },
+        {
+          "path": "/spec-builds/compact/kuwait-gp.glb",
+          "finishMs": 474,
+          "durationMs": 58
+        },
+        {
+          "path": "/spec-builds/compact/lc26.glb",
+          "finishMs": 442,
+          "durationMs": 4
+        }
+      ],
+      "overlayVisible": false,
+      "sampledDrawingSizes": [
+        "1280x720"
+      ],
+      "sampledGovernorLevels": [
+        0
+      ]
+    },
+    {
+      "rawLocalFile": "kmt-extended-final.json",
+      "buildGroup": "batched",
+      "scenario": "race",
+      "track": "kuwait_motor_town",
+      "car": "lc26",
+      "preset": "chromebook",
+      "width": 1280,
+      "height": 720,
+      "seconds": 180,
+      "options": {
+        "preset": "chromebook",
+        "adaptive": "",
+        "cap": "30",
+        "width": "1280",
+        "height": "720",
+        "seconds": "180"
+      },
+      "browser": "158.0.8127.88",
+      "sceneStartMs": 2118,
+      "readyMs": 1504,
+      "warmReadyMs": 1038,
+      "warm": {
+        "responses": 103,
+        "transferBytes": 17390,
+        "cached": 49
+      },
+      "rendererMainPercent": 16.09317,
+      "motion": {
+        "topKmh": 316.46921,
+        "poses": 5490
+      },
+      "onePercentLowFps": 27.12069,
+      "frames": 5394,
+      "fps": 29.97063,
+      "frameP50": 33.3,
+      "frameP95": 33.4,
+      "frameP99": 33.4,
+      "over50ms": 3,
+      "drawP50": 234,
+      "drawP95": 364,
+      "resources": {
+        "Texture": 40,
+        "Buffer": 804,
+        "Program": 58
+      },
+      "gpuTimerAvailable": true,
+      "gpuSamples": 270,
+      "gpuP50Ms": 6.13729,
+      "gpuP95Ms": 9.45192,
+      "peakSampledHeapBytes": 150279706,
+      "heapBytes": 121939073,
+      "sameOriginBytes": 7870692,
+      "overlayVisible": false,
+      "sampledDrawingSizes": [
+        "1280x720"
+      ],
+      "sampledGovernorLevels": [
+        0
+      ],
+      "heapByMinute": [
+        {
+          "firstSampleIndex": 0,
+          "samples": 60,
+          "minBytes": 103613063,
+          "medianBytes": 122154781.0,
+          "maxBytes": 150279706
+        },
+        {
+          "firstSampleIndex": 60,
+          "samples": 60,
+          "minBytes": 107050646,
+          "medianBytes": 120733446.0,
+          "maxBytes": 133323254
+        },
+        {
+          "firstSampleIndex": 120,
+          "samples": 57,
+          "minBytes": 106333460,
+          "medianBytes": 117247089,
+          "maxBytes": 133950666
+        }
+      ]
+    },
+    {
+      "rawLocalFile": "kmt-competitive-1080.json",
+      "buildGroup": "batched",
+      "scenario": "race",
+      "track": "kuwait_motor_town",
+      "car": "lc26",
+      "preset": "competitive",
+      "width": 1920,
+      "height": 1080,
+      "seconds": 31,
+      "options": {
+        "preset": "competitive",
+        "cap": "120",
+        "width": "1920",
+        "height": "1080",
+        "seconds": "31"
+      },
+      "browser": "158.0.8127.88",
+      "sceneStartMs": 2491,
+      "readyMs": 934,
+      "warmReadyMs": 614,
+      "warm": {
+        "responses": 104,
+        "transferBytes": 17690,
+        "cached": 49
+      },
+      "rendererMainPercent": 20.55484,
+      "motion": {
+        "topKmh": 316.31583,
+        "poses": 1985
+      },
+      "onePercentLowFps": 59.52381,
+      "frames": 1860,
+      "fps": 60.00232,
+      "frameP50": 16.7,
+      "frameP95": 16.7,
+      "frameP99": 16.8,
+      "over50ms": 0,
+      "drawP50": 428,
+      "drawP95": 575,
+      "resources": {
+        "Texture": 61,
+        "Buffer": 872,
+        "Program": 83
+      },
+      "gpuTimerAvailable": true,
+      "gpuSamples": 93,
+      "gpuP50Ms": 7.98242,
+      "gpuP95Ms": 11.12504,
+      "peakSampledHeapBytes": 158974917,
+      "heapBytes": 117256593,
+      "sameOriginBytes": 8255164,
+      "assetCompletionsMs": [
+        {
+          "path": "/tracks/kuwait_motor_town/track_data.json",
+          "finishMs": 245,
+          "durationMs": 12
+        },
+        {
+          "path": "/tracks/kuwait_motor_town/scenery/grandstand.glb",
+          "finishMs": 425,
+          "durationMs": 6
+        },
+        {
+          "path": "/tracks/kuwait_motor_town/kuwait_motor_town.glb",
+          "finishMs": 481,
+          "durationMs": 61
+        },
+        {
+          "path": "/cars/f12026/model/f12026.glb",
+          "finishMs": 447,
+          "durationMs": 4
+        }
+      ],
+      "overlayVisible": false,
+      "sampledDrawingSizes": [
+        "1920x1080"
+      ],
+      "sampledGovernorLevels": [
+        0
+      ]
+    },
+    {
+      "rawLocalFile": "kmt-overlay-final.json",
+      "buildGroup": "oldOverlay",
+      "scenario": "race",
+      "track": "kuwait_motor_town",
+      "car": "lc26",
+      "preset": "competitive",
+      "width": 1920,
+      "height": 1080,
+      "seconds": 16,
+      "options": {
+        "preset": "competitive",
+        "overlay": "",
+        "cap": "120",
+        "width": "1920",
+        "height": "1080",
+        "seconds": "16"
+      },
+      "browser": "158.0.8127.88",
+      "sceneStartMs": 2242,
+      "readyMs": 1645,
+      "warmReadyMs": 621,
+      "warm": {
+        "responses": 104,
+        "transferBytes": 17690,
+        "cached": 49
+      },
+      "rendererMainPercent": 18.54805,
+      "motion": {
+        "topKmh": 277.42159,
+        "poses": 600
+      },
+      "onePercentLowFps": 29.89537,
+      "frames": 545,
+      "fps": 34.09937,
+      "frameP50": 33.3,
+      "frameP95": 33.4,
+      "frameP99": 33.4,
+      "over50ms": 0,
+      "drawP50": 548,
+      "drawP95": 582,
+      "resources": {
+        "Texture": 61,
+        "Buffer": 847,
+        "Program": 83
+      },
+      "gpuTimerAvailable": true,
+      "gpuSamples": 27,
+      "gpuP50Ms": 9.28325,
+      "gpuP95Ms": 13.45371,
+      "peakSampledHeapBytes": 187165568,
+      "heapBytes": 174442188,
+      "sameOriginBytes": 8255164,
+      "overlayVisible": true,
+      "overlay": {
+        "fps": 59.88024,
+        "averageFps": 38.71155,
+        "onePercentLowFps": 29.88048,
+        "frameMs": 16.7,
+        "mainWorkMs": 2.6,
+        "gpuMs": 8.47125,
+        "mainPhysicsMs": 0,
+        "heapBytes": 187086003,
+        "drawCalls": 508,
+        "triangles": 1715708,
+        "resolution": "1920×1080",
+        "peerRttMs": null,
+        "sentKiBPerSecond": null,
+        "receivedKiBPerSecond": null
+      },
+      "sampledDrawingSizes": [
+        "1920x1080"
+      ],
+      "sampledGovernorLevels": [
+        0
+      ]
+    },
+    {
+      "rawLocalFile": "kmt-soak-600.json",
+      "buildGroup": "soak",
+      "scenario": "solo",
+      "track": "kuwait_motor_town",
+      "car": "lc26",
+      "preset": "chromebook",
+      "width": 1280,
+      "height": 720,
+      "seconds": 600,
+      "options": {
+        "scenario": "solo",
+        "preset": "chromebook",
+        "cap": "30",
+        "width": "1280",
+        "height": "720",
+        "seconds": "600",
+        "adaptive": ""
+      },
+      "browser": "158.0.8127.88",
+      "sceneStartMs": 2497,
+      "readyMs": 2618,
+      "warmReadyMs": 1320,
+      "warm": {
+        "responses": 103,
+        "transferBytes": 6271485,
+        "cached": 45
+      },
+      "rendererMainPercent": 12.07837,
+      "motion": {
+        "topKmh": 315.77717,
+        "poses": 36230
+      },
+      "onePercentLowFps": 28.48146,
+      "frames": 17992,
+      "fps": 29.98703,
+      "frameP50": 33.3,
+      "frameP95": 33.4,
+      "frameP99": 33.4,
+      "over50ms": 1,
+      "drawP50": 102,
+      "drawP95": 169,
+      "resources": {
+        "Texture": 33,
+        "Buffer": 659,
+        "Program": 57
+      },
+      "gpuTimerAvailable": true,
+      "gpuSamples": 900,
+      "gpuP50Ms": 5.17962,
+      "gpuP95Ms": 10.41129,
+      "peakSampledHeapBytes": 139172318,
+      "heapBytes": 116054886,
+      "sameOriginBytes": 7631672,
+      "assetCompletionsMs": [
+        {
+          "path": "/tracks/kuwait_motor_town/track_data.json",
+          "finishMs": 424,
+          "durationMs": 25
+        },
+        {
+          "path": "/tracks/kuwait_motor_town/scenery/grandstand.glb",
+          "finishMs": 684,
+          "durationMs": 14
+        },
+        {
+          "path": "/spec-builds/compact/kuwait-gp.glb",
+          "finishMs": 765,
+          "durationMs": 94
+        },
+        {
+          "path": "/spec-builds/compact/lc26.glb",
+          "finishMs": 719,
+          "durationMs": 15
+        }
+      ],
+      "overlayVisible": false,
+      "pageErrors": [],
+      "contextLosses": 0,
+      "sampledDrawingSizes": [
+        "1280x720"
+      ],
+      "sampledGovernorLevels": [
+        0
+      ],
+      "heapByMinute": [
+        {
+          "firstSampleIndex": 0,
+          "samples": 60,
+          "minBytes": 102372931,
+          "medianBytes": 119161187.0,
+          "maxBytes": 139172318
+        },
+        {
+          "firstSampleIndex": 60,
+          "samples": 60,
+          "minBytes": 105017500,
+          "medianBytes": 117618679.0,
+          "maxBytes": 132897880
+        },
+        {
+          "firstSampleIndex": 120,
+          "samples": 60,
+          "minBytes": 105207008,
+          "medianBytes": 116367851.0,
+          "maxBytes": 128553850
+        },
+        {
+          "firstSampleIndex": 180,
+          "samples": 60,
+          "minBytes": 103454331,
+          "medianBytes": 115062072.0,
+          "maxBytes": 130897670
+        },
+        {
+          "firstSampleIndex": 240,
+          "samples": 60,
+          "minBytes": 100819857,
+          "medianBytes": 113853775.0,
+          "maxBytes": 127912711
+        },
+        {
+          "firstSampleIndex": 300,
+          "samples": 60,
+          "minBytes": 101581110,
+          "medianBytes": 114578131.0,
+          "maxBytes": 127489697
+        },
+        {
+          "firstSampleIndex": 360,
+          "samples": 60,
+          "minBytes": 101483950,
+          "medianBytes": 114703212.5,
+          "maxBytes": 127792550
+        },
+        {
+          "firstSampleIndex": 420,
+          "samples": 60,
+          "minBytes": 101329696,
+          "medianBytes": 115315491.0,
+          "maxBytes": 128789387
+        },
+        {
+          "firstSampleIndex": 480,
+          "samples": 60,
+          "minBytes": 101634579,
+          "medianBytes": 115405497.0,
+          "maxBytes": 129799390
+        },
+        {
+          "firstSampleIndex": 540,
+          "samples": 55,
+          "minBytes": 102333059,
+          "medianBytes": 115853875,
+          "maxBytes": 129775495
+        }
+      ]
+    },
+    {
+      "rawLocalFile": "kmt-overlay-1080-clean.json",
+      "buildGroup": "final",
+      "scenario": "race",
+      "track": "kuwait_motor_town",
+      "car": "lc26",
+      "preset": "competitive",
+      "width": 1920,
+      "height": 1080,
+      "seconds": 31,
+      "options": {
+        "preset": "competitive",
+        "cap": "120",
+        "width": "1920",
+        "height": "1080",
+        "overlay": ""
+      },
+      "browser": "158.0.8127.88",
+      "sceneStartMs": 2461,
+      "readyMs": 1183,
+      "warmReadyMs": 688,
+      "warm": {
+        "responses": 103,
+        "transferBytes": 17390,
+        "cached": 49
+      },
+      "rendererMainPercent": 23.22664,
+      "motion": {
+        "topKmh": 315.45946,
+        "poses": 1990
+      },
+      "onePercentLowFps": 59.52381,
+      "frames": 1860,
+      "fps": 60.00252,
+      "frameP50": 16.7,
+      "frameP95": 16.8,
+      "frameP99": 16.8,
+      "over50ms": 0,
+      "drawP50": 456,
+      "drawP95": 566,
+      "resources": {
+        "Texture": 61,
+        "Buffer": 879,
+        "Program": 83
+      },
+      "gpuTimerAvailable": false,
+      "gpuSamples": 0,
+      "gpuP50Ms": null,
+      "gpuP95Ms": null,
+      "peakSampledHeapBytes": 149237761,
+      "heapBytes": 140856687,
+      "sameOriginBytes": 8255196,
+      "assetCompletionsMs": [
+        {
+          "path": "/tracks/kuwait_motor_town/track_data.json",
+          "finishMs": 373,
+          "durationMs": 20
+        },
+        {
+          "path": "/tracks/kuwait_motor_town/scenery/grandstand.glb",
+          "finishMs": 588,
+          "durationMs": 11
+        },
+        {
+          "path": "/tracks/kuwait_motor_town/kuwait_motor_town.glb",
+          "finishMs": 656,
+          "durationMs": 78
+        },
+        {
+          "path": "/cars/f12026/model/f12026.glb",
+          "finishMs": 610,
+          "durationMs": 6
+        }
+      ],
+      "overlayVisible": true,
+      "overlay": {
+        "fps": 59.88024,
+        "averageFps": 60.0015,
+        "onePercentLowFps": 59.52381,
+        "frameMs": 16.7,
+        "mainWorkMs": 2.2,
+        "gpuMs": 5.964,
+        "mainPhysicsMs": 0.1,
+        "heapBytes": 127758668,
+        "drawCalls": 361,
+        "triangles": 1089445,
+        "resolution": "1920×1080",
+        "peerRttMs": null,
+        "sentKiBPerSecond": null,
+        "receivedKiBPerSecond": null
+      },
+      "pageErrors": [],
+      "contextLosses": 0,
+      "sampledDrawingSizes": [
+        "1920x1080"
+      ],
+      "sampledGovernorLevels": [
+        0
+      ]
+    },
+    {
+      "rawLocalFile": "kmt-1080-clean.json",
+      "buildGroup": "final",
+      "scenario": "race",
+      "track": "kuwait_motor_town",
+      "car": "lc26",
+      "preset": "competitive",
+      "width": 1920,
+      "height": 1080,
+      "seconds": 31,
+      "options": {
+        "preset": "competitive",
+        "cap": "120",
+        "width": "1920",
+        "height": "1080"
+      },
+      "browser": "158.0.8127.88",
+      "sceneStartMs": 2467,
+      "readyMs": 1240,
+      "warmReadyMs": 815,
+      "warm": {
+        "responses": 104,
+        "transferBytes": 17690,
+        "cached": 49
+      },
+      "rendererMainPercent": 23.58444,
+      "motion": {
+        "topKmh": 315.28224,
+        "poses": 1991
+      },
+      "onePercentLowFps": 59.52381,
+      "frames": 1860,
+      "fps": 60.00232,
+      "frameP50": 16.7,
+      "frameP95": 16.8,
+      "frameP99": 16.8,
+      "over50ms": 0,
+      "drawP50": 425,
+      "drawP95": 573,
+      "resources": {
+        "Texture": 61,
+        "Buffer": 871,
+        "Program": 83
+      },
+      "gpuTimerAvailable": true,
+      "gpuSamples": 93,
+      "gpuP50Ms": 7.56621,
+      "gpuP95Ms": 11.39242,
+      "peakSampledHeapBytes": 153487484,
+      "heapBytes": 118350412,
+      "sameOriginBytes": 8255196,
+      "assetCompletionsMs": [
+        {
+          "path": "/tracks/kuwait_motor_town/track_data.json",
+          "finishMs": 339,
+          "durationMs": 19
+        },
+        {
+          "path": "/tracks/kuwait_motor_town/scenery/grandstand.glb",
+          "finishMs": 558,
+          "durationMs": 7
+        },
+        {
+          "path": "/tracks/kuwait_motor_town/kuwait_motor_town.glb",
+          "finishMs": 627,
+          "durationMs": 75
+        },
+        {
+          "path": "/cars/f12026/model/f12026.glb",
+          "finishMs": 585,
+          "durationMs": 7
+        }
+      ],
+      "overlayVisible": false,
+      "pageErrors": [],
+      "contextLosses": 0,
+      "sampledDrawingSizes": [
+        "1920x1080"
+      ],
+      "sampledGovernorLevels": [
+        0
+      ]
+    },
+    {
+      "rawLocalFile": "kmt-new-high-repeat.json",
+      "buildGroup": "final",
+      "scenario": "race",
+      "track": "kuwait_motor_town",
+      "car": "lc26",
+      "preset": "high",
+      "width": 1440,
+      "height": 900,
+      "seconds": 31,
+      "options": {
+        "preset": "high",
+        "force-gpu": ""
+      },
+      "browser": "158.0.8127.88",
+      "sceneStartMs": 2332,
+      "readyMs": 967,
+      "warmReadyMs": 656,
+      "warm": {
+        "responses": 104,
+        "transferBytes": 17690,
+        "cached": 49
+      },
+      "rendererMainPercent": 23.76237,
+      "motion": {
+        "topKmh": 316.06122,
+        "poses": 1985
+      },
+      "onePercentLowFps": 59.52381,
+      "frames": 1859,
+      "fps": 60.00258,
+      "frameP50": 16.7,
+      "frameP95": 16.7,
+      "frameP99": 16.8,
+      "over50ms": 0,
+      "drawP50": 534,
+      "drawP95": 699,
+      "resources": {
+        "Texture": 77,
+        "Buffer": 876,
+        "Program": 88
+      },
+      "gpuTimerAvailable": true,
+      "gpuSamples": 93,
+      "gpuP50Ms": 10.35896,
+      "gpuP95Ms": 19.30171,
+      "peakSampledHeapBytes": 152800662,
+      "heapBytes": 135803834,
+      "sameOriginBytes": 8255196,
+      "assetCompletionsMs": [
+        {
+          "path": "/tracks/kuwait_motor_town/track_data.json",
+          "finishMs": 250,
+          "durationMs": 12
+        },
+        {
+          "path": "/tracks/kuwait_motor_town/scenery/grandstand.glb",
+          "finishMs": 426,
+          "durationMs": 3
+        },
+        {
+          "path": "/tracks/kuwait_motor_town/kuwait_motor_town.glb",
+          "finishMs": 484,
+          "durationMs": 60
+        },
+        {
+          "path": "/cars/f12026/model/f12026.glb",
+          "finishMs": 451,
+          "durationMs": 4
+        }
+      ],
+      "overlayVisible": false,
+      "pageErrors": [],
+      "contextLosses": 0,
+      "sampledDrawingSizes": [
+        "1440x900"
+      ],
+      "sampledGovernorLevels": [
+        0
+      ]
+    },
+    {
+      "rawLocalFile": "kmt-new-low-repeat.json",
+      "buildGroup": "final",
+      "scenario": "race",
+      "track": "kuwait_motor_town",
+      "car": "lc26",
+      "preset": "low",
+      "width": 1280,
+      "height": 720,
+      "seconds": 31,
+      "options": {
+        "preset": "low",
+        "cap": "30",
+        "width": "1280",
+        "height": "720",
+        "force-gpu": ""
+      },
+      "browser": "158.0.8127.88",
+      "sceneStartMs": 2508,
+      "readyMs": 932,
+      "warmReadyMs": 607,
+      "warm": {
+        "responses": 103,
+        "transferBytes": 17390,
+        "cached": 49
+      },
+      "rendererMainPercent": 17.82866,
+      "motion": {
+        "topKmh": 315.91585,
+        "poses": 2028
+      },
+      "onePercentLowFps": 29.89537,
+      "frames": 929,
+      "fps": 30.00123,
+      "frameP50": 33.3,
+      "frameP95": 33.4,
+      "frameP99": 33.4,
+      "over50ms": 0,
+      "drawP50": 329,
+      "drawP95": 400,
+      "resources": {
+        "Texture": 40,
+        "Buffer": 822,
+        "Program": 58
+      },
+      "gpuTimerAvailable": true,
+      "gpuSamples": 48,
+      "gpuP50Ms": 6.34812,
+      "gpuP95Ms": 9.81796,
+      "peakSampledHeapBytes": 146394514,
+      "heapBytes": 108772476,
+      "sameOriginBytes": 8238812,
+      "assetCompletionsMs": [
+        {
+          "path": "/tracks/kuwait_motor_town/track_data.json",
+          "finishMs": 248,
+          "durationMs": 12
+        },
+        {
+          "path": "/tracks/kuwait_motor_town/scenery/grandstand.glb",
+          "finishMs": 423,
+          "durationMs": 3
+        },
+        {
+          "path": "/tracks/kuwait_motor_town/kuwait_motor_town.glb",
+          "finishMs": 479,
+          "durationMs": 58
+        },
+        {
+          "path": "/cars/f12026/model/f12026.glb",
+          "finishMs": 447,
+          "durationMs": 4
+        }
+      ],
+      "overlayVisible": false,
+      "pageErrors": [],
+      "contextLosses": 0,
+      "sampledDrawingSizes": [
+        "1280x720"
+      ],
+      "sampledGovernorLevels": [
+        0
+      ]
+    },
+    {
+      "rawLocalFile": "kmt-new-chromebook-repeat.json",
+      "buildGroup": "final",
+      "scenario": "race",
+      "track": "kuwait_motor_town",
+      "car": "lc26",
+      "preset": "chromebook",
+      "width": 1280,
+      "height": 720,
+      "seconds": 31,
+      "options": {
+        "preset": "chromebook",
+        "cap": "30",
+        "width": "1280",
+        "height": "720",
+        "force-gpu": ""
+      },
+      "browser": "158.0.8127.88",
+      "sceneStartMs": 2492,
+      "readyMs": 1276,
+      "warmReadyMs": 1031,
+      "warm": {
+        "responses": 103,
+        "transferBytes": 17390,
+        "cached": 49
+      },
+      "rendererMainPercent": 17.34429,
+      "motion": {
+        "topKmh": 316.02123,
+        "poses": 2048
+      },
+      "onePercentLowFps": 29.86858,
+      "frames": 929,
+      "fps": 30.00113,
+      "frameP50": 33.3,
+      "frameP95": 33.4,
+      "frameP99": 33.4,
+      "over50ms": 0,
+      "drawP50": 287,
+      "drawP95": 371,
+      "resources": {
+        "Texture": 40,
+        "Buffer": 793,
+        "Program": 58
+      },
+      "gpuTimerAvailable": true,
+      "gpuSamples": 48,
+      "gpuP50Ms": 5.552,
+      "gpuP95Ms": 9.41113,
+      "peakSampledHeapBytes": 150285731,
+      "heapBytes": 127789942,
+      "sameOriginBytes": 7870724,
+      "assetCompletionsMs": [
+        {
+          "path": "/tracks/kuwait_motor_town/track_data.json",
+          "finishMs": 251,
+          "durationMs": 12
+        },
+        {
+          "path": "/tracks/kuwait_motor_town/scenery/grandstand.glb",
+          "finishMs": 427,
+          "durationMs": 3
+        },
+        {
+          "path": "/spec-builds/compact/kuwait-gp.glb",
+          "finishMs": 485,
+          "durationMs": 60
+        },
+        {
+          "path": "/spec-builds/compact/lc26.glb",
+          "finishMs": 451,
+          "durationMs": 3
+        }
+      ],
+      "overlayVisible": false,
+      "pageErrors": [],
+      "contextLosses": 0,
+      "sampledDrawingSizes": [
+        "1280x720"
+      ],
+      "sampledGovernorLevels": [
+        0
+      ]
+    },
+    {
+      "rawLocalFile": "kmt-retina-ultra.json",
+      "buildGroup": "final",
+      "scenario": "race",
+      "track": "kuwait_motor_town",
+      "car": "lc26",
+      "preset": "ultra",
+      "width": 1440,
+      "height": 900,
+      "seconds": 31,
+      "options": {
+        "preset": "ultra",
+        "cap": "60",
+        "width": "1440",
+        "height": "900",
+        "dpr": "2"
+      },
+      "browser": "158.0.8127.88",
+      "sceneStartMs": 2416,
+      "readyMs": 968,
+      "warmReadyMs": 776,
+      "warm": {
+        "responses": 103,
+        "transferBytes": 17390,
+        "cached": 49
+      },
+      "rendererMainPercent": 23.22057,
+      "motion": {
+        "topKmh": 314.50686,
+        "poses": 1790
+      },
+      "onePercentLowFps": 28.2909,
+      "frames": 1679,
+      "fps": 54.19258,
+      "frameP50": 16.7,
+      "frameP95": 33.3,
+      "frameP99": 33.4,
+      "over50ms": 0,
+      "drawP50": 526,
+      "drawP95": 698,
+      "resources": {
+        "Texture": 77,
+        "Buffer": 875,
+        "Program": 88
+      },
+      "gpuTimerAvailable": true,
+      "gpuSamples": 84,
+      "gpuP50Ms": 43.24954,
+      "gpuP95Ms": 60.61471,
+      "peakSampledHeapBytes": 168428952,
+      "heapBytes": 125751878,
+      "sameOriginBytes": 8255196,
+      "assetCompletionsMs": [
+        {
+          "path": "/tracks/kuwait_motor_town/track_data.json",
+          "finishMs": 250,
+          "durationMs": 13
+        },
+        {
+          "path": "/tracks/kuwait_motor_town/scenery/grandstand.glb",
+          "finishMs": 431,
+          "durationMs": 3
+        },
+        {
+          "path": "/tracks/kuwait_motor_town/kuwait_motor_town.glb",
+          "finishMs": 487,
+          "durationMs": 58
+        },
+        {
+          "path": "/cars/f12026/model/f12026.glb",
+          "finishMs": 454,
+          "durationMs": 5
+        }
+      ],
+      "overlayVisible": false,
+      "pageErrors": [],
+      "contextLosses": 0,
+      "sampledDrawingSizes": [
+        "2880x1800"
+      ],
+      "sampledGovernorLevels": [
+        0
+      ]
+    }
+  ],
+  "models": [
+    {
+      "model": "kuwait-gp",
+      "fullBytes": 2798208,
+      "compactBytes": 2508196,
+      "resizedImages": 8,
+      "fullTexels": 3391488,
+      "compactTexels": 1818624
+    },
+    {
+      "model": "rise",
+      "fullBytes": 17171884,
+      "compactBytes": 13436476,
+      "resizedImages": 51,
+      "fullTexels": 22650880,
+      "compactTexels": 2879488
+    },
+    {
+      "model": "lc26",
+      "fullBytes": 2039876,
+      "compactBytes": 1961800,
+      "resizedImages": 1,
+      "fullTexels": 266240,
+      "compactTexels": 69632
+    },
+    {
+      "model": "lc25",
+      "fullBytes": 1850524,
+      "compactBytes": 1772456,
+      "resizedImages": 1,
+      "fullTexels": 266240,
+      "compactTexels": 69632
+    },
+    {
+      "model": "amg-gt3",
+      "fullBytes": 7769232,
+      "compactBytes": 6432308,
+      "resizedImages": 19,
+      "fullTexels": 11800704,
+      "compactTexels": 2560128
+    },
+    {
+      "model": "lc-lmdh",
+      "fullBytes": 3166060,
+      "compactBytes": 2118648,
+      "resizedImages": 4,
+      "fullTexels": 3571712,
+      "compactTexels": 425984
+    }
+  ],
+  "grandstand": {
+    "chairs": 6936,
+    "batchesBefore": 16,
+    "batchesAfter": 4,
+    "oldBytes": 215404,
+    "newBytes": 172096,
+    "maxTransformedVertexOrNormalDifference": 0.0,
+    "allSeatCentersAndLinearColorsMatched": true
+  },
+  "physics": {
+    "oldGridTableBytes": 470400,
+    "before": {
+      "queriesPerRound": 67320,
+      "triangles": 68442,
+      "milliseconds": [
+        37.38617,
+        35.02854,
+        34.21908,
+        33.98375,
+        34.98108,
+        33.85846,
+        32.45325
+      ],
+      "medianMs": 34.21908,
+      "checksum": -1261868.74287,
+      "contactHash": "06f648a3ce1c078bc09b2685c3ad240780c190863181f94c692548c13d2f6dc8"
+    },
+    "after": {
+      "queriesPerRound": 67320,
+      "triangles": 68442,
+      "splitTableBytes": 0,
+      "milliseconds": [
+        34.01621,
+        33.4545,
+        35.34621,
+        34.55708,
+        33.71883,
+        32.74971,
+        32.40033
+      ],
+      "medianMs": 33.71883,
+      "checksum": -1261868.74287,
+      "contactHash": "06f648a3ce1c078bc09b2685c3ad240780c190863181f94c692548c13d2f6dc8"
+    }
+  },
+  "network": {
+    "beforeSHA256": "a17a47627aa73707488570013243142b2ba61bee5df71b2e294c954c35292666",
+    "afterSHA256": "a17a47627aa73707488570013243142b2ba61bee5df71b2e294c954c35292666",
+    "synthetic": [
+      {
+        "name": "20 ms",
+        "all": {
+          "frames": 6601,
+          "alongP50": 0.31206,
+          "alongP95": 0.51648,
+          "alongMax": 0.61345,
+          "acrossP50": 0.01005,
+          "acrossP95": 0.0197,
+          "acrossMax": 0.02586,
+          "biasM": 0.02023,
+          "jumpsPerMin": 0,
+          "popsPerMin": 0,
+          "stalePct": 0,
+          "ghostPct": 0,
+          "hiddenPct": 0
+        },
+        "bytesPerPacket": 92.78392,
+        "packetsPerS": 60.00833
+      },
+      {
+        "name": "50 ms",
+        "all": {
+          "frames": 6601,
+          "alongP50": 0.05044,
+          "alongP95": 0.13777,
+          "alongMax": 0.20846,
+          "acrossP50": 0.00855,
+          "acrossP95": 0.02088,
+          "acrossMax": 0.04405,
+          "biasM": 0.05525,
+          "jumpsPerMin": 0,
+          "popsPerMin": 0,
+          "stalePct": 0,
+          "ghostPct": 0,
+          "hiddenPct": 0
+        },
+        "bytesPerPacket": 92.78392,
+        "packetsPerS": 60.00833
+      },
+      {
+        "name": "100 ms",
+        "all": {
+          "frames": 6601,
+          "alongP50": 0.05672,
+          "alongP95": 0.16528,
+          "alongMax": 0.45424,
+          "acrossP50": 0.01219,
+          "acrossP95": 0.04411,
+          "acrossMax": 0.11629,
+          "biasM": 0.06361,
+          "jumpsPerMin": 0,
+          "popsPerMin": 0,
+          "stalePct": 0,
+          "ghostPct": 0,
+          "hiddenPct": 0
+        },
+        "bytesPerPacket": 92.78392,
+        "packetsPerS": 60.00833
+      },
+      {
+        "name": "50 ms, 1% loss",
+        "all": {
+          "frames": 6601,
+          "alongP50": 0.05049,
+          "alongP95": 0.13843,
+          "alongMax": 0.23107,
+          "acrossP50": 0.00865,
+          "acrossP95": 0.02055,
+          "acrossMax": 0.03909,
+          "biasM": 0.0551,
+          "jumpsPerMin": 0,
+          "popsPerMin": 0,
+          "stalePct": 0,
+          "ghostPct": 0,
+          "hiddenPct": 0
+        },
+        "bytesPerPacket": 92.78392,
+        "packetsPerS": 60.00833
+      },
+      {
+        "name": "50 ms, 0.6 s stall every 15 s",
+        "all": {
+          "frames": 6601,
+          "alongP50": 0.05343,
+          "alongP95": 0.14961,
+          "alongMax": 2.45559,
+          "acrossP50": 0.00908,
+          "acrossP95": 0.02968,
+          "acrossMax": 2.20091,
+          "biasM": 0.03716,
+          "jumpsPerMin": 0,
+          "popsPerMin": 0.54545,
+          "stalePct": 2.42388,
+          "ghostPct": 0.96955,
+          "hiddenPct": 0
+        },
+        "bytesPerPacket": 92.78392,
+        "packetsPerS": 60.00833
+      },
+      {
+        "name": "50 ms, 30 fps sender with hitches",
+        "all": {
+          "frames": 4906,
+          "alongP50": 0.09552,
+          "alongP95": 0.25326,
+          "alongMax": 0.50263,
+          "acrossP50": 0.00927,
+          "acrossP95": 0.03543,
+          "acrossMax": 0.08015,
+          "biasM": 0.0737,
+          "jumpsPerMin": 0,
+          "popsPerMin": 0,
+          "stalePct": 0,
+          "ghostPct": 0,
+          "hiddenPct": 0
+        },
+        "bytesPerPacket": 97.25373,
+        "packetsPerS": 44.63333
+      }
+    ],
+    "privateRoom": {
+      "profiles": [
+        "high",
+        "chromebook"
+      ],
+      "codeTested": true,
+      "reconnected": true,
+      "returnedToSameLobby": true,
+      "classification": [
+        {
+          "driver": "Falcon",
+          "position": 1,
+          "laps": 1,
+          "timeS": 203.54485,
+          "dnf": false
+        },
+        {
+          "driver": "Oryx",
+          "position": 2,
+          "laps": 1,
+          "timeS": 206.45065,
+          "dnf": false
+        }
+      ],
+      "counts": {
+        "observedSeconds": 233.9718,
+        "peakKmh": 186.89647,
+        "bytes": 1266203,
+        "control": 21561,
+        "paint": 8
+      },
+      "errors": []
+    }
+  },
+  "browserChecks": {
+    "firstLaunchSimulatedChromeOS": {
+      "fallback": false,
+      "resolution": "1152×720",
+      "keyboardKmh": 28.74979,
+      "models": [
+        "/tracks/kuwait_motor_town/scenery/grandstand.glb",
+        "/spec-builds/compact/kuwait-gp.glb",
+        "/spec-builds/compact/amg-gt3.glb"
+      ],
+      "errors": []
+    },
+    "originalModelFallback": {
+      "fallback": true,
+      "resolution": "1152×720",
+      "keyboardKmh": 28.56493,
+      "models": [
+        "/tracks/kuwait_motor_town/scenery/grandstand.glb",
+        "/tracks/kuwait_motor_town/kuwait_motor_town.glb",
+        "/cars/amg-gt3-evo/model/amg-gt3-evo.glb"
+      ],
+      "errors": []
+    },
+    "maskedFloatAndTimer": {
+      "fallback": true,
+      "resolution": "1152×720",
+      "keyboardKmh": 28.58877,
+      "models": [
+        "/tracks/kuwait_motor_town/scenery/grandstand.glb",
+        "/tracks/kuwait_motor_town/kuwait_motor_town.glb",
+        "/cars/amg-gt3-evo/model/amg-gt3-evo.glb"
+      ],
+      "errors": []
+    },
+    "maskedFloatAndTimerHigh": {
+      "fallback": true,
+      "resolution": "1920×1200",
+      "keyboardKmh": 28.5997,
+      "models": [
+        "/tracks/kuwait_motor_town/kuwait_motor_town.glb",
+        "/cars/amg-gt3-evo/model/amg-gt3-evo.glb",
+        "/tracks/kuwait_motor_town/scenery/grandstand.glb"
+      ],
+      "errors": []
+    },
+    "garageChromeChromebook": [
+      {
+        "car": "lc26",
+        "changedPercent": 3.79185,
+        "contexts": {
+          "created": 8,
+          "lost": 7
+        },
+        "heap": [
+          35932984,
+          36403504,
+          36703180,
+          36953788,
+          37473732,
+          37438460
+        ],
+        "errors": []
+      },
+      {
+        "car": "lc25",
+        "changedPercent": 3.67084,
+        "contexts": {
+          "created": 2,
+          "lost": 1
+        },
+        "heap": [],
+        "errors": []
+      },
+      {
+        "car": "amg-gt3",
+        "changedPercent": 4.48395,
+        "contexts": {
+          "created": 2,
+          "lost": 1
+        },
+        "heap": [],
+        "errors": []
+      },
+      {
+        "car": "lc-lmdh",
+        "changedPercent": 4.82164,
+        "contexts": {
+          "created": 2,
+          "lost": 1
+        },
+        "heap": [],
+        "errors": []
+      }
+    ],
+    "garageWebKit": [
+      {
+        "car": "lc26",
+        "changedPercent": 3.55789,
+        "contexts": {
+          "created": 2,
+          "lost": 1
+        },
+        "heap": [],
+        "errors": []
+      },
+      {
+        "car": "lc25",
+        "changedPercent": 3.47894,
+        "contexts": {
+          "created": 2,
+          "lost": 1
+        },
+        "heap": [],
+        "errors": []
+      },
+      {
+        "car": "amg-gt3",
+        "changedPercent": 4.30415,
+        "contexts": {
+          "created": 2,
+          "lost": 1
+        },
+        "heap": [],
+        "errors": []
+      },
+      {
+        "car": "lc-lmdh",
+        "changedPercent": 4.71388,
+        "contexts": {
+          "created": 2,
+          "lost": 1
+        },
+        "heap": [],
+        "errors": []
+      }
+    ],
+    "garageChromeNoFloat": [
+      {
+        "car": "lc26",
+        "changedPercent": 3.66795,
+        "contexts": {
+          "created": 8,
+          "lost": 7
+        },
+        "heap": [
+          35656444,
+          36028308,
+          36439648,
+          36640908,
+          37075152,
+          37188572
+        ],
+        "errors": []
+      },
+      {
+        "car": "lc25",
+        "changedPercent": 3.5965,
+        "contexts": {
+          "created": 2,
+          "lost": 1
+        },
+        "heap": [],
+        "errors": []
+      },
+      {
+        "car": "amg-gt3",
+        "changedPercent": 4.74442,
+        "contexts": {
+          "created": 2,
+          "lost": 1
+        },
+        "heap": [],
+        "errors": []
+      },
+      {
+        "car": "lc-lmdh",
+        "changedPercent": 5.07636,
+        "contexts": {
+          "created": 2,
+          "lost": 1
+        },
+        "heap": [],
+        "errors": []
+      }
+    ],
+    "keyboardAndExportWebKit": {
+      "fallback": false,
+      "resolution": "1152×720",
+      "keyboardKmh": 28.67244,
+      "models": [
+        "/tracks/kuwait_motor_town/scenery/grandstand.glb",
+        "/spec-builds/compact/kuwait-gp.glb",
+        "/spec-builds/compact/amg-gt3.glb"
+      ],
+      "errors": []
+    },
+    "offlineDrive": {
+      "fallback": false,
+      "resolution": "1152×720",
+      "keyboardKmh": 28.80643,
+      "offlineKmh": 25.57959,
+      "models": [
+        "/tracks/kuwait_motor_town/scenery/grandstand.glb",
+        "/spec-builds/compact/kuwait-gp.glb",
+        "/spec-builds/compact/amg-gt3.glb"
+      ],
+      "errors": []
+    }
+  },
+  "automatedVerification": {
+    "full": "All 207 verify suite(s) passed in 333.0s, 5 at a time.",
+    "driverLaps": "All 1 verify suite(s) passed.",
+    "speedDreamsAudio": "All Speed Dreams car checks passed."
+  }
+}
