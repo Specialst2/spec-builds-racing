@@ -19,8 +19,16 @@ Widths, kerb placement, pit connections and grid and sector positions are approx
 
 For a newer geographic input, inspect and reselect the closed OSM way chain and pit way in `extract.py`. It reads the named OSM XML extracts and corresponding gzipped Skadi HGT tiles from the specified input directory. Keep attribution, map versions, route closure and driving direction with the updated data.
 
-To repeat the 40-lap release check, run the following command after registration.
+To repeat the original 40-lap release check, run the following command after registration.
 
 ```sh
 node --import tsx scripts/tracks/verify-tracks.ts sb_barbagallo,sb_chang,sb_grobnik,sb_istanbul_park,sb_jeddah,sb_okayama,sb_oschersleben,sb_sachsenring,sb_spielberg,sb_watkins_glen 0.9 --factory-cars
 ```
+
+To check the three December layouts with both Formula models, the AMG GT3 and all three new GTs, run the following command.
+
+```sh
+node --import tsx scripts/tracks/verify-tracks.ts sb_barbagallo_short,sb_watkins_glen_short,sb_willow_springs 0.9 --factory-cars=sb-sector-p4,sb-boxer-ts,sb-taipan-ltsr
+```
+
+The 256-pixel Asphalt Track colour scan by Dimitrios Savva is bundled in each new circuit. Terrain colour variation is baked into the mesh. Both use the existing road and terrain draws. [Scan source and CC0 terms](https://polyhaven.com/a/asphalt_track)

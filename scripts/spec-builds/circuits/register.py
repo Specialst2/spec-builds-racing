@@ -1,4 +1,4 @@
-"""Publish the ten generated layouts and their editable geographic data in the simulator catalogue."""
+"""Publish the generated layouts and their editable geographic data in the simulator catalogue."""
 
 import json
 import shutil
@@ -16,6 +16,9 @@ https://opendatacommons.org/licenses/odbl/1-0/
 
 Terrain from Mapzen Terrain Tiles / Tilezen, smoothed and resampled for driving. Global SRTM and GMTED2010 and US 3DEP courtesy of USGS. European terrain includes EU-DEM, produced using Copernicus data and information funded by the European Union. Austrian terrain © offene Daten Österreichs, Digitales Geländemodell Österreich. Australian terrain © Commonwealth of Australia (Geoscience Australia) 2017. Global ETOPO1 courtesy of NOAA.
 https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+
+Textured layouts use the Asphalt Track photograph by Dimitrios Savva (Poly Haven), resized and tiled under CC0.
+https://polyhaven.com/a/asphalt_track
 
 Independent scene, racing lines and previews by Spec Builds, distributed under the repository licence, subject to the geographic data terms above. Track width, surface boundaries, structures, runoffs, pit connections, grid and timing positions are estimates. Terrain data do not resolve local camber or kerb profiles. This edition is unaffiliated with the venues.
 """

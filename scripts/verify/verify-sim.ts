@@ -273,6 +273,15 @@ async function runVerification() {
   // on the road or hangs low over it)
   console.log('\n6. Testing that the scene adds no trackside structures of its own...');
   const builtScene = buildCircuitScene(track);
+  const dashColors = builtScene.racingLineMesh.geometry.getAttribute('color') as THREE.BufferAttribute;
+  builtScene.updateDynamicRacingLine(0, 35);
+  const seamRanges = dashColors.updateRanges;
+  assert(seamRanges.length === 2 && seamRanges[0].start + seamRanges[0].count === dashColors.array.length &&
+    seamRanges[1].start === 0, 'Braking-line colour uploads wrap across the finish');
+  dashColors.clearUpdateRanges();
+  builtScene.updateDynamicRacingLine(track.totalLengthM / 2, 35);
+  assert(dashColors.updateRanges.length === 1 && dashColors.updateRanges[0].count < dashColors.array.length,
+    'Braking-line updates on track upload only the nearby dashes');
   builtScene.sceneGroup.updateMatrixWorld(true);
   let ownStructures = 0;
   builtScene.sceneGroup.traverse((obj) => {

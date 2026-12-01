@@ -2,7 +2,7 @@
 
 [Drive Kuwait Motor Town](https://corsa.uptimelabs.dev)
 
-Spec Builds Racing is an independent browser racing simulator based on LibreCorsa. The garage offers nine cars and the circuit picker offers thirteen layouts, including Kuwait Motor Town, both RISE layouts and ten independent circuit reconstructions. Use a keyboard, gamepad or supported steering wheel.
+Spec Builds Racing is an independent browser racing simulator based on LibreCorsa. The garage offers twelve cars and the circuit picker offers sixteen layouts, including Kuwait Motor Town, both RISE layouts and thirteen independently reconstructed layouts. Use a keyboard, gamepad or supported steering wheel.
 
 ![Main grandstand and pit lane at Kuwait Motor Town](public/tracks/kuwait_motor_town/hero-960.webp)
 

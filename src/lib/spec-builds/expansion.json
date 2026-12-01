@@ -9,13 +9,19 @@
     "sb_oschersleben",
     "sb_sachsenring",
     "sb_spielberg",
-    "sb_watkins_glen"
+    "sb_watkins_glen",
+    "sb_barbagallo_short",
+    "sb_watkins_glen_short",
+    "sb_willow_springs"
   ],
   "cars": [
     "sb-newcastle-fury",
     "sb-boxer-96rsr",
     "sb-cavallo-360r",
     "sb-morley-r900",
-    "sb-vortex-gt"
+    "sb-vortex-gt",
+    "sb-sector-p4",
+    "sb-boxer-ts",
+    "sb-taipan-ltsr"
   ]
 }

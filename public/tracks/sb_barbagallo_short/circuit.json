@@ -1,0 +1,22 @@
+{
+  "id": "sb_barbagallo_short",
+  "name": "Barbagallo Raceway",
+  "layout": "Short circuit",
+  "country": "Australia",
+  "city": "Wanneroo, Western Australia",
+  "lengthM": 1774.48,
+  "turns": 8,
+  "direction": "clockwise",
+  "dataUrl": "/tracks/sb_barbagallo_short/track_data.json",
+  "credit": {
+    "title": "Barbagallo Raceway · Spec Builds edition",
+    "author": "Spec Builds · © OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/44192005",
+    "short": null,
+    "license": "ODbL 1.0 map data; original scene",
+    "licenseUrl": "https://www.openstreetmap.org/copyright",
+    "note": "Independent reconstruction. Road widths, banking, structures and timing points are approximate."
+  },
+  "type": "permanent",
+  "quality": "original"
+}

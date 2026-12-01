@@ -32,21 +32,25 @@ STYLE = {
     "sachsenring": (12, "70905b", "9d4441", "9d4940"),
     "spielberg": (13, "7e924e", "516ba5", "b63c34"),
     "watkins_glen": (12, "808f50", "63798c", "6aadd2"),
+    "willow_springs": (12, "ab9772", "77877b", "a64737"),
 }
 
 
 def build(key, out):
     d = json.loads((HERE / "data" / f"{key}.json").read_text())
-    official = next(
-        t
-        for t in json.loads((ROOT / "public/tracks/index.json").read_text())
-        if t["id"] == key
-    )
-    width, ground, seat, accent = STYLE[key]
+    venue = key.removesuffix("_short")
+    catalogue = {t["id"]: t for t in json.loads((ROOT / "public/tracks/index.json").read_text())}
+    official = catalogue.get(key) or {**catalogue[venue], "layout": "Short circuit"}
+    width, ground, seat, accent = STYLE[venue]
     urban = key == "jeddah"
     scene = Scene()
+    # One small colour scan gives the tarmac grain under any lighting tier.
+    # The converter reads standard PNG and embeds a mipmapped WebP in the final GLB.
+    scan = ROOT / "scripts/tracks/rwanda-official/assets/textures/scan-asphalt-track.webp"
+    with Image.open(scan) as image:
+        asphalt = image.convert("RGB").resize((256, 256), Image.Resampling.LANCZOS)
+    scene.material("asphalt", "ffffff", texture=scene.texture("Asphalt Track", asphalt, png=True))
     for m, c in {
-        "asphalt": "48494b",
         "edge": "e2e1d9",
         "kerb": accent,
         "verge": ground,
@@ -111,6 +115,8 @@ def build(key, out):
             ],
             axis=1,
         )
+        if name == "Road":
+            uv = q[..., [0, 2]] / 5
         scene.strip(
             name,
             material,
@@ -165,6 +171,7 @@ def build(key, out):
         np.stack(
             [xyz(pit - 3.8 * pn, ph + 0.015), xyz(pit + 3.8 * pn, ph + 0.015)], axis=1
         ),
+        uv=np.stack([pit - 3.8 * pn, pit + 3.8 * pn], axis=1) / 5,
     )
     pit_tree = cKDTree(pit)
     openings = []
@@ -218,7 +225,9 @@ def build(key, out):
         * 0.11
         - 1.4,
     )
-    scene.strip("Terrain", "verge", xyz(landscape, soil))
+    # Bake broad ground variation into the existing terrain vertices.
+    tone = 0.89 + 0.06 * np.sin(xx / 65 + zz / 93) + 0.05 * np.cos(zz / 47 - xx / 73)
+    scene.strip("Terrain", "verge", xyz(landscape, soil), color=np.repeat(tone[..., None], 3, axis=-1))
 
     def ground(p):
         shape = p.shape[:-1]
@@ -229,7 +238,7 @@ def build(key, out):
             mode="nearest",
         ).reshape(shape)
 
-    add_scenery(scene, d, tree, ground, (lo, hi), half, key)
+    add_scenery(scene, d, tree, ground, (lo, hi), half, venue)
     # Building footprints stay in the places mapped by OSM. Heights without map tags are estimates.
     for wid, poly, height, stand in d["buildings"]:
         p = np.asarray(poly)
@@ -390,6 +399,9 @@ def build(key, out):
             "northAzimuthDeg": 180,
         },
     )
+    if key == "watkins_glen_short":
+        # The Formula line needs clearance through the Inner Loop at full grip.
+        cfg["lineMarginM"] = 2.0
     (out / (tid + ".json")).write_text(json.dumps(cfg, indent=2))
     # Scalable course preview composited over mapped venue footprints, rendered once at build time.
     target = ROOT / "public/tracks" / tid
@@ -427,5 +439,5 @@ def build(key, out):
 
 
 if __name__ == "__main__":
-    for k in sys.argv[2:] or STYLE:
+    for k in sys.argv[2:] or sorted(path.stem for path in (HERE / "data").glob("*.json")):
         build(k, Path(sys.argv[1]))

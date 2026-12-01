@@ -16,8 +16,10 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROUTES = {
     "chang": ([400713789], 677379784),
+    "willow_springs": ([10440074], 10427399),
     "grobnik": ([92343890], 92343850),
     "barbagallo": ([44192005, 44192080], 387159184),
+    "barbagallo_short": ([44192005, 44192118], 387159184),
     "okayama": ([177330893], 267173063),
     "sachsenring": ([31321783], 34402861),
     "istanbul_park": ([179048507], 295742111),
@@ -78,6 +80,11 @@ ROUTES = {
         ],
         20164027,
     ),
+    "watkins_glen_short": (
+        [428026652, 293208056, 293208060, 293208070, 293208065, 293208075,
+         293208067, 20163576, 293208063, 293208062, 293208064, 293208074],
+        20164027,
+    ),
     "oschersleben": (
         [
             -300009193,
@@ -100,7 +107,8 @@ def tags(el):
 
 def extract(key, source):
     ids, pit_id = ROUTES[key]
-    osm = ET.parse(source / (("istanbul" if key == "istanbul_park" else key) + ".osm"))
+    venue = "istanbul" if key == "istanbul_park" else key.removesuffix("_short")
+    osm = ET.parse(source / (venue + ".osm"))
     nodes = {
         n.get("id"): (float(n.get("lon")), float(n.get("lat")))
         for n in osm.findall("node")
@@ -209,7 +217,7 @@ def extract(key, source):
 
 
 if __name__ == "__main__":
-    for course in ROUTES:
+    for course in sys.argv[2:] or ROUTES:
         result = extract(course, Path(sys.argv[1]))
         (HERE / "data" / f"{course}.json").write_text(
             json.dumps(result, separators=(",", ":")) + "\n"

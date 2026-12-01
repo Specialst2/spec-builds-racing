@@ -5,6 +5,7 @@ import re
 import shutil
 import sys
 from pathlib import Path
+from xml.etree import ElementTree
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,6 +16,9 @@ MODELS = [
     "ls2-cavallo-360r",
     "ls2-morley-r900",
     "ls2-vortex-gt",
+    "srw-sector-p4",
+    "srw-boxer-ts",
+    "ls1-taipan-ltsr",
 ]
 
 
@@ -85,18 +89,23 @@ def stage(package_root, model):
     for name in [model + ".xml", model + ".png", "wheel3d.png", "readme.txt"]:
         if (source / name).is_file():
             inputs.add(source / name)
+    if model == "ls1-taipan-ltsr":
+        inputs.add(source / (model + ".psd"))
+    if model.startswith("srw-") or model == "ls1-taipan-ltsr":
+        inputs.update(source.glob("*.xcf.bz2"))
+        inputs.add(source / (model + "-preview.jpg"))
+        inputs.add(source / ".sd-source.json")
     notes = (folder / "CONVERSION.md").read_text()
     sound = re.search(r"engine sample \(([^)]+\.wav)\)", notes).group(1)
     inputs.add(
         source / sound if (source / sound).exists() else shared / "data/sound" / sound
     )
+    category = ElementTree.parse(source / (model + ".xml")).find('.//section[@name="Car"]/attstr[@name="category"]').attrib["val"]
     inputs.update(
         [
             shared / "data/objects/wheel0.acc",
             shared / "data/sound/SoundCredits.txt",
-            shared
-            / "cars/categories"
-            / ("LS-GT1.xml" if model.startswith("ls1") else "LS-GT2.xml"),
+            shared / "cars/categories" / (category + ".xml"),
         ]
     )
     with ZipFile(folder / "source.zip", "w", compression=ZIP_DEFLATED) as archive:

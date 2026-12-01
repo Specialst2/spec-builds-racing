@@ -985,7 +985,7 @@ export function buildCircuitScene(
     rlVertBase += 4;
   }
 
-  const rlColorAttr = new THREE.Float32BufferAttribute(rlColors, 3);
+  const rlColorAttr = new THREE.Float32BufferAttribute(rlColors, 3).setUsage(THREE.DynamicDrawUsage);
   const rlPositionAttr = new THREE.Float32BufferAttribute(rlPositions, 3);
   rlGeom.setAttribute("position", rlPositionAttr);
   rlGeom.setAttribute("color", rlColorAttr);
@@ -1004,6 +1004,7 @@ export function buildCircuitScene(
       polygonOffsetUnits: -3,
     })
   );
+  racingLineMesh.material.forceSinglePass = true;
   racingLineMesh.renderOrder = 2;
   // A driving aid, not part of the world: only the view camera sees it, not the reflection probe or the mirrors
   racingLineMesh.layers.set(OVERLAY_LAYER);
@@ -1024,7 +1025,8 @@ export function buildCircuitScene(
   };
   const updateDynamicRacingLine = (carS: number, carSpeedMs: number, guide: BrakingGuide | null = null) => {
     // Another car's guidance: repaint the static braking zones from it, on its own racing line
-    if (guide !== lineGuide) {
+    const guideChanged = guide !== lineGuide;
+    if (guideChanged) {
       lineGuide = guide;
       const line = guide?.line ?? 'f1';
       if (line !== drawnLine) {
@@ -1078,6 +1080,18 @@ export function buildCircuitScene(
       for (let k = 0; k < 4; k++) {
         rlColorAttr.setXYZ(vBase + k, r, g, b);
       }
+    }
+    // A guide swap repaints the whole lap. Otherwise only upload the nearby dashes,
+    // splitting the interval at the start line. Keep pending uploads bounded if culled.
+    if (guideChanged || rlColorAttr.updateRanges.length) {
+      rlColorAttr.clearUpdateRanges();
+      rlColorAttr.addUpdateRange(0, rlColorAttr.array.length);
+    } else {
+      const first = (carIdx - behindSamples + n) % n;
+      const count = Math.min(n, behindSamples + aheadSamples + 1);
+      const beforeFinish = Math.min(count, n - first);
+      rlColorAttr.addUpdateRange(first * 12, beforeFinish * 12);
+      if (count > beforeFinish) rlColorAttr.addUpdateRange(0, (count - beforeFinish) * 12);
     }
     rlColorAttr.needsUpdate = true;
   };

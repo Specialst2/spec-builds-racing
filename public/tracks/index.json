@@ -1027,5 +1027,71 @@
     },
     "type": "permanent",
     "quality": "original"
+  },
+  {
+    "id": "sb_barbagallo_short",
+    "name": "Barbagallo Raceway",
+    "layout": "Short circuit",
+    "country": "Australia",
+    "city": "Wanneroo, Western Australia",
+    "lengthM": 1774.48,
+    "turns": 8,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/sb_barbagallo_short/track_data.json",
+    "credit": {
+      "title": "Barbagallo Raceway · Spec Builds edition",
+      "author": "Spec Builds · © OpenStreetMap contributors",
+      "url": "https://www.openstreetmap.org/way/44192005",
+      "short": null,
+      "license": "ODbL 1.0 map data; original scene",
+      "licenseUrl": "https://www.openstreetmap.org/copyright",
+      "note": "Independent reconstruction. Road widths, banking, structures and timing points are approximate."
+    },
+    "type": "permanent",
+    "quality": "original"
+  },
+  {
+    "id": "sb_watkins_glen_short",
+    "name": "Watkins Glen International",
+    "layout": "Short course",
+    "country": "United States",
+    "city": "Watkins Glen, New York",
+    "lengthM": 3935.02,
+    "turns": 9,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/sb_watkins_glen_short/track_data.json",
+    "credit": {
+      "title": "Watkins Glen International · Spec Builds edition",
+      "author": "Spec Builds · © OpenStreetMap contributors",
+      "url": "https://www.openstreetmap.org/way/428026652",
+      "short": null,
+      "license": "ODbL 1.0 map data; original scene",
+      "licenseUrl": "https://www.openstreetmap.org/copyright",
+      "note": "Independent reconstruction. Road widths, banking, structures and timing points are approximate."
+    },
+    "type": "permanent",
+    "quality": "original"
+  },
+  {
+    "id": "sb_willow_springs",
+    "name": "Willow Springs International Raceway",
+    "layout": "Big Willow",
+    "country": "United States",
+    "city": "Rosamond, California",
+    "lengthM": 3944.46,
+    "turns": 8,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/sb_willow_springs/track_data.json",
+    "credit": {
+      "title": "Willow Springs International Raceway · Spec Builds edition",
+      "author": "Spec Builds · © OpenStreetMap contributors",
+      "url": "https://www.openstreetmap.org/way/10440074",
+      "short": null,
+      "license": "ODbL 1.0 map data; original scene",
+      "licenseUrl": "https://www.openstreetmap.org/copyright",
+      "note": "Independent reconstruction. Road widths, banking, structures and timing points are approximate."
+    },
+    "type": "permanent",
+    "quality": "original"
   }
 ]

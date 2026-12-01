@@ -13,6 +13,14 @@ for (const [url, name] of Object.entries(models)) {
   const source = await readFile(join(stage, url));
   const glb = parseGlb(source, url);
   const replacements = new Map();
+  // Keep the near-field bonnet livery readable. Glass, wheels and other maps keep the smaller budget.
+  const paintImages = new Set();
+  if (url.startsWith("/spec-builds/gt/")) {
+    for (const material of glb.json.materials ?? []) {
+      const texture = material.pbrMetallicRoughness?.baseColorTexture;
+      if (texture && material.name?.startsWith("paint_")) paintImages.add(glb.json.textures[texture.index].source);
+    }
+  }
   let originalTexels = 0, compactTexels = 0;
   for (const [index, image] of (glb.json.images ?? []).entries()) {
     if (image.bufferView === undefined) continue;
@@ -21,7 +29,8 @@ for (const [url, name] of Object.entries(models)) {
     const { width, height } = await codec.metadata();
     originalTexels += width * height;
     // Legible distance boards and the original Kuwait directional-sign atlas are race cues.
-    const edge = /^(board_\d+|original wayfinding)$/i.test(image.name ?? "") ? Infinity : 256;
+    const wayfinding = /^(board_\d+|original wayfinding)$/i.test(image.name ?? "");
+    const edge = wayfinding ? Infinity : paintImages.has(index) ? 512 : 256;
     if (Math.max(width, height) <= edge) {
       compactTexels += width * height;
       continue;

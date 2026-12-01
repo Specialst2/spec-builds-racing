@@ -16,7 +16,7 @@ RISE Motordrome by Alp Yalay (LibreCorsa) permits noncommercial sharing and adap
 
 ## Spec Builds reconstructions
 
-The independent editions cover Barbagallo Long, Chang GP, Grobnik Full, Istanbul Park GP, Jeddah Corniche GP, Okayama GP, Oschersleben GP, Sachsenring GP, Red Bull Ring GP and Watkins Glen GP with the Boot and Inner Loop. Selection prioritised distinct venues with a traceable closed racing route and mapped pit lane. The official catalogue does not provide a popularity ranking.
+The independent editions cover Barbagallo Long and Short, Chang GP, Grobnik Full, Istanbul Park GP, Jeddah Corniche GP, Okayama GP, Oschersleben GP, Sachsenring GP, Red Bull Ring GP, Big Willow at Willow Springs and two Watkins Glen layouts. Both Watkins Glen layouts run through the Inner Loop. The Grand Prix course also includes the Boot.
 
 Each layout includes its own preview, physical road and barrier geometry, track limits, grid, pit lane, three sectors, replay cameras and vehicle-class racing lines. Route coordinates and site footprints are from OpenStreetMap contributors under ODbL 1.0. Terrain is a smoothed regional elevation grid. Width, kerbs, bank, buildings without mapped heights, sectors and pit joins are estimated. Each track directory contains the derived editable geographic database and terrain attribution in site.json and NOTICE.txt. [Source data and reconstruction tools](../scripts/spec-builds/circuits)
 
@@ -33,9 +33,24 @@ Ten Chrome driving sessions using the Chromebook preset loaded the respective ci
 
 The benchmarks used Chrome 158 on the development Mac, a 1280 × 720 viewport, 0.75 render scale, the Chromebook preset, a 30 FPS cap and Chrome DevTools 4× CPU throttling. The Mac GPU rendered both runs. Physical ChromeOS hardware and school-network download times remain unmeasured. The ten complete circuit models range from about 0.71 to 1.59 MB, before HTTP compression. Each selected layout and car loads on demand.
 
+### December additions
+
+Barbagallo Short (1.774 km), Watkins Glen Short (3.935 km) and Big Willow (3.944 km) use a tiled 256-pixel asphalt photograph and baked terrain colours. The three circuit meshes range from 0.60 to 1.06 MB. The Chromebook versions of the Sector P4, Boxer MTS and Taipan LTS-R total 0.85 MB, compared with 8.57 MB for their full-detail bodies.
+
+Both Formula models, the AMG GT3 and each new GT completed a lap on every new layout at 90% guide pace. All 18 laps finished without a spin or crossing the verifier’s one-metre track-edge allowance. A further 50 laps across the ten earlier reconstructions passed with both Formula models, the AMG GT3, the Sector P4 and the Boxer MTS.
+
+| 30-second drive | Preset | Average FPS | 95th percentile frame time | 95th percentile GPU time |
+| --- | --- | ---: | ---: | ---: |
+| Sector P4 at Barbagallo Short, solo | Chromebook | 30.0 | 33.4 ms | 5.3 ms |
+| Boxer MTS at Watkins Glen Short, AI race | Chromebook | 30.0 | 33.4 ms | 6.8 ms |
+| Taipan LTS-R at Big Willow, AI race | Chromebook | 30.0 | 33.4 ms | 7.3 ms |
+| Taipan LTS-R at Big Willow, AI race | High | 30.0 | 33.4 ms | 22.5 ms |
+
+Chrome 158 rendered these runs on an Apple M5 with a ChromeOS platform hint, 4× CPU throttling, a 1920 × 1200 viewport, adaptive quality and a 30 FPS cap. The Chromebook preset started at 1152 × 720 with sharpening. Every run reached driving speed without a page error or WebGL context loss. GPU times measure rendering work on the Mac. Battery draw and sustained frame rate on the Lenovo 500e Yoga Chromebook Gen 4 still require an on-device test.
+
 ## Other official entries
 
-The following 36 layouts credit permission to LibreCorsa. The releases and upstream credits reviewed do not document redistribution rights for Spec Builds. Dunsfold carries a conversion credit only. Those 37 original asset packages are excluded. This edition offers independent reconstructions of ten layouts listed below.
+The following 36 layouts credit permission to LibreCorsa. The releases and upstream credits reviewed do not document redistribution rights for Spec Builds. Dunsfold carries a conversion credit only. Those 37 original asset packages are excluded. This edition offers independent reconstructions of several layouts listed below.
 
 | Venue | Official layouts | Credited creator and release | Upstream evidence |
 |---|---|---|---|

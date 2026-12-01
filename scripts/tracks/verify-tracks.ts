@@ -6,7 +6,8 @@
  * the road's crests, the yaw and slide it feels, the wheel going light and wheels locking or spinning.
  *
  * Usage: npx tsx scripts/tracks/verify-tracks.ts [id,id,...] [pace, default 0.9]
- *        Add --factory-cars to also drive one of the Speed Dreams cars per circuit, rotating through the five.
+ *        Add --factory-cars to also drive one of the Speed Dreams cars per circuit, rotating through the roster.
+ *        --factory-cars=id,id drives each listed factory car on every selected circuit.
  *        TRACK_JSON_DIR=<dir> reads <dir>/<id>.json in place of each circuit's track_data.json
  */
 import * as THREE from 'three';
@@ -197,7 +198,12 @@ const fail = (msg: string) => {
   console.log(`FAIL  ${msg}`);
 };
 
-const factoryCars = process.argv.includes('--factory-cars') ? expansionCars : [];
+const requestedCars = process.argv.find(arg => arg.startsWith('--factory-cars='))?.slice('--factory-cars='.length);
+const selectedCars = requestedCars?.split(',').map(id => {
+  const car = expansionCars.find(car => car.id === id);
+  if (!car) throw new Error('Unknown factory car ' + id);
+  return car;
+});
 for (const [index, entry] of entries.entries()) {
   // TRACK_JSON_DIR=<dir> reads <dir>/<id>.json instead (e.g. saved copies, to compare against a baseline)
   const raw = process.env.TRACK_JSON_DIR
@@ -236,8 +242,8 @@ for (const [index, entry] of entries.entries()) {
   const drives: { car: 'lc26' | 'f12026' | 'gt3'; title: string; profile?: CarSimProfile }[] = [
     { car: 'lc26', title: 'LC26' }, { car: 'f12026', title: 'f12026-car' }, { car: 'gt3', title: 'GT3' },
   ];
-  if (factoryCars.length) {
-    const factory = factoryCars[index % factoryCars.length];
+  const factoryCars = selectedCars ?? (process.argv.includes('--factory-cars') ? [expansionCars[index % expansionCars.length]] : []);
+  for (const factory of factoryCars) {
     drives.push({ car: 'gt3', title: factory.title, profile: factory.simProfile });
   }
   for (const { car, title, profile } of drives) {

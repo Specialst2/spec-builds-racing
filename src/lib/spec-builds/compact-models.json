@@ -9,5 +9,8 @@
   "/spec-builds/gt/boxer-96rsr/body.glb": "sb-boxer-96rsr",
   "/spec-builds/gt/cavallo-360r/body.glb": "sb-cavallo-360r",
   "/spec-builds/gt/morley-r900/body.glb": "sb-morley-r900",
-  "/spec-builds/gt/vortex-gt/body.glb": "sb-vortex-gt"
+  "/spec-builds/gt/vortex-gt/body.glb": "sb-vortex-gt",
+  "/spec-builds/gt/sector-p4/body.glb": "sb-sector-p4",
+  "/spec-builds/gt/boxer-ts/body.glb": "sb-boxer-ts",
+  "/spec-builds/gt/taipan-ltsr/body.glb": "sb-taipan-ltsr"
 }
