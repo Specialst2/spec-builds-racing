@@ -1137,7 +1137,7 @@ export function loadPlayerSettings(): PlayerSettings {
   if (benchmark) {
     benchmarkSettings = {
       ...settings,
-      graphics: { ...graphicsForProfile("medium"), fpsCap: 45 },
+      graphics: { ...graphicsForProfile("medium"), fpsCap: 30 },
       hud: { ...settings.hud, fpsCounter: true },
       camera: "cockpit",
       conditions: DEFAULT_SESSION_CONDITIONS,
