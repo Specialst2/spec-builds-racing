@@ -1079,7 +1079,8 @@ let benchmarkSettings: PlayerSettings | undefined;
 function isKuwaitBenchmark(): boolean {
   if (typeof window === "undefined" || !window.location?.search) return false;
   const params = new URLSearchParams(window.location.search);
-  return params.get("test") === "500e" && params.get("track") === "kuwait_motor_town";
+  // The track picker removes its own query parameter once it has loaded the circuit.
+  return params.get("test") === "500e";
 }
 
 export function loadPlayerSettings(): PlayerSettings {
