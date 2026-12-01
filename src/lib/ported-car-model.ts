@@ -336,7 +336,7 @@ export function loadTemplate(url: string): Promise<THREE.Group | null> {
           const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
           for (const m of mats) {
             const std = m as THREE.MeshStandardMaterial;
-            sharpenCarMaps(m);
+            sharpenCarMaps(m, compact ? 2 : 8);
             if (std.transparent) std.depthWrite = false;
             singlePassTransparency(std);
           }
@@ -883,14 +883,15 @@ export function createPortedCarRig(options: PortedCarOptions): SimCarRig {
     _rollRad: number,
     wheelRotationRad: number,
     _dtSeconds?: number,
-    wheels?: WheelSeating
+    wheels?: WheelSeating,
+    steering = t.steering
   ) => {
     // telemetry.steering = road-wheel angle / max angle, + = right; rotation.y + = left
-    const roadWheel = -t.steering * maxRoadWheelRad;
+    const roadWheel = -steering * maxRoadWheelRad;
     if (steerPivot) {
       // About the column (local +Z): a positive angle takes the top of the rim to -X, i.e. right
       steerPivot.quaternion.copy(steerRest);
-      steerPivot.rotateZ(t.steering * steerLockRad);
+      steerPivot.rotateZ(steering * steerLockRad);
     }
     updateCorners(corners, roadWheel, wheelRotationRad, wheels);
     if (options.opponent) {
@@ -902,7 +903,7 @@ export function createPortedCarRig(options: PortedCarOptions): SimCarRig {
       driver?.setLevel(lod === 0 ? 0 : (wheels?.detail ?? 1) === 0 ? 2 : 1);
       if (opponentWheel) opponentWheel.visible = lod === 0;
     }
-    driver?.update(t.steering * options.steerLockDeg, t, _dtSeconds ?? 1 / 60);
+    driver?.update(steering * options.steerLockDeg, t, _dtSeconds ?? 1 / 60);
   };
 
   return {

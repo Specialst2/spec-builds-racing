@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { BoxGeometry, Group, Mesh, Vector3 } from "three";
-import { GRAPHICS_PROFILES, profilePixelRatio, recommendedProfile } from "../../src/lib/render/graphics-profiles";
+import { GRAPHICS_PROFILES, profileDetail, profilePixelRatio, recommendedProfile } from "../../src/lib/render/graphics-profiles";
 import { pixelRatioCap, presetPlan } from "../../src/lib/render/adaptive-quality";
 import { graphicsForProfile, parsePlayerSettings } from "../../src/lib/settings/player-settings";
 import { kuwaitDetail } from "../../src/lib/spec-builds/kuwait-detail";
@@ -23,6 +23,31 @@ assert.equal(pixelRatioCap(plan)*1200, 720);
 assert.equal(plan.bloom || plan.reflections || plan.msaa, false);
 assert.equal(plan.shadows, "off");
 assert.equal(profilePixelRatio("ultra",1200), 2);
+assert.equal(profilePixelRatio("battery",1200)! * 1200, 600);
+
+const chromeOS = {userAgent: "", userAgentData: {platform: "Chrome OS"}};
+const medium = presetPlan("medium", 1, {detail: profileDetail("medium", chromeOS)});
+assert.equal(medium.shadows, "half");
+assert.equal(medium.reflections || medium.msaa || medium.sparseScenery || medium.shortDistance, false);
+assert.equal(profileDetail("medium", chromeOS).mirrors, "economy");
+for (const height of [600, 720, 900, 1200]) {
+  assert.equal(profilePixelRatio("medium", height, chromeOS)! * height, 720);
+}
+assert.equal(profilePixelRatio("medium", 1200, {userAgent: "Macintosh"}), undefined);
+assert.deepEqual(profileDetail("medium", {userAgent: "Macintosh"}), {});
+const browser = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+try {
+  Object.defineProperty(globalThis, "navigator", {configurable: true, value: chromeOS});
+  const mediumSave = parsePlayerSettings({graphics: {quality: "medium", detail: {mirrors: "auto"}}}).graphics;
+  assert.equal(mediumSave.detail?.mirrors, "auto");
+  assert.equal(mediumSave.detail?.shadows, "economy");
+  assert.equal(mediumSave.fpsCap, 45);
+  assert.equal(graphicsForProfile("medium").fpsCap, 45);
+  assert.equal(parsePlayerSettings({graphics: {quality: "medium", fpsCap: 0}}).graphics.fpsCap, 0);
+} finally {
+  if (browser) Object.defineProperty(globalThis, "navigator", browser);
+  else Reflect.deleteProperty(globalThis, "navigator");
+}
 
 const root = new Group();
 const seat = new Mesh(new BoxGeometry());

@@ -29,7 +29,7 @@ On desktop browsers, **Medium** and **High** enable MSAA anti-aliasing; on phone
 - **Render resolution:** Scales internal rendering from `50%` to `150%` in `5%` increments (`100%` default), multiplied on top of the active preset.
 - **Driver body:** Shows drivers' bodies and arms inside cars that have them (`Off` by default; helmets always render).
 - **Sharpen:** Post-scaling edge and tarmac sharpening (`"Crisps edges and tarmac after scaling"`). Enabled by default on phones and tablets.
-- **Frame rate:** `Full` or `30 fps` (`"30 fps lowers heat on mobile"`). Caps rendering only: input polling, 500 Hz vehicle physics, multiplayer networking, and lap timing continue running at full rate.
+- **Frame rate:** Choose Full, 30, 45, 60 or 120 FPS. A lower cap reduces the number of frames rendered per second. Input polling, 500 Hz vehicle physics, multiplayer networking, and lap timing continue running at full rate.
 - **Automatic quality:** Dynamically trims visual load on sustained slowdowns (`"Steps down on sustained frame drops"`). Enabled by default on mobile; off by default on desktop.
 - **Lowest resolution (Advanced):** Sets the floor for **Automatic quality** between `60%` and `100%` (`60%` default). Setting it to `100%` limits automatic scaling to visual effects only.
 

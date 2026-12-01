@@ -21,6 +21,16 @@ const BOX_X = 36;
 const BOX_W = 440;
 const REDRAW_INTERVAL_MS = 1000 / 30;
 
+function displayTexture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
+  // A linear-format canvas uses the GPU copy path. The material decodes sRGB in its emissive shader.
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.generateMipmaps = false;
+  tex.minFilter = THREE.LinearFilter;
+  tex.premultiplyAlpha = true;
+  return tex;
+}
+
 const LED_COUNT = 15;
 const LED_GAP = 4;
 const LED_TOP = 6;
@@ -131,7 +141,7 @@ export class SteeringWheelDisplay {
   private readonly ownMaterial: THREE.MeshStandardMaterial | null = null;
   private readonly canvas: HTMLCanvasElement | null = null;
   private readonly ctx: CanvasRenderingContext2D | null = null;
-  private readonly texture: THREE.CanvasTexture | null = null;
+  private texture: THREE.CanvasTexture | null = null;
   private lastDrawMs = -Infinity;
   /** The LED bar's first LED and shift point (rpm); unset, the bar follows `revRangeFor` the telemetry's car, as the HUD */
   private readonly revRange: readonly [number, number] | null;
@@ -170,11 +180,7 @@ export class SteeringWheelDisplay {
     // Uploaded as a plain (linear-format) premultiplied texture: an sRGB-format upload of a canvas leaves the
     // browser's GPU copy path and cost ~4.5 ms per 30 Hz redraw. The sRGB decode happens in the shader instead
     // (DECODE_VIDEO_TEXTURE_EMISSIVE below), so the colours are unchanged.
-    const tex = new THREE.CanvasTexture(this.canvas);
-    tex.colorSpace = THREE.NoColorSpace;
-    tex.generateMipmaps = false;
-    tex.minFilter = THREE.LinearFilter;
-    tex.premultiplyAlpha = true;
+    const tex = displayTexture(this.canvas);
     this.texture = tex;
 
     // Clone so the shared template material (and every other car's wheel) keeps its dark base
@@ -202,10 +208,19 @@ export class SteeringWheelDisplay {
   }
 
   /** Redraws at most 30 Hz; the texture is only flagged for upload when the canvas was redrawn */
-  update(t: CarTelemetry, nowMs: number, extra?: { deltaMs?: number | null }): void {
-    if (!this.found || !this.ctx || !this.texture) return;
+  update(t: CarTelemetry, nowMs: number, extra?: { deltaMs?: number | null; compact?: boolean }): void {
+    if (!this.ctx || !this.canvas || !this.texture || !this.ownMaterial) return;
     if (nowMs - this.lastDrawMs < REDRAW_INTERVAL_MS && nowMs >= this.lastDrawMs) return;
     this.lastDrawMs = nowMs;
+    const scale = extra?.compact ? 0.5 : 1;
+    if (this.canvas.width !== CANVAS_W * scale) {
+      this.texture.dispose();
+      this.canvas.width = CANVAS_W * scale;
+      this.canvas.height = CANVAS_H * scale;
+      this.ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      this.texture = displayTexture(this.canvas);
+      this.ownMaterial.emissiveMap = this.texture;
+    }
     this.draw(t, nowMs, extra?.deltaMs ?? null);
     this.texture.needsUpdate = true;
   }

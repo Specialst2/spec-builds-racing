@@ -53,7 +53,9 @@ export interface SimCarRig {
     wheelRotationRad: number,
     dtSeconds?: number,
     /** The physics' tyres, ground and drawn pose, when it gives them: they deform the tyres and seat the wheels */
-    wheels?: WheelSeating
+    wheels?: WheelSeating,
+    /** Steering sampled with the drawn pose. Recorded and opponent telemetry already carries its own steering. */
+    steering?: number
   ) => void;
   /** Detach from the scene and free per-instance resources */
   dispose: () => void;
@@ -994,16 +996,17 @@ export function createF1Car2026(
         rollRad: number,
         wheelRotationRad: number,
         dtSeconds = 0,
-        wheels?: WheelSeating
+        wheels?: WheelSeating,
+        steering = telemetry.steering
       ) => {
         if (fallbackRig) {
-          fallbackRig.updateFromTelemetry(telemetry, pitchRad, rollRad, wheelRotationRad, dtSeconds, wheels);
+          fallbackRig.updateFromTelemetry(telemetry, pitchRad, rollRad, wheelRotationRad, dtSeconds, wheels, steering);
           return;
         }
         chassisGroup.rotation.x = pitchRad;
         chassisGroup.rotation.z = rollRad;
         if (lc26) {
-          lc26.update(telemetry, wheelRotationRad, dtSeconds > 0 && dtSeconds < 0.25 ? dtSeconds : 1 / 60, wheels);
+          lc26.update(telemetry, wheelRotationRad, dtSeconds > 0 && dtSeconds < 0.25 ? dtSeconds : 1 / 60, wheels, steering);
         }
       },
       dispose: () => {
@@ -2809,24 +2812,25 @@ export function createF1Car2026(
     rollRad: number,
     wheelRotationRad: number,
     _dtOrOffset = 0,
-    wheels?: WheelSeating
+    wheels?: WheelSeating,
+    steering = telemetry.steering
   ) => {
     chassisGroup.rotation.x = pitchRad;
     chassisGroup.rotation.z = rollRad;
     if (lc26) {
-      lc26.update(telemetry, wheelRotationRad, _dtOrOffset > 0 && _dtOrOffset < 0.25 ? _dtOrOffset : 1 / 60, wheels);
+      lc26.update(telemetry, wheelRotationRad, _dtOrOffset > 0 && _dtOrOffset < 0.25 ? _dtOrOffset : 1 / 60, wheels, steering);
       return;
     }
 
-    const steerVisualAngle = -telemetry.steering * 0.38;
+    const steerVisualAngle = -steering * 0.38;
     // Ackermann steering geometry: inside wheel turns ~10% sharper than outside wheel
-    const leftAckermann = telemetry.steering < 0 ? 1.06 : 0.94;
-    const rightAckermann = telemetry.steering > 0 ? 1.06 : 0.94;
+    const leftAckermann = steering < 0 ? 1.06 : 0.94;
+    const rightAckermann = steering > 0 ? 1.06 : 0.94;
     frontLeftSteerPivot.rotation.y = steerVisualAngle * leftAckermann;
     frontRightSteerPivot.rotation.y = steerVisualAngle * rightAckermann;
     // telemetry.steering + = right turn; +rotation.z about the forward axis turns the rim clockwise as seen
     // from the seat (top of the rim moves toward -X = right)
-    steeringWheelGroup.rotation.z = telemetry.steering * 1.45;
+    steeringWheelGroup.rotation.z = steering * 1.45;
     syncDriverForearms();
 
     liveOled.update(telemetry);

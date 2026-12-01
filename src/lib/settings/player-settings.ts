@@ -5,7 +5,7 @@
 import { DEFAULT_SCREEN_SETTINGS, parseScreenSettings, type ScreenSettings } from "@/lib/display/screen-layout";
 import { DEFAULT_RACE_SETUP, parseRaceSetup, type RaceSetup } from "@/lib/sim/race-setup";
 import { MUSIC_TRACK_IDS } from "@/lib/audio/music-catalog";
-import { GRAPHICS_PROFILES, DETAIL_KEYS, PROFILE_TIER, profileDetail, recommendedProfile, type GraphicsProfile, type DetailSettings } from "@/lib/render/graphics-profiles";
+import { GRAPHICS_PROFILES, DETAIL_KEYS, PROFILE_TIER, isChromebookMedium, isEconomyProfile, profileDetail, recommendedProfile, type GraphicsProfile, type DetailSettings } from "@/lib/render/graphics-profiles";
 import { RENDER_SCALE_FLOOR } from "@/lib/render/adaptive-quality";
 import type { AssistPreset, CameraMode, CustomLiveryColors } from "@/types/f1";
 import {
@@ -342,8 +342,8 @@ export interface GraphicsSettings {
   sharpen: boolean;
 }
 
-export type FpsCap = 0 | 30 | 60 | 120;
-export const FPS_CAPS: readonly FpsCap[] = [0, 30, 60, 120];
+export type FpsCap = 0 | 30 | 45 | 60 | 120;
+export const FPS_CAPS: readonly FpsCap[] = [0, 30, 45, 60, 120];
 
 export type AutoQualityMinScale = 0.6 | 0.7 | 0.8 | 0.9 | 1;
 export const AUTO_QUALITY_MIN_SCALES: readonly AutoQualityMinScale[] = [0.6, 0.7, 0.8, 0.9, 1];
@@ -514,9 +514,9 @@ export const DEFAULT_GRAPHICS_SETTINGS: GraphicsSettings = {
  * heat; 30 fps is the player's choice for long sessions.
  */
 export function graphicsForProfile(profile: GraphicsProfile, touch = false): GraphicsSettings {
-  const economical = profile === "chromebook" || profile === "battery";
+  const economical = isEconomyProfile(profile);
   return { ...DEFAULT_GRAPHICS_SETTINGS, profile, detail: profileDetail(profile), quality: PROFILE_TIER[profile],
-    autoQuality: economical || touch, sharpen: touch && !economical, fpsCap: economical ? 30 : 0 };
+    autoQuality: economical || touch, sharpen: profile === "chromebook" || (touch && !economical), fpsCap: economical ? 30 : isChromebookMedium(profile) ? 45 : 0 };
 }
 
 export function defaultGraphicsSettings(): GraphicsSettings {
@@ -1073,7 +1073,18 @@ export function parsePlayerSettings(raw: unknown): PlayerSettings {
   };
 }
 
+// A shared benchmark link starts with the same race each visit. Changes made while
+// testing stay in this tab so opening the link preserves the player's normal setup.
+let benchmarkSettings: PlayerSettings | undefined;
+function isKuwaitBenchmark(): boolean {
+  if (typeof window === "undefined" || !window.location?.search) return false;
+  const params = new URLSearchParams(window.location.search);
+  return params.get("test") === "500e" && params.get("track") === "kuwait_motor_town";
+}
+
 export function loadPlayerSettings(): PlayerSettings {
+  const benchmark = isKuwaitBenchmark();
+  if (benchmark && benchmarkSettings) return benchmarkSettings;
   let settings = defaultPlayerSettings();
   let rawProfile: unknown = undefined;
   try {
@@ -1122,10 +1133,25 @@ export function loadPlayerSettings(): PlayerSettings {
       profile: { ...fresh, code: p.code === DEFAULT_DRIVER_PROFILE.code ? fresh.code : p.code, color: p.color },
     };
   }
+  if (benchmark) {
+    benchmarkSettings = {
+      ...settings,
+      graphics: { ...graphicsForProfile("medium"), fpsCap: 45 },
+      hud: { ...settings.hud, fpsCounter: true },
+      camera: "cockpit",
+      conditions: DEFAULT_SESSION_CONDITIONS,
+      race: { ...DEFAULT_RACE_SETUP, opponents: 5, laps: 20 },
+    };
+    return benchmarkSettings;
+  }
   return settings;
 }
 
 export function savePlayerSettings(settings: PlayerSettings) {
+  if (isKuwaitBenchmark()) {
+    benchmarkSettings = settings;
+    return;
+  }
   try {
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
     localStorage.setItem(FFB_POLARITY_V2_KEY, "1");

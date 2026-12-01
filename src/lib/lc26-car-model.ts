@@ -72,7 +72,7 @@ export interface Lc26ModelInstance {
     Lc26CameraAnchor
   >;
   /** `wheels` drives the contact-patch / sidewall deformation and seats the wheels on the road; omitted = undeformed */
-  update: (telemetry: CarTelemetry, wheelRotationRad: number, dtSeconds: number, wheels?: WheelSeating) => void;
+  update: (telemetry: CarTelemetry, wheelRotationRad: number, dtSeconds: number, wheels?: WheelSeating, steering?: number) => void;
   /** Swap the tyre sidewall texture per compound */
   setTireCompound: (compound: TireCompound) => void;
   /** Livery colours for the masked paint */
@@ -547,10 +547,11 @@ export function attachLc26Model(
     t: CarTelemetry,
     wheelRotationRad: number,
     dtSeconds: number,
-    wheels?: WheelSeating
+    wheels?: WheelSeating,
+    steering = t.steering
   ) => {
     // Front wheels: telemetry.steering = road-wheel angle / max angle, + = right. rotation.y + = left.
-    const roadWheel = -t.steering * maxRoadWheelRad;
+    const roadWheel = -steering * maxRoadWheelRad;
     updateCorners(corners, roadWheel, wheelRotationRad, wheels);
     arms?.update();
     if (opponentLod) {
@@ -558,10 +559,10 @@ export function attachLc26Model(
       opponentLod.setLod(lod);
       closeDetailsVisible = lod === 0;
     }
-    if (!options.opponent && steerBase) steerBase.rotation.z = t.steering * lockRad;
-    if (closeDetailsVisible) driverFigure?.update(t.steering * lockRad, dtSeconds);
+    if (!options.opponent && steerBase) steerBase.rotation.z = steering * lockRad;
+    if (closeDetailsVisible) driverFigure?.update(steering * lockRad, dtSeconds);
     if (driverMixer && steerAction) {
-      steerAction.time = steerFrame(steerTable, t.steering * steerSpec.lockDeg) / driverFps;
+      steerAction.time = steerFrame(steerTable, steering * steerSpec.lockDeg) / driverFps;
       driverMixer.update(0);
     }
 

@@ -374,7 +374,7 @@ export class QualityGovernor {
   }
 
   /** A frame drawn while driving, `intervalMs` after the previous drawn one, against `budgetMs`: what to do now */
-  frame(nowMs: number, intervalMs: number, budgetMs: number): GovernorEvent | null {
+  frame(nowMs: number, intervalMs: number, budgetMs: number, capFps = 0): GovernorEvent | null {
     if (this.graceUntilMs < 0) {
       this.graceUntilMs = nowMs + (this.started ? STEP_DOWN.resumeGraceMs : STEP_DOWN.startGraceMs);
       this.started = true;
@@ -396,7 +396,9 @@ export class QualityGovernor {
       return null;
     }
     const p90Ms = percentile(frames.sort((a, b) => a - b), STEP_DOWN.percentile);
-    if (p90Ms <= budgetMs * STEP_DOWN.overBudget) {
+    // At 45 FPS on a 60 Hz display every third interval is 33 ms even at full speed.
+    const onPace = capFps === 45 && frames.reduce((total, ms) => total + ms, 0) / frames.length <= budgetMs * 1.05;
+    if (p90Ms <= budgetMs * STEP_DOWN.overBudget || onPace) {
       this.slowRun = 0;
       return null;
     }

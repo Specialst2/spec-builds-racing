@@ -241,6 +241,22 @@ check("Budget: the system's 30 Hz (iOS Low Power Mode) when it holds every page 
 
 // --- The display rate ---
 {
+  const governor = new QualityGovernor(5);
+  const budget = frameBudgetMs(45, HZ60);
+  let now = 0;
+  for (let i = 0; i < 1800; i++) {
+    const interval = i % 3 === 0 ? 2 * HZ60 : HZ60;
+    now += interval;
+    governor.frame(now, interval, budget, 45);
+  }
+  check("45 FPS on a 60 Hz display retains the chosen quality", governor.level === 0);
+  for (let i = 0; i < 150; i++) {
+    now += 2 * HZ60;
+    governor.frame(now, 2 * HZ60, budget, 45);
+  }
+  check("A fall from a paced 45 FPS to 30 FPS still steps down", governor.level > 0);
+}
+{
   const rate = new DisplayRate();
   for (let i = 0; i < 600; i++) rate.add(HZ60 + (i % 3) * 0.3);
   check("A 60 Hz screen reads 16.7 ms", Math.abs(rate.intervalMs - HZ60) < 0.5, rate.intervalMs.toFixed(2));

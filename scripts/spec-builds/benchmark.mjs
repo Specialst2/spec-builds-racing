@@ -9,7 +9,7 @@ const car = flags.get("car") ?? "lc26";
 const preset = flags.get("preset") ?? "high";
 const width = Number(flags.get("width") ?? 1440), height = Number(flags.get("height") ?? 900);
 const seconds = Number(flags.get("seconds") ?? 31);
-if (!["solo", "race"].includes(scenario) || !["low","medium","high","chromebook","competitive","battery","ultra"].includes(preset)
+if (!["solo", "race", "menu"].includes(scenario) || !["low","medium","high","chromebook","competitive","battery","ultra"].includes(preset)
     || ![width,height,seconds].every((n) => Number.isInteger(n) && n > 0)) throw new Error("Invalid benchmark scenario, preset, viewport or duration");
 if (!base || !output)
   throw new Error("Usage: node scripts/spec-builds/benchmark.mjs <local URL> <output.json>");
@@ -38,12 +38,14 @@ try {
   await cdp.send("Performance.enable");
   const metrics = async () =>
     Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]));
-  await page.addInitScript(({ preset, cap, adaptive, scale, track, liveOverlay }) => {
+  await page.addInitScript(({ preset, cap, adaptive, scale, track, liveOverlay, chromeOS, cockpit }) => {
+    // Exercise ChromeOS profile selection on the host GPU. CPU and GPU performance remain host measurements.
+    if (chromeOS) Object.defineProperty(navigator, "userAgentData", {value: {platform: "Chrome OS"}});
     localStorage.setItem("bugesera.onboarded", "1");
     const baseTier = { chromebook: "low", competitive: "medium", battery: "low", ultra: "high" }[preset] ?? preset;
     // Advanced profiles are resolved by the game. Explicit cap/scale make cross-build comparisons reproducible.
     const graphics = { quality: baseTier, profile: preset, renderScale: scale, autoQuality: adaptive, fpsCap: cap };
-    localStorage.setItem("bugesera.settings.v1", JSON.stringify({ graphics }));
+    localStorage.setItem("bugesera.settings.v1", JSON.stringify({ graphics, ...(cockpit ? {camera: "cockpit"} : {}) }));
     let topKmh = 0, poses = 0, lostContexts = 0;
     document.addEventListener("webglcontextlost", () => lostContexts++, true);
     const meter = new BroadcastChannel("kigali_f1_sim_net_v1");
@@ -62,8 +64,16 @@ try {
       gpuTimes = [], heapSamples = [];
     let nextHeapMs = 0;
     let previous = 0,
-      calls = 0;
+      calls = 0, canvasUploadPixels = 0;
     const gl = WebGL2RenderingContext.prototype;
+    for (const key of ["texImage2D", "texSubImage2D"]) {
+      const original = gl[key];
+      gl[key] = function (...args) {
+        const source = args.at(-1);
+        if (measuring && source instanceof HTMLCanvasElement) canvasUploadPixels += source.width * source.height;
+        return original.apply(this, args);
+      };
+    }
     for (const key of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"]) {
       const original = gl[key];
       gl[key] = function (...args) {
@@ -106,6 +116,7 @@ try {
       heapSamples,
       motion: () => ({ topKmh, poses }),
       contextLosses: () => lostContexts,
+      canvasUploadPixels: () => canvasUploadPixels,
       get gpuSupported() {
         return Boolean(timerExtension);
       },
@@ -147,8 +158,8 @@ try {
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
-  }, { preset, track, liveOverlay: flags.has("overlay"), adaptive: flags.has("adaptive"), scale: Number(flags.get("scale") ?? 1),
-    cap: Number(flags.get("cap") ?? (["chromebook","battery"].includes(preset) ? 30 : 0)) });
+  }, { preset, track, chromeOS: flags.has("chromeos"), cockpit: flags.has("cockpit"), liveOverlay: flags.has("overlay"), adaptive: flags.has("adaptive"), scale: Number(flags.get("scale") ?? 1),
+    cap: flags.has("cap") ? Number(flags.get("cap")) : undefined });
   const start = Date.now();
   await page.goto(new URL(`/play?${new URLSearchParams({ track, car, perf: flags.has("overlay") ? "overlay" : "1" })}`, base).href, {
     waitUntil: "domcontentloaded",
@@ -162,11 +173,11 @@ try {
   if (scenario === "race") {
     await page.getByRole("button", { name: /^Race\b/i }).first().click();
     await page.getByRole("button", { name: /^Start race$/i }).click();
-  } else {
+  } else if (scenario === "solo") {
     await page.getByRole("button", { name: /^Drive\b/i }).first().click();
   }
   await page.waitForTimeout(1400);
-  await page.keyboard.press("KeyP");
+  if (scenario !== "menu") await page.keyboard.press("KeyP");
   const sceneStartMs = Date.now() - menuReady;
   if (flags.has("rolling")) await page.waitForFunction(() => window.specBench.motion().topKmh >= 100, undefined, {timeout: 45000});
   const cpuBefore = await metrics();
@@ -193,6 +204,8 @@ try {
       over50ms: frames.filter((t) => t > 50).length,
       drawP50: quantile(draws, 0.5),
       drawP95: quantile(draws, 0.95),
+      drawCallsPerSecond: 1000 * draws.reduce((a,b) => a+b,0) / frames.reduce((a,b) => a+b,0),
+      canvasUploadPixels: window.specBench.canvasUploadPixels(),
       resources,
       gpuTimerAvailable: window.specBench.gpuSupported,
       gpuSamples: window.specBench.gpuTimes.length,
@@ -216,7 +229,7 @@ try {
       report: window.__lcPerfReport.report("Spec Builds local benchmark"),
     };
   });
-  if (sample.motion.poses && seconds >= 25 && sample.motion.topKmh < 40) throw new Error("Car did not reach driving speed");
+  if (scenario !== "menu" && sample.motion.poses && seconds >= 25 && sample.motion.topKmh < 40) throw new Error("Car did not reach driving speed");
   if (flags.get("screenshot")) await page.screenshot({path: flags.get("screenshot")});
   const warmStart = Date.now();
   await page.reload({ waitUntil: "domcontentloaded" });

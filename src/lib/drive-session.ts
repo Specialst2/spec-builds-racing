@@ -147,7 +147,7 @@ import { StartupMonitor } from "@/lib/render/startup-monitor";
 import { browserStore, classifyRenderer, noteRenderer, readLossMemory, recordContextLoss, rendererName, safeStartPlan } from "@/lib/render/gpu-health";
 import { gpuFinished, partsByNewKeys, slicesByBytes, textureBytes } from "@/lib/render/gpu-pace";
 import { kuwaitDetail } from "@/lib/spec-builds/kuwait-detail";
-import { DETAIL_KEYS, profilePixelRatio } from "@/lib/render/graphics-profiles";
+import { DETAIL_KEYS, isChromebookMedium, isEconomyProfile, profilePixelRatio } from "@/lib/render/graphics-profiles";
 import { PerformanceOverlay } from "@/lib/render/performance-overlay";
 import { SessionPerfMonitor, type PerfPhase } from "@/lib/render/session-perf";
 import { FramePacer } from "@/lib/render/frame-pacer";
@@ -1498,6 +1498,7 @@ export class DriveSession {
     const nameplateBadges = new NameplateBadgeCache();
     let latestRemotePeers: readonly InterpolatedPeerState[] = [];
 
+    let powerSavingGraphics = isEconomyProfile(initialSettings.graphics.profile) || isChromebookMedium(initialSettings.graphics.profile);
     let renderer: THREE.WebGLRenderer;
     try {
       const headset = isStandaloneHeadset();
@@ -1522,7 +1523,7 @@ export class DriveSession {
         // here: three gives the headset's eye buffers 4x MSAA only with it, and its tiled GPU resolves it on chip
         antialias: headset,
         stencil: false,
-        powerPreference: initialSettings.graphics.profile === "battery" ? "low-power" : "high-performance",
+        powerPreference: powerSavingGraphics ? "low-power" : "high-performance",
         // Float precision across the 0.12 m .. 5.5 km depth range (kerbs, lines and decals stop z-fighting at
         // distance). three falls back to the standard buffer without EXT_clip_control; ?depth=standard forces it.
         reversedDepthBuffer: new URLSearchParams(window.location.search).get("depth") !== "standard",
@@ -1540,7 +1541,7 @@ export class DriveSession {
      * physical sky (its GPU precompute), and a loading warm-up of what the camera sees rather than the whole circuit
      */
     const gpuClass = classifyRenderer(gpuName);
-    const gentle = safeStartPlan(readLossMemory(browserStore(), Date.now()), gpuClass).gentle || settings.graphics.profile === "chromebook" || settings.graphics.profile === "battery";
+    const gentle = safeStartPlan(readLossMemory(browserStore(), Date.now()), gpuClass).gentle || isEconomyProfile(settings.graphics.profile);
     console.info(`[gpu] ${gpuName ?? "renderer not named"} (${gpuClass})${gentle ? ": gentle start" : ""}`);
     /**
      * The context is gone: the frame loop keeps the network and the menus going but draws nothing and moves nothing,
@@ -2003,6 +2004,7 @@ export class DriveSession {
     // track, never touching the saved settings or the simulation. The frame-rate cap (frame-pacer.ts) picks the
     // frames that draw; input, the simulation, the network and the laps run on every frame.
     const pacer = new FramePacer(settings.graphics.fpsCap);
+    const menuPacer = new FramePacer(15);
     const hudFrameRate = new HudFrameRate();
     const displayRate = new DisplayRate();
     const planOpts = (g: PlayerSettings["graphics"]): PlanOptions => ({
@@ -2052,6 +2054,7 @@ export class DriveSession {
       const g = settings.graphics;
       const opts = planOpts(g);
       const level = g.autoQuality ? governor.level : 0;
+      powerSavingGraphics = isEconomyProfile(g.profile) || isChromebookMedium(g.profile);
       const plan = level > 0 ? planAt(g.quality, g.renderScale, level, opts) : presetPlan(g.quality, g.renderScale, opts);
       applyGraphicsQuality(renderer, postFx, env, plan);
       venueNight?.setQuality(g.quality);
@@ -2759,7 +2762,7 @@ export class DriveSession {
       camera.aspect =
         container.clientWidth / Math.max(1, container.clientHeight);
       camera.updateProjectionMatrix();
-      if (settings.graphics.profile === "chromebook" || settings.graphics.profile === "battery") this.applyGraphics();
+      if (profilePixelRatio(settings.graphics.profile, container.clientHeight) !== undefined) this.applyGraphics();
       else postFx.setSize(container.clientWidth, container.clientHeight);
     };
     window.addEventListener("resize", onResize);
@@ -3188,7 +3191,7 @@ export class DriveSession {
     let gyroWasDriving = false;
     /** The pause menu, the seat panel or a lost GPU context held the car last frame */
     let frozenLastFrame = false;
-    const displayExtra: { deltaMs: number | null } = { deltaMs: null };
+    const displayExtra = { deltaMs: null as number | null, compact: false };
     // The view camera: every view's placement, the menus' orbit and the driver's neck; told to start over when the
     // run does and when the replay moves the drawn car
     const cameraRig = new CameraRig(camera, track);
@@ -3504,7 +3507,10 @@ export class DriveSession {
       // The frame-rate cap: this frame draws, or only runs input, the simulation, the network and the laps. The
       // drawing catches up with the time since the last drawn frame. Never in a headset, which sets its own rate. With
       // the GPU context lost nothing is drawn at all.
-      const draw = !gpuLost && (renderer.xr.isPresenting || pacer.shouldDraw(nowMs));
+      // The track backdrop can refresh less often while the driver uses the menus.
+      const menuBackdrop = appPhaseNow === "title" || appPhaseNow === "wizard" || this.snapshot.paused;
+      const drawPacer = menuBackdrop && powerSavingGraphics ? menuPacer : pacer;
+      const draw = !gpuLost && (renderer.xr.isPresenting || drawPacer.shouldDraw(nowMs));
       pendingDrawS += dtSeconds;
       const drawDtS = draw ? pendingDrawS : 0;
       const drawIntervalMs = draw ? nowMs - lastDrawMs : 0;
@@ -4361,8 +4367,9 @@ export class DriveSession {
         );
       }
 
-      // Update 3D Dashed Dynamic Braking Line colors (green/yellow/red) ahead of the car (Reference Image 4)
-      builtCircuit.updateDynamicRacingLine(physics.sMeters, physics.vxMs, physics.brakingGuide);
+      if (draw && builtCircuit.racingLineMesh.visible) {
+        builtCircuit.updateDynamicRacingLine(physics.sMeters, physics.vxMs, physics.brakingGuide);
+      }
 
       // Update 25 Hz BroadcastChannel + Cubic Hermite/Slerp Multiplayer & AI Opponents
       const carVelocityWorld = physics.worldVelocity
@@ -4833,7 +4840,9 @@ export class DriveSession {
           replaying ? 0 : physics.rollRad,
           replaying ? rp.wheelRotRad : physics.wheelRotationRad,
           drawDtS,
-          physics.tyreVisuals ? playerWheels : undefined
+          physics.tyreVisuals ? playerWheels : undefined,
+          // The worker sends steering with every pose, while full telemetry arrives every other pose.
+          replaying ? replayPlayerTelemetry.steering : physics.steerAngleNorm
         );
         seatContactShadow(carRig.root, physics.tyreVisuals ? playerWheels : undefined);
         podium.drawPlayer(carRig, physics.telemetry, physics.groundQuery ?? null, drawDtS);
@@ -4892,12 +4901,11 @@ export class DriveSession {
         if (view.wheelInShot && (wheelDisplay || gt3Dash?.found || portedDash?.found)) {
           const delta = lapDelta.delta(physics.telemetry);
           const deltaMs = delta === null ? null : delta * 1000;
-          if (wheelDisplay) {
-            displayExtra.deltaMs = deltaMs;
-            wheelDisplay.update(physics.telemetry, nowMs, displayExtra);
-          }
-          if (gt3Dash?.found) gt3Dash.update(physics.telemetry, nowMs, { deltaMs });
-          if (portedDash?.found) portedDash.update(physics.telemetry, nowMs, { deltaMs });
+          displayExtra.deltaMs = deltaMs;
+          displayExtra.compact = powerSavingGraphics && !inVr;
+          wheelDisplay?.update(physics.telemetry, nowMs, displayExtra);
+          if (gt3Dash?.found) gt3Dash.update(physics.telemetry, nowMs, displayExtra);
+          if (portedDash?.found) portedDash.update(physics.telemetry, nowMs, displayExtra);
         }
 
         // Update persistent 4-wheel skidmark ribbons, tire smoke/gravel/rooster-tail particles & opponent 3D cars
@@ -5558,7 +5566,7 @@ export class DriveSession {
       if (driving && settingsNow.graphics.autoQuality && !inVr) {
         governorFed = true;
         if (draw) {
-          const event = governor.frame(nowMs, drawIntervalMs, frameBudgetMs(pacer.cap, displayRate.intervalMs));
+          const event = governor.frame(nowMs, drawIntervalMs, frameBudgetMs(pacer.cap, displayRate.intervalMs), pacer.cap);
           if (event) onQualityEvent(event, nowMs);
         }
       } else if (governorFed) {

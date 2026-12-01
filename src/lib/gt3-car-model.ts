@@ -437,15 +437,16 @@ export function createGt3CarRig(): SimCarRig {
     _rollRad: number,
     wheelRotationRad: number,
     _dtSeconds?: number,
-    wheels?: WheelSeating
+    wheels?: WheelSeating,
+    steering = t.steering
   ) => {
     // telemetry.steering = road-wheel angle / max angle, + = right; rotation.y + = left
-    const roadWheel = -t.steering * maxRoadWheelRad;
+    const roadWheel = -steering * maxRoadWheelRad;
     if (steerPivot) {
       // The wheel turns about its column (the pivot's local Z, pointing forward up the column): a positive angle
       // takes the top of the rim to -X, i.e. right
       steerPivot.quaternion.copy(steerRest);
-      steerPivot.rotateZ(t.steering * steerLockRad);
+      steerPivot.rotateZ(steering * steerLockRad);
     }
     if (leds.length) {
       const blinkOff = t.rpm >= ledBlinkRpm && Math.floor(performance.now() / 90) % 2 === 1;

@@ -84,7 +84,7 @@ for (const hz of [144, 165, 240]) {
   check(`${hz} Hz: no interval under 25 ms (nothing near 40 fps)`, iv.every((v) => v > 25), range(iv));
 }
 
-for (const [hz, cap] of [[90, 60], [144, 120], [165, 120], [240, 120]]) {
+for (const [hz, cap] of [[60, 45], [90, 45], [120, 45], [144, 45], [90, 60], [144, 120], [165, 120], [240, 120]]) {
   const drawn = run(new FramePacer(cap), hz, 20, 0.25);
   check(`${cap} fps on a ${hz} Hz display holds the requested average`, Math.abs(fpsOf(drawn) - cap) < 0.5, fpsOf(drawn).toFixed(2));
 }
