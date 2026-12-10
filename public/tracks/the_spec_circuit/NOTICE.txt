@@ -1,0 +1,7 @@
+The Spec Circuit · Beltein, Portugal
+
+The circuit is fictional. The route was traced from the project owner's original
+hand-drawn sketch. The supplied aerial illustration informed the surroundings.
+Road, structures, landscape, signage and vegetation were generated for this
+project. See the editable source in scripts/tracks/the-spec-circuit and the build
+notes in docs/the-spec-circuit.

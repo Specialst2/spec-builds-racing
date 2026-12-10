@@ -70,6 +70,7 @@ UI-RESEARCH-*.md
 !/public/tracks/sb_*/
 !/public/tracks/index.json
 !/public/tracks/kuwait_motor_town/
+!/public/tracks/the_spec_circuit/
 # RISE's KTX2 model for phones (src/lib/ktx2-models.ts) is hosted like the other circuits
 /public/tracks/rwanda_official/*.ktx2.*.glb
 !/public/tracks/rwanda_official/rwanda_official.ktx2.de092d00.glb

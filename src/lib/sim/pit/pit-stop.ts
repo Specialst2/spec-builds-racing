@@ -148,6 +148,11 @@ export class PitStopManager {
     if (compound) this.strategy.nextCompound = compound;
   }
 
+  /** A car starting in its box is ready to leave. Later visits may be serviced as usual. */
+  startAtBox(): void {
+    this.servicedThisVisit = true;
+  }
+
   update(f: PitFrame): PitStepResult {
     const lane = this.lane;
     const speedKmh = Math.max(0, f.speedMs * 3.6);

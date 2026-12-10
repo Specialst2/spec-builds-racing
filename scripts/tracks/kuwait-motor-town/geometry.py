@@ -47,13 +47,16 @@ class Scene:
         self.accessors.append(entry)
         return len(self.accessors) - 1
 
-    def texture(self, name, im, quality=85):
+    def texture(self, name, im, quality=85, *, png=False):
         buf = io.BytesIO()
-        im.save(buf, "WEBP", quality=quality, method=5)
-        self.images.append({"name": name, "mimeType": "image/webp", "bufferView": self.view(buf.getvalue())})
-        self.textures.append(
-            {"sampler": 0, "extensions": {"EXT_texture_webp": {"source": len(self.images) - 1}}}
-        )
+        if png:
+            im.save(buf, "PNG")
+        else:
+            im.save(buf, "WEBP", quality=quality, method=5)
+        index = len(self.images)
+        self.images.append({"name": name, "mimeType": "image/png" if png else "image/webp", "bufferView": self.view(buf.getvalue())})
+        source = {"source": index} if png else {"extensions": {"EXT_texture_webp": {"source": index}}}
+        self.textures.append({"sampler": 0, **source})
         return len(self.textures) - 1
 
     def material(
@@ -207,7 +210,7 @@ class Scene:
             # Quaternion taking glTF +Y to the start arrow in the horizontal plane.
             rotation = [forward[1] / np.sqrt(2), 0, -forward[0] / np.sqrt(2), 1 / np.sqrt(2)]
             nodes.append({"name": "Track_Start", "translation": position.tolist(), "rotation": rotation})
-        ext = (["EXT_texture_webp"] if self.textures else []) + (["EXT_mesh_gpu_instancing"] if self.instances else [])
+        ext = (["EXT_texture_webp"] if any(im["mimeType"] == "image/webp" for im in self.images) else []) + (["EXT_mesh_gpu_instancing"] if self.instances else [])
         data = {
             "asset": asset or {
                 "version": "2.0",

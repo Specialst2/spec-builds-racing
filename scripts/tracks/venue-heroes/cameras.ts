@@ -51,6 +51,10 @@ export const VENUE_HERO_CAMERAS: Partial<Record<string, VenueHeroCameraOverride>
     uM: 5520, side: -1, offsetM: 75, heightM: 48, lookAheadM: 147,
     lookSideM: 21, lookHeightM: 2.5, fovDeg: 43, sunElevationDeg: 18, sunAzimuthDeg: 258, cloud: 0.12,
   },
+  the_spec_circuit: {
+    uM: 5210, side: -1, offsetM: 98, heightM: 64, lookAheadM: 205,
+    lookSideM: 28, lookHeightM: 4, fovDeg: 42, sunElevationDeg: 20, sunAzimuthDeg: 235, cloud: 0.18,
+  },
   // Monaco: just past the tunnel exit pillar, looking cleanly over the harbour, yachts & Nouvelle Chicane
   monaco: {
     uFrac: 0.625,

@@ -67,6 +67,56 @@ export class CourseCutWatch {
   }
 }
 
+/** A cross-section of the road in world coordinates, with its normal pointing in the driving direction. */
+export interface CourseCheckpoint {
+  s: number;
+  left: readonly number[];
+  right: readonly number[];
+  normal: readonly number[];
+}
+
+/** Tracks forward physical crossings of the ordered course gates between two start/finish crossings. */
+export class CourseCheckpointWatch {
+  private next = 0;
+  private x = 0;
+  private z = 0;
+
+  constructor(private readonly gates: readonly CourseCheckpoint[]) {}
+
+  place(x: number, z: number): void {
+    this.x = x;
+    this.z = z;
+    this.next = 0;
+  }
+
+  update(x: number, z: number, s: number, hop: boolean): void {
+    const gate = this.gates[this.next];
+    if (gate && !hop && Math.abs(s - gate.s) < COURSE_HOP_M / 2) {
+      const [lx, , lz] = gate.left;
+      const [rx, , rz] = gate.right;
+      const [nx, , nz] = gate.normal;
+      const before = (this.x - lx) * nx + (this.z - lz) * nz;
+      const after = (x - lx) * nx + (z - lz) * nz;
+      if (before <= 0 && after > 0) {
+        const t = -before / (after - before);
+        const width = Math.hypot(rx - lx, rz - lz);
+        const across = ((this.x + (x - this.x) * t - lx) * (rx - lx) +
+          (this.z + (z - this.z) * t - lz) * (rz - lz)) / width;
+        // Timing gates include room for a car whose centre is on a kerb. Wheel contacts still judge track limits.
+        if (across >= -LAYOUT_KERB_M && across <= width + LAYOUT_KERB_M) this.next++;
+      }
+    }
+    this.x = x;
+    this.z = z;
+  }
+
+  finishLap(): boolean {
+    const complete = this.next === this.gates.length;
+    this.next = 0;
+    return complete;
+  }
+}
+
 /**
  * Time a speed profile (m/s per sample, evenly spaced round the lap) takes from lap distance `fromM` to `toM` (s),
  * going forwards round the lap

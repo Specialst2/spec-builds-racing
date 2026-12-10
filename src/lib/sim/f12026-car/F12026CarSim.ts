@@ -107,7 +107,7 @@ import { GGV_TABLES, type GgvTable } from '../ai/ggv';
 import { planLookS } from '../ai/plan-tracking';
 import { lockShareOf } from '../tyre-slide-fx';
 import { filterChassisG } from '../chassis-g';
-import { beyondLayoutEdge, CourseCutWatch, inLapStretch, isCourseHop } from '../course-limits';
+import { beyondLayoutEdge, CourseCheckpointWatch, CourseCutWatch, inLapStretch, isCourseHop } from '../course-limits';
 import { coneLaneRangeAt } from '../cone-lanes';
 import { applySpeedLimiter, keptOnGrid } from '../race-start';
 import { Lut, type LutPoints } from '../lut';
@@ -1579,6 +1579,7 @@ export class F12026CarSim implements SimulatorCar {
   private shortStartLap = false;
   /** Jumps of the lap position round the course: one that stands cuts the lap (course-limits.ts) */
   private readonly cutWatch = new CourseCutWatch();
+  private readonly checkpointWatch?: CourseCheckpointWatch;
   private drsPressPending = false;
   private boostRemainingS = 0;
   private boostCooldownS = 0;
@@ -1619,6 +1620,7 @@ export class F12026CarSim implements SimulatorCar {
     opts?: { aiLite?: boolean }
   ) {
     this.track = track;
+    if (track.checkpoints?.length) this.checkpointWatch = new CourseCheckpointWatch(track.checkpoints);
     // The circuit's pit lane is built on first use (10-16 ms on a long lane): with the car, while the circuit loads, not
     // in its first step on the road
     void track.pitLane;
@@ -3693,6 +3695,7 @@ export class F12026CarSim implements SimulatorCar {
     this.syncPose();
     this.prevS = this.s;
     this.cutWatch.reset();
+    this.checkpointWatch?.place(this.worldPosition.x, this.worldPosition.z);
     this.lastSector = this.track.getSampleAtDistance(this.s).sector;
     this.updateTelemetry(null);
   }
@@ -3787,6 +3790,7 @@ export class F12026CarSim implements SimulatorCar {
     const ds = wrapHalf(this.s - this.prevS, L);
     const hop = isCourseHop(ds);
     if (this.cutWatch.update(ds, dtS)) this.invalidateLap();
+    this.checkpointWatch?.update(this.worldPosition.x, this.worldPosition.z, this.s, hop);
     if (sample.sector !== this.lastSector) {
       // Sectors 1 and 2 end at their boundaries; sector 3 ends at the line (onLapCompleted). The nearest sample turns
       // to sector 1 up to half a sample before the line, and ending sector 3 there too would cut it short by that much
@@ -3822,12 +3826,18 @@ export class F12026CarSim implements SimulatorCar {
     } else if (this.prevS > L * 0.85 && this.s < L * 0.15) {
       // A jump ahead still pending at the line is the lap's
       const cut = this.cutWatch.settle();
+      const checkpointsComplete = this.checkpointWatch?.finishLap() ?? true;
       if (this.lineCrossingStartsLap) {
-        this.lineCrossingStartsLap = false;
-        this.lapStartMs = this.simTimeMs;
-        this.sectorStartMs = this.simTimeMs;
+        // With ordered gates an out-lap starts timing at the line on the racing surface, even when the pit lane
+        // runs past the line before it merges.
+        if (!this.checkpointWatch || !this.pitTracker?.spot) {
+          this.lineCrossingStartsLap = false;
+          this.lapStartMs = this.simTimeMs;
+          this.sectorStartMs = this.simTimeMs;
+          if (this.checkpointWatch) this.lapValid = true;
+        }
       } else {
-        if (cut) this.invalidateLap();
+        if (cut || !checkpointsComplete) this.invalidateLap();
         this.onLapCompleted();
       }
     }

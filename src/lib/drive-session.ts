@@ -605,6 +605,8 @@ export class DriveSession {
    * the replay found it) comes first and can't undo the move.
    */
   readonly resetRun: (reason: RunResetReason) => void;
+  /** Begins a practice out-lap from the player's pit box, if the car and track support it. */
+  readonly startFromPits: () => boolean;
   /** Puts a race on track with the player (or none): the AI field and a multiplayer race never run together */
   readonly setRace: (next: SessionRace) => void;
   /** The autopilot takes or hands back the player's car; never in a multiplayer race */
@@ -3092,6 +3094,18 @@ export class DriveSession {
       kbPedalAssist.reset();
       pitStop.reset(physics.tireCompound);
       pitMissCalled = false;
+    };
+    this.startFromPits = () => {
+      const lane = pitStop.lane;
+      if (disposed || this.currentRace.kind !== "practice" || !lane?.realBoxes || !physics.restorePose || !physics.driveInPitLane) return false;
+      pitStop.boxIndex = pitBoxIndex(lane, 0, 1);
+      const box = pitStop.box;
+      if (!box) return false;
+      physics.resetToStartGrid(false);
+      physics.restorePose({ x: box.x, z: box.z, yawRad: box.yawRad, speedMs: 0,
+        s: lane.trackSAt(box.laneM), lapCount: 0, outLap: true, pitLane: true });
+      pitStop.startAtBox();
+      return true;
     };
     this.replayTogglePlay = () => {
       if (!replay.playing) {

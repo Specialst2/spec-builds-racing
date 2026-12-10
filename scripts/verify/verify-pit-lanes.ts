@@ -13,6 +13,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import * as THREE from "three";
 import { getActiveTrackData, setActiveTrack, type RawTrackJson } from "../../src/lib/track-data";
 import { PitLaneTracker } from "../../src/lib/sim/pit/pit-lane";
+import { PitStopManager } from "../../src/lib/sim/pit/pit-stop";
 import { pitLaneWallExcluder, TrackWallQuery, WALL_SEGMENT_STRIDE } from "../../src/lib/sim/f12026-car/TrackColliderQuery";
 import { trackColliders } from "../../src/lib/sim/track-colliders";
 import { createAmgGt3Sim } from "../../src/lib/sim/gt3/AmgGt3Sim";
@@ -108,6 +109,23 @@ for (const id of ids) {
     if (!spot) unreachable++;
   }
   if (unreachable) fail(id, `${unreachable} of ${lane.boxes.length} pit boxes are outside the lane`);
+  if (id === "the_spec_circuit") {
+    const crew = new PitStopManager(lane, "medium");
+    crew.boxIndex = Math.floor(lane.boxes.length / 2);
+    const box = crew.box!;
+    const trackS = lane.trackSAt(box.laneM);
+    const pose = offRoadAt(box.x, box.z, trackS);
+    const spot = lane.locate(box.x, box.z, pose.off);
+    const stopped = { dtS: 1 / 60, lane: spot, trackS, speedMs: 0, damage: 0, punctures: 0, canService: true };
+    crew.startAtBox();
+    const launch = crew.update(stopped).telemetry;
+    if (!spot?.inLimitZone || !launch.limiterOn || crew.controlsLocked || launch.stopsMade !== 0) {
+      fail(id, "pit start should permit immediate departure under the limiter without counting a stop");
+    }
+    crew.update({ ...stopped, lane: null });
+    crew.update(stopped);
+    if (!crew.controlsLocked) fail(id, "a later pit stop should still start service");
+  }
 
   // 2. Running wide, either side
   let strays = 0;

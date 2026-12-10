@@ -16,7 +16,7 @@ import { AI_LINE_WIDTH_SCALE, brakingZoneLevel, computeSpeedProfile, createLc26P
 import { resolveSurfaceTable, type SurfaceTable, type SurfaceTableOverrides } from "./sim/track-surfaces";
 import type { SceneryCutBox } from "./scenery-cuts";
 import type { SolarSite } from "./sim/weather";
-import type { LapStretches } from "./sim/course-limits";
+import type { CourseCheckpoint, LapStretches } from "./sim/course-limits";
 import { correctedDrsZones } from "./drs-zone-fixes";
 import { tracksOwnPlanChecks } from "./sim/ai/plan-tracking";
 
@@ -133,6 +133,8 @@ export interface BuiltTrackData {
   baseAltitudeM?: number;
   /** Where another layout's road leaves this lap: there its own road edge and kerbs are the limit (course-limits.ts) */
   otherLayoutRoads?: LapStretches;
+  /** Ordered physical crossings required on a timed lap. The start/finish line is timed separately. */
+  checkpoints?: readonly CourseCheckpoint[];
   /** The pit lane, placed against this lap (pit/pit-lane.ts); null where the layout has none. Built on first use */
   readonly pitLane?: PitLaneModel | null;
   spline: THREE.CatmullRomCurve3;
@@ -1170,6 +1172,8 @@ function rawSampleAtS(s: number): RawTrackSample {
 /** Optional fields newer circuits add to the metadata block */
 export interface TrackMetaExtras {
   solarSite?: SolarSite;
+  /** Check the exported checkpoint gates in driving order before validating a lap. */
+  requireCheckpoints?: boolean;
   /** AI speed reserve on a fully wet line, calibrated with multi-car rain runs. */
   aiWetPaceMargin?: number;
   shortName?: string;
@@ -2317,7 +2321,8 @@ export function getActiveTrackData(numSamples = 1200): BuiltTrackData {
     };
   };
 
-  const meshMeta = getActiveTrackMetadata().mesh;
+  const metadata = getActiveTrackMetadata();
+  const meshMeta = metadata.mesh;
   const meshUrl = meshMeta?.url;
   if (!meshUrl) console.warn(`Circuit "${ACTIVE_TRACK_ID}" has no mesh url: drawing the procedural stand-in`);
   const noShadowMeshes = meshMeta?.noShadowMeshes?.length ? [...meshMeta.noShadowMeshes] : undefined;
@@ -2325,7 +2330,7 @@ export function getActiveTrackData(numSamples = 1200): BuiltTrackData {
   const noShadowMaterials = mergedNoShadowMaterials.length ? mergedNoShadowMaterials : undefined;
   cachedBuiltTrack = {
     id: ACTIVE_TRACK_ID,
-    pointToPoint: getActiveTrackMetadata().pointToPoint,
+    pointToPoint: metadata.pointToPoint,
     meshUrl,
     roadMaterials: meshMeta?.roadMaterials,
     sceneryCuts: meshMeta?.cutBoxes,
@@ -2333,10 +2338,11 @@ export function getActiveTrackData(numSamples = 1200): BuiltTrackData {
     sceneryUrls: meshMeta?.scenery,
     noShadowMeshes,
     noShadowMaterials,
-    otherLayoutRoads: getActiveTrackMetadata().otherLayoutRoads,
-    nightLighting: getActiveTrackMetadata().nightLighting,
-    solarSite: getActiveTrackMetadata().solarSite,
-    aiWetPaceMargin: getActiveTrackMetadata().aiWetPaceMargin,
+    otherLayoutRoads: metadata.otherLayoutRoads,
+    checkpoints: metadata.requireCheckpoints ? activeRaw.checkpoints.filter((gate) => gate.s > 0) : undefined,
+    nightLighting: metadata.nightLighting,
+    solarSite: metadata.solarSite,
+    aiWetPaceMargin: metadata.aiWetPaceMargin,
     spawnGrid: [...RWANDA_SPAWN_GRID],
     samples,
     totalLengthM: totalLength,

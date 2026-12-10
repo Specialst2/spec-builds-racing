@@ -156,7 +156,7 @@ import {
 import { applySpeedLimiter } from './sim/race-start';
 import type { VehicleWheelState, WheelCornerIndex } from './sim/vehicle-types';
 import { lockShareOf } from './sim/tyre-slide-fx';
-import { CourseCutWatch, isCourseHop } from './sim/course-limits';
+import { CourseCheckpointWatch, CourseCutWatch, isCourseHop } from './sim/course-limits';
 import {
   type RaceGymObservation,
   computeLookaheadVectors,
@@ -661,6 +661,7 @@ export class F1Physics2026 {
   private atRestOnLine = false;
   /** Jumps of the lap position round the course: one that stands cuts the lap (course-limits.ts) */
   private readonly cutWatch = new CourseCutWatch();
+  private readonly checkpointWatch?: CourseCheckpointWatch;
   private lapValid = true;
   /**
    * Track limits: 'strict' deletes the lap the instant the car is off the track; 'judged' leaves the verdict to race
@@ -681,6 +682,7 @@ export class F1Physics2026 {
 
   constructor(track: BuiltTrackData = getActiveTrackData()) {
     this.track = track;
+    if (track.checkpoints?.length) this.checkpointWatch = new CourseCheckpointWatch(track.checkpoints);
     this.brakingGuide = circuitBrakingGuide(track.samples);
 
     this.wings = createWingRuntimes();
@@ -1628,6 +1630,7 @@ export class F1Physics2026 {
     this.drivetrain.autoShiftCooldownS = 0;
     this.lastSector = sample.sector;
     this.syncWorldTransform();
+    this.checkpointWatch?.place(this.worldX, this.worldZ);
     this.updateWheelWorldPositions(sample);
     this.lastObservation = this.buildObservation(sample);
     this.gear = this.drivetrain.gear;
@@ -3066,6 +3069,7 @@ export class F1Physics2026 {
     const ds = ((((this.sMeters - prevS + L / 2) % L) + L) % L) - L / 2;
     const hop = isCourseHop(ds);
     if (this.cutWatch.update(ds, dtS)) this.invalidateLap();
+    this.checkpointWatch?.update(this.worldX, this.worldZ, this.sMeters, hop);
 
     const trackHeadingRad = Math.atan2(nextSample.tangent.x, nextSample.tangent.z);
     let headingErr = trackHeadingRad - this.worldYawRad;
@@ -3111,11 +3115,13 @@ export class F1Physics2026 {
     } else if (prevS > this.track.totalLengthM * 0.85 && this.sMeters < this.track.totalLengthM * 0.15) {
       // A jump ahead still pending at the line is the lap's
       const cut = this.cutWatch.settle();
-      if (!this.lineCrossingStartsLap && cut) this.invalidateLap();
+      const checkpointsComplete = this.checkpointWatch?.finishLap() ?? true;
+      if (!this.lineCrossingStartsLap && (cut || !checkpointsComplete)) this.invalidateLap();
       if (this.lineCrossingStartsLap) {
         this.lineCrossingStartsLap = false;
         this.currentLapStartMs = this.simTimeMs;
         this.currentSectorStartMs = this.simTimeMs;
+        if (this.checkpointWatch) this.lapValid = true;
       } else {
         this.onLapCompleted();
       }

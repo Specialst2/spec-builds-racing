@@ -114,6 +114,7 @@ const peekResume = (trackId: string) =>
 export interface TitleMenuProps extends PauseMenuProps {
   firstRun: boolean;
   onDrive: () => void;
+  onDriveFromPits?: () => void;
   /** Starts the AI race (from the race setup panel's Start race) */
   onRaceAi: () => void;
   onControls: () => void;
@@ -795,6 +796,12 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
       run: onDrive,
       primary: true,
     },
+    ...(props.onDriveFromPits ? [{
+      id: "drive-from-pits",
+      label: t("driveFromPits"),
+      icon: "garage" as const,
+      run: props.onDriveFromPits,
+    } satisfies MenuItem] : []),
     ...(hillClimb ? [] : [{
       id: "race",
       label: t("raceAi"),
@@ -1141,7 +1148,7 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
             {/* Below lg the rail would stack 13 rows above the panel: the panel takes the screen, Close goes back */}
             <nav className="flex flex-col gap-0.5 max-lg:hidden" data-nav-zone="rail" aria-label={t("mainMenu")}>
               <HeroAction id={drive.id} label={drive.label} onClick={drive.run!} size="slim" />
-              {byId(["race", "career", "multiplayer", "local-trial", "challenge"]).map((item) => row(item, "md", true))}
+              {byId(["drive-from-pits", "race", "career", "multiplayer", "local-trial", "challenge"]).map((item) => row(item, "md", true))}
               <div aria-hidden className="h-3" />
               {byId(["circuit", "car", "conditions", "garage", "leaderboard", "settings"]).map((item) => row(item, "md", true))}
               <div aria-hidden className="h-3" />
@@ -1262,7 +1269,7 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
             >
               <div className="flex flex-col gap-1 phone:gap-0.5">
                 <HeroAction id={drive.id} label={drive.label} detail={drive.detail} onClick={drive.run!} />
-                {byId(["race", "career", "multiplayer", "local-trial", "challenge"]).map((item) => row(item, "lg"))}
+                {byId(["drive-from-pits", "race", "career", "multiplayer", "local-trial", "challenge"]).map((item) => row(item, "lg"))}
               </div>
               <div className="flex flex-col gap-3 pt-4 compact:pt-2 short:pt-0">
                 <div className="grid grid-cols-1 gap-1 min-[360px]:grid-cols-2">

@@ -248,6 +248,8 @@ export interface LibreCorsaSimulatorProps {
   onRestart?: () => void;
 }
 
+type DriveLaunch = "grid" | "pits" | "race";
+
 export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackId = DEFAULT_TRACK_ID, onSelectTrack, onRestart }) => {
   const tx = useTranslations("game.simulator");
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -381,8 +383,8 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
   const [wizardMode, setWizardMode] = useState<WizardMode>("first-run");
   /** Where the controls setup returns to */
   const wizardReturnRef = useRef<"title" | "pause">("title");
-  /** First-run setup started from "Race AI" rather than "Drive" */
-  const pendingRaceRef = useRef(false);
+  /** The menu action to finish after first-run setup. */
+  const pendingLaunchRef = useRef<DriveLaunch>("grid");
   const [launchHint, setLaunchHint] = useState(false);
   const [inviteRoom, setInviteRoom] = useState<string | null>(null);
 
@@ -1024,18 +1026,18 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
     [carId, seatView]
   );
 
-  /** Leaves the menus for the car: a practice run from the grid, or a race against the AI field */
+  /** Leaves the menus for a practice launch or an AI race. */
   const startDriving = useCallback(
-    (race: boolean) => {
+    (launch: DriveLaunch) => {
       // A hill climb has no races: one car at a time, start to finish
-      if (getActivePointToPoint()) race = false;
+      const race = launch === "race" && !getActivePointToPoint();
       const field = race && session ? (aiFieldOf(session.race) ?? session.takeAiField()) : null;
       // Qualifying first when the race setup asks for it: the player alone on a flying lap, the field waiting
       const qualifyingMin = settingsRef.current.race.qualifying;
       startSession(field && !qualifyingMin ? { kind: "ai", field } : { kind: "practice" });
       if (field && qualifyingMin) session?.startQualifying(field, qualifyingMin);
       else if (field) startAiRace(field, settingsRef.current.race, settingsRef.current.profile, undefined, settingsRef.current.autoGearbox);
-      else session?.car.resetToStartGrid(false);
+      else if (session && (launch !== "pits" || !session.startFromPits())) session.car.resetToStartGrid(false);
       setLaunchHint(true);
     },
     [session, startSession]
@@ -1676,14 +1678,14 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
     setPhase("wizard");
   }, [settingsOpen, setPhase]);
 
-  /** Title "Drive" / "Race AI": the first time through, the setup comes first */
+  /** Runs first-time setup before leaving the title menu. */
   const handleTitleStart = useCallback(
-    (race: boolean) => {
+    (launch: DriveLaunch) => {
       if (onboarded) {
-        startDriving(race);
+        startDriving(launch);
         return;
       }
-      pendingRaceRef.current = race;
+      pendingLaunchRef.current = launch;
       wizardReturnRef.current = "title";
       setWizardMode("first-run");
       setPhase("wizard");
@@ -1700,7 +1702,7 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
     if (wizardMode === "first-run") {
       saveOnboarded();
       setOnboarded(true);
-      startDriving(pendingRaceRef.current);
+      startDriving(pendingLaunchRef.current);
     } else {
       leaveWizard();
     }
@@ -2865,8 +2867,10 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
           // Back where the player was when a race entry or a room moved the game to another circuit (the scene reloads)
           initialPanel={titleInitialPanel ?? (inScheduledRace || inviteRoom || (roomLobby && !isMpHost) ? "multiplayer" : null)}
           firstRun={!onboarded}
-          onDrive={() => handleTitleStart(false)}
-          onRaceAi={() => handleTitleStart(true)}
+          onDrive={() => handleTitleStart("grid")}
+          onDriveFromPits={trackId === "the_spec_circuit" && track.pitLane?.realBoxes && session?.car.driveInPitLane
+            ? () => handleTitleStart("pits") : undefined}
+          onRaceAi={() => handleTitleStart("race")}
           onControls={() => openSettings("title")}
           onOpenSettings={(category?: SettingsCategory) => openSettings("title", category)}
           onOpenCareer={career.openScreen}

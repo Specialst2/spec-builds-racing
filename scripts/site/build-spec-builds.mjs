@@ -45,7 +45,7 @@ const files = [
   ...(await readdir("out")).filter((name) => name.startsWith("__next.") && name.endsWith(".txt")),
 ];
 const expansion = JSON.parse(await readFile("src/lib/spec-builds/expansion.json", "utf8"));
-const circuits = ["kuwait_motor_town", "rwanda_official", "rwanda_official_short", ...expansion.tracks];
+const circuits = ["kuwait_motor_town", "the_spec_circuit", "rwanda_official", "rwanda_official_short", ...expansion.tracks];
 for (const file of [...files, ...circuits.map((id) => "tracks/" + id)]) await copy(join("out", file), file);
 run("scripts/cars/compress-car-glb.mjs", [join(stage,"cars/f12026/model/f12026.glb")]);
 run("scripts/spec-builds/compact-models.mjs", [stage]);
@@ -75,7 +75,8 @@ if (localFriends) {
   const sourcePaths = [
     "src", "scripts", "cloudflare", "docs/friends", "docs/friends-circuits.md", "docs/car-roster.md",
     ".gitignore", "next.config.ts", "tsconfig.json", "package.json", "package-lock.json", "postcss.config.mjs",
-    "public/sw.js", "public/tracks/kuwait_motor_town/scenery/grandstand.glb", "docs/kmt-performance",
+    "public/sw.js", "public/tracks/kuwait_motor_town/scenery/grandstand.glb", "public/tracks/the_spec_circuit",
+    "docs/kmt-performance", "docs/the-spec-circuit",
     "wrangler.friends-local.jsonc", "README.md", "LICENSE", "CREDITS.md", "THIRD_PARTY_NOTICES.md", "TRADEMARK.md",
     // This HTTP receipt contains the hash of the finished archive.
     ":(exclude)docs/friends/evidence/local-http.json",

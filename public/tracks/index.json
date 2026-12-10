@@ -46,6 +46,27 @@
     }
   },
   {
+    "id": "the_spec_circuit",
+    "name": "The Spec Circuit",
+    "layout": "Grand Prix circuit",
+    "country": "Portugal",
+    "city": "Beltein",
+    "lengthM": 5400,
+    "turns": 10,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/the_spec_circuit/track_data.json",
+    "type": "permanent",
+    "quality": "original",
+    "defaultTimeOfDay": "afternoon",
+    "credit": {
+      "title": "The Spec Circuit",
+      "author": "Spec Builds",
+      "url": "/tracks/the_spec_circuit/NOTICE.txt",
+      "license": "Original project artwork",
+      "licenseUrl": "/tracks/the_spec_circuit/NOTICE.txt"
+    }
+  },
+  {
     "id": "chang",
     "name": "Chang International Circuit",
     "layout": "Grand Prix layout",
