@@ -19,6 +19,10 @@ use and share-alike. Names and marks belong to their respective owners.
 https://creativecommons.org/licenses/by-nc-sa/4.0/
 https://creativecommons.org/licenses/by/4.0/
 
+Spec Builds resized textures for the compact model and generated livery
+previews. The compact model, paint templates and rendered images retain
+CC BY-NC-SA 4.0. The port is by LibreCorsa (https://librecorsa.org).
+
 Source of the port used here
 https://librecorsa.org/cars/amg-gt3-evo/model/amg-gt3-evo.glb
 SHA-256 d9ebd1a88ac872d23c6f65410f85a56c31ad448ae4d0e06dcf3cacf8881e47ac

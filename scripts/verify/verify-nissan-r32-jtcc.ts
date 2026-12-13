@@ -6,7 +6,7 @@
  *
  * At rest, the engine and its turbos, the aero against speed, straight line, braking and cornering on flat ground, the
  * four-wheel drive (the torque split held at speed, the fronts picking up drive as the rears spin, no fight between
- * the axles), the shifts, the driver aids through the simulator adapter, then autopilot laps of Rwanda against the GT3's.
+ * the axles), the shifts, the driver aids through the simulator adapter, then autopilot laps of Kuwait against the GT3's.
  * The ranges are what the mod's data gives in Assetto Corsa terms, not tuned to these numbers.
  */
 import { SIM_REALISM_FLAGS } from '../../src/lib/sim/sim-realism';
@@ -449,10 +449,10 @@ console.log('\n== Down-shift');
   check('The box takes a down-shift that lands 50 rpm over the limiter and refuses one 300 over', taken && refused, `50 over: ${taken ? 'taken' : 'refused'}, 300 over: ${refused ? 'refused' : 'taken'}`);
 }
 
-console.log('\n== Autopilot round Rwanda against the GT3');
+console.log('\n== Autopilot round Kuwait against the GT3');
 {
   const track = getActiveTrackData();
-  const root = loadGlbGeometry('public/tracks/rwanda_official/rwanda_official.glb');
+  const root = loadGlbGeometry('public/tracks/kuwait_motor_town/kuwait_motor_town.glb');
   const lap = (sim: F12026CarSim) => {
     sim.resetToStartGrid(true);
     sim.aiAutopilot = true;

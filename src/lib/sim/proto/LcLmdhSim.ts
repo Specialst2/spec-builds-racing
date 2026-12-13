@@ -30,7 +30,7 @@ const tyreRadius = (axle: 'front' | 'rear') => C.tyreCompounds[C.compoundSlots.s
 
 /**
  * The car's planning model for its lap-time line, braking zones, braking urgency and HUD target speed, at ρ 1.07
- * (Rwanda's air, as the other closed-wheel cars' plans are): downforce 2.25 v² (CL·A ≈ 4.2 m² over the speeds a lap
+ * (thin air at altitude, as the other closed-wheel cars' plans are): downforce 2.25 v² (CL·A ≈ 4.2 m² over the speeds a lap
  * uses), drag 0.588 v² (CD·A 1.10 m²), 55.5 % of the downforce on the rear axle. It corners on μ 1.42 and brakes on
  * μ 1.21, under what `scripts/ai/measure-ggv.ts` measures (1.66 g at 54 km/h and 3.66 g at 306 in corners, 1.73 and
  * 3.37 g on the brakes): with the drag the plan adds to its braking, 3.36 g at 306 km/h and 2.9 g at 270 against the

@@ -1,12 +1,12 @@
 /**
  * Generates 2048x2048 livery painting templates, transparent line overlays, and 640px doc previews
- * for atlas-projected cars (`lc26`, `lc25`, `amg-gt3`, `bmw-m4-gt3`, `lc-lmdh`) using the exact
+ * for atlas-projected cars (`lc26`, `lc25`, `amg-gt3`, `lc-lmdh`) using the exact
  * shared projection math from `src/lib/render/livery-projection.ts`.
  *
  * Usage:
  *   npx tsx scripts/cars/build-livery-templates.ts
  *   npx tsx scripts/cars/build-livery-templates.ts lc26 lc25
- *   npx tsx scripts/cars/build-livery-templates.ts --models /path/to/public/cars amg-gt3 bmw-m4-gt3 lc-lmdh
+ *   npx tsx scripts/cars/build-livery-templates.ts --models /path/to/public/cars amg-gt3 lc-lmdh
  */
 import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -43,7 +43,7 @@ const LABEL_PAINT_MARGIN_PX = 8;
 const CLAMP_EDGE_EPS = 1e-3;
 const CLAMP_EDGE_STRIP_PX = 12;
 
-type TemplateCarId = "lc26" | "lc25" | "amg-gt3" | "bmw-m4-gt3" | "lc-lmdh";
+type TemplateCarId = "lc26" | "lc25" | "amg-gt3" | "lc-lmdh";
 type AnyPanelId = F1PanelId | PortedPanelId;
 
 interface BaseTarget {
@@ -61,7 +61,7 @@ interface F1TemplateTarget extends BaseTarget {
 
 interface PortedTemplateTarget extends BaseTarget {
   readonly kind: "ported";
-  readonly id: "amg-gt3" | "bmw-m4-gt3" | "lc-lmdh";
+  readonly id: "amg-gt3" | "lc-lmdh";
   readonly profile: PortedProjectionProfile;
 }
 
@@ -88,13 +88,6 @@ const TARGETS: readonly CarTemplateTarget[] = [
     title: "Mercedes-AMG GT3 Evo",
     glbRelPath: "amg-gt3-evo/model/amg-gt3-evo.glb",
     profile: PROCEDURAL_BODY_PROFILES["amg-gt3"],
-  },
-  {
-    kind: "ported",
-    id: "bmw-m4-gt3",
-    title: "BMW M4 GT3 Evo",
-    glbRelPath: "bmw-m4-gt3/model/bmw-m4-gt3.glb",
-    profile: PROCEDURAL_BODY_PROFILES["bmw-m4-gt3"],
   },
   {
     kind: "ported",
@@ -1620,7 +1613,7 @@ function buildPortedVectorLayers(
           minCoverage: 0.9,
         });
       } else {
-        // GT3 coupes (`amg-gt3`, `bmw-m4-gt3`)
+        // GT3 coupes (`amg-gt3`)
         const hoodZ = target.id === "amg-gt3" ? 1.15 : 1.5;
         const roofZ = target.id === "amg-gt3" ? -0.3 : -0.25;
         const wingZ = target.id === "amg-gt3" ? -2.10 : -2.35;

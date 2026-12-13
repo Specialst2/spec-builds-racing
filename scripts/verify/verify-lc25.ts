@@ -4,7 +4,7 @@
  *  2. 2025 ERS + MGU-H physics (100 km/h launch lockout, MGU-H anti-lag, direct H->K bypass past 4 MJ, H->ES past 2 MJ)
  *  3. Rest stability, gearbox shift plateau, 3-phase diff, rear-only DRS, aero packages, braking, ride heights, FFB headroom & cornering stability
  *  4. Multi-lap thermal/brake/pressure/wear balance & Nuzzi rain-tyre water-clearing + thermal windows
- *  5. AI flying laps on RISE Motordrome (repo) + 2025 OpenF1 Spielberg / Monaco telemetry checks (when track files exist locally)
+ *  5. AI flying laps on Kuwait Motor Town (repo) + 2025 OpenF1 Spielberg / Monaco telemetry checks (when track files exist locally)
  *  6. 3D model (`public/cars/lc25/model/lc25.glb`) rig, DRS hinge, tyre, steering wheel and size invariants
  *
  * Run: npx tsx scripts/verify/verify-lc25.ts
@@ -419,13 +419,14 @@ console.log('\n3. Rest Stability, Rear-Only DRS, Braking & Cornering Envelope');
 
 console.log('\n4. Multi-Lap Thermal/Brake/Pressure Balance & Nuzzi Rain Tyres');
 {
-  // Multi-lap full-pace RISE Motordrome stint: tyre core window, rear brake disc band, hot pressures, wear, zero blistering
-  const rise = getActiveTrackData(1200);
-  const ai = aiTrackFor(rise);
+  // Multi-lap full-pace Istanbul Park stint: tyre core window, rear brake disc band, hot pressures, wear, zero blistering
+  setActiveTrack('sb_istanbul_park', JSON.parse(readFileSync('public/tracks/sb_istanbul_park/track_data.json', 'utf8')) as RawTrackJson);
+  const circuit = getActiveTrackData(1200);
+  const ai = aiTrackFor(circuit);
   const offsets = new Float64Array(ai.n);
-  for (let i = 0; i < ai.n; i++) offsets[i] = aiLineOffsetM(rise.getSampleAtDistance(i * ai.ds), 'f1');
+  for (let i = 0; i < ai.n; i++) offsets[i] = aiLineOffsetM(circuit.getSampleAtDistance(i * ai.ds), 'f1');
   const plan = makeDrivePlan(ai, offsets, carLimitsFor('lc25', 0.96));
-  const stint = createLc25Sim(rise);
+  const stint = createLc25Sim(circuit);
   stint.assistPreset = 'pro';
   stint.tireCompound = 'soft';
   stint.resetToStartGrid(true);
@@ -448,7 +449,7 @@ console.log('\n4. Multi-Lap Thermal/Brake/Pressure Balance & Nuzzi Rain Tyres');
       for (const wh of w) maxBlister = Math.max(maxBlister, wh.blisterLevel);
       samples++;
     }
-    if (stint.sMeters < prevS - rise.totalLengthM / 2) {
+    if (stint.sMeters < prevS - circuit.totalLengthM / 2) {
       const meanWear = stint.vehicle.wheels.reduce((a, w) => a + w.wear, 0) / 4;
       if (lap === 3) wearLap3 = (meanWear - wearPrev) * 100;
       wearPrev = meanWear;
@@ -463,12 +464,12 @@ console.log('\n4. Multi-Lap Thermal/Brake/Pressure Balance & Nuzzi Rain Tyres');
   const psiF = sumPsiF / Math.max(1, samples);
   const psiR = sumPsiR / Math.max(1, samples);
   check(
-    '3-lap RISE stint: tyre core in 82–104 °C, 0 blistering, realistic Soft wear',
+    '3-lap Istanbul Park stint: tyre core in 82–104 °C, 0 blistering, realistic Soft wear',
     coreF >= 82 && coreF <= 104 && coreR >= 82 && coreR <= 104 && maxBlister < 0.05 && wearLap3 >= 2.5 && wearLap3 <= 5.5 && minRh >= 6.0,
     `core=${coreF.toFixed(1)}/${coreR.toFixed(1)}°C, bls=${maxBlister.toFixed(2)}, wear=${wearLap3.toFixed(2)}%/lap, minRH=${minRh.toFixed(1)}mm`
   );
   check(
-    '3-lap RISE stint: carbon discs 420–680 °C & hot pressures within ±1.5 psi of 23.5/21.0',
+    '3-lap Istanbul Park stint: carbon discs 420–680 °C & hot pressures within ±1.5 psi of 23.5/21.0',
     discF >= 420 && discF <= 680 && discR >= 420 && discR <= 680 && Math.abs(psiF - 23.5) <= 1.5 && Math.abs(psiR - 21.0) <= 1.5,
     `disc=${discF.toFixed(0)}/${discR.toFixed(0)}°C, P=${psiF.toFixed(2)}/${psiR.toFixed(2)} psi`
   );
@@ -508,7 +509,7 @@ console.log('\n4. Multi-Lap Thermal/Brake/Pressure Balance & Nuzzi Rain Tyres');
 
   // Nuzzi rain-tyre thermal split: Inter overheats on dry tarmac vs cools into 70–82 °C window on wet; Wet holds window in flood
   const rainStintTemp = (cmp: 'intermediate' | 'wet', waterMm: number) => {
-    const s = createLc25Sim(rise);
+    const s = createLc25Sim(circuit);
     s.assistPreset = 'pro';
     s.tireCompound = cmp;
     s.setWeatherSample({ waterMm, wetness: waterMm > 0 ? 1 : 0, ambientC: 20 } as never);
@@ -523,7 +524,7 @@ console.log('\n4. Multi-Lap Thermal/Brake/Pressure Balance & Nuzzi Rain Tyres');
         sumCore += s.vehicle.wheels.reduce((a, w) => a + w.coreTempC, 0) / 4;
         cnt++;
       }
-      if (s.sMeters < ps - rise.totalLengthM / 2) lapCount++;
+      if (s.sMeters < ps - circuit.totalLengthM / 2) lapCount++;
       ps = s.sMeters;
     }
     return { lapCount, surf: sumSurf / Math.max(1, cnt), core: sumCore / Math.max(1, cnt) };
@@ -554,8 +555,9 @@ console.log('\n5. AI Flying Laps & 2025 OpenF1 Circuit Benchmarks');
     );
   };
 
-  // Always available in repo: RISE Motordrome
-  runCircuit('RISE Motordrome (repo)', getActiveTrackData(), 82, 115);
+  // Always available in repo: Kuwait Motor Town
+  setActiveTrack('kuwait_motor_town');
+  runCircuit('Kuwait Motor Town (repo)', getActiveTrackData(), 82, 115);
 
   // Locally available hosted tracks (Spielberg & Monaco 2025 OpenF1 benchmarks)
   const loadHostedTrack = (id: string): BuiltTrackData | null => {

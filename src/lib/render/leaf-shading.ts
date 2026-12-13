@@ -2,15 +2,15 @@ import * as THREE from "three";
 import { patchShader } from "./shader-patch";
 
 /**
- * Leaf cards (Rwanda's instanced foliage, scenery-instances.ts, and the converted circuits' alpha-tested
+ * Leaf cards (the instanced foliage, scenery-instances.ts, and the converted circuits' alpha-tested
  * double-sided cards, scan-materials.ts), three fixes in their shader:
  *  - Alpha-tested leaves thin out with distance: each smaller mip level averages the cut-outs' alpha down, until it
  *    falls under the alpha test and the crown disappears. Scaling the alpha up by the mip level the pixel samples
  *    keeps the leaf coverage at a distance (the canopy reads as a canopy from the helicopter camera); close up it is
  *    unchanged.
  *  - A card seen from behind keeps its own normal rather than having it flipped to face the camera, so the crown
- *    shades as one volume. Rwanda's cards are baked towards the crown's outward normal (scripts/tracks/rwanda-official/
- *    foliage.mjs); the converted circuits' trees carry upward normals on upright crossed cards, and many draw each
+ *    shades as one volume. Cards can use the crown's outward normals.
+ *    The converted circuits' trees carry upward normals on upright crossed cards, and many draw each
  *    card twice, back to back. Flipped, every card was lit on one side and dark on the other, and the two copies of a
  *    card fought over the depth buffer in light and dark blocks that changed with the smallest camera move.
  *  - Leaves are matte. With the sun low ahead the crowns' upward normals sit at the grazing angle where the standard

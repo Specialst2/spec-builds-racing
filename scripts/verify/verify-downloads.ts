@@ -54,7 +54,7 @@ check(
   `${DESKTOP_RELEASE.tag}, ${ANDROID_RELEASE.tag}`,
 );
 check(
-  "Desktop files are named as launcher/build.mjs makes them",
+  "Desktop downloads match the upstream LibreCorsa archive names",
   JSON.stringify(PLATFORM_DOWNLOADS.filter((p) => p.release === DESKTOP_RELEASE).flatMap((p) => p.artifacts.map((a) => a.file))) ===
     JSON.stringify(["win-x64.zip", "mac-arm64.dmg", "mac-x64.dmg", "linux-x64.tar.gz"].map((f) => `LibreCorsa-${DESKTOP_RELEASE.version}-${f}`)),
 );

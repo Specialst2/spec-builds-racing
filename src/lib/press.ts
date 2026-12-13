@@ -247,44 +247,14 @@ export const DISCUSSIONS: DiscussionItem[] = [
   },
 ];
 
-/**
- * The press kit's screenshots, in the order the press page shows them: full size (2560 × 1440) in
- * public/press/screenshots/. After changing this list or a picture, `npm run press-kit` remakes the page's thumbnails
- * and the press kit ZIP.
- */
-export const PRESS_SCREENSHOTS: { file: string; alt: string }[] = [
-  { file: "monaco-hairpin.jpg", alt: "The field through the hairpin at Monaco" },
-  { file: "rise-side-by-side.jpg", alt: "Side by side through a corner at RISE Motordrome, Rwanda" },
-  { file: "rise-aerial.jpg", alt: "The field through the esses at RISE Motordrome, from above" },
-  { file: "suzuka-ferris-wheel.jpg", alt: "Suzuka, with the Ferris wheel behind" },
-  { file: "rise-onboard.jpg", alt: "Onboard in a race at RISE Motordrome, with the race HUD" },
-  { file: "title-menu.jpg", alt: "The title menu" },
-  { file: "silverstone-rain.jpg", alt: "Three cars through a wet corner at Silverstone" },
-  { file: "suzuka-kerb.jpg", alt: "Riding the kerb at Suzuka" },
-  { file: "monaco-harbour.jpg", alt: "The field along the harbour at Monaco, from above" },
-  { file: "rise-grandstand.jpg", alt: "Three cars below the grandstand at RISE Motordrome" },
-];
-
-/** The press kit download: every screenshot plus the logos (made by `npm run press-kit`) */
-export const PRESS_KIT_ZIP = "/press/librecorsa-press-kit.zip";
-
-/**
- * RISE Motordrome's own kit: Cycles renders of the Blender model the game's circuit is built from, in public/press/rise/.
- * `npm run press-kit` makes their thumbnails and the ZIP too.
- */
-export const RISE_RENDERS: { file: string; alt: string; size: string }[] = [
-  { file: "rise-main-straight.jpg", alt: "The field down the main straight", size: "2560 × 1440" },
-  { file: "rise-close-up.jpg", alt: "The 2026 prototype in Visit Rwanda colours on the grid", size: "2560 × 1440" },
-  { file: "rise-gt3-bowl.jpg", alt: "Two GT3 cars through The Bowl", size: "2560 × 1440" },
-  { file: "rise-esses.jpg", alt: "Open-wheelers through the Kidogo Esses", size: "2560 × 1440" },
-  { file: "rise-layout.jpg", alt: "The whole circuit from above", size: "2560 × 1440" },
-  { file: "rise-aerial.jpg", alt: "The circuit and Lake Kidogo from the air", size: "3072 × 2048" },
-];
-
-export const RISE_PRESS_KIT_ZIP = "/press/rise/rise-motordrome-press-kit.zip";
-
-/** The official design render the aerial is set up to match, shown beside it on the press page (not in the ZIP) */
-export const RISE_OFFICIAL_RENDER = "/press/rise/official-render.jpg";
+/** All files in the fork’s press kit come from its licensed, playable edition. */
+export const PRESS_KIT_ZIP = "/press/spec-builds-press-kit.zip";
+export const PRESS_ASSETS = [
+  "spec-builds/mark.svg",
+  "spec-builds/icon-512.png",
+  "tracks/kuwait_motor_town/hero-1600.webp",
+  "tracks/kuwait_motor_town/NOTICE.txt",
+] as const;
 
 const newestFirst =<T extends { date: string }>(items: T[]) => [...items].sort((a, b) => b.date.localeCompare(a.date));
 

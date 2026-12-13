@@ -8,6 +8,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import * as THREE from "three";
 import { CARS, carById, carsInClass, isCarId, type CarId } from "../../src/lib/cars/car-registry";
+import catalogue from "../../src/lib/spec-builds/expansion.json";
 import { HOSTED_CONTENT } from "../../src/lib/hosted-content";
 import { BMW_M4_GT3_SOUND } from "../../src/lib/sim/CarAudio";
 import { AMG_GT3_SOUND } from "../../src/lib/sim/gt3/AmgGt3Sim";
@@ -80,7 +81,7 @@ const MAX_GLB_BYTES = 15 * 1024 * 1024;
 console.log("\n=== 1. Car Registry & Credits ===");
 {
   const gt3Cars = carsInClass("gt3");
-  const expectedIds = HOSTED_CONTENT ? ["amg-gt3", "bmw-m4-gt3"] : ["amg-gt3"];
+  const expectedIds = ["amg-gt3", ...(HOSTED_CONTENT ? ["bmw-m4-gt3"] : []), ...catalogue.cars];
   check(
     "GT3 class lists the cars available in this build, in registry order",
     gt3Cars.map((c) => c.id).join(",") === expectedIds.join(","),
@@ -114,7 +115,7 @@ console.log("\n=== 1. Car Registry & Credits ===");
       credits.includes(`"${spec.creditTitle}"`) &&
         credits.includes(spec.creditAuthor) &&
         credits.includes(spec.creditUrl) &&
-        credits.includes("http://creativecommons.org/licenses/by-nc-sa/4.0/")
+        /https?:\/\/creativecommons\.org\/licenses\/by-nc-sa\/4\.0\//.test(credits)
     );
   }
 
@@ -344,7 +345,7 @@ for (const spec of PORTED_GT3_SPEC) {
 
 // The wheels stay on the road (neither sunk nor floating) while the AMG GT3 model drives them
 {
-  console.log(`\n=== 3. Wheels on the road while driving (AMG GT3 model, RISE Motordrome colliders) ===`);
+  console.log(`\n=== 3. Wheels on the road while driving (AMG GT3 model, Kuwait Motor Town colliders) ===`);
   const track = getActiveTrackData(1200);
   const trackRoot = loadGlbGeometry(resolve(process.cwd(), `public${track.meshUrl}`));
   const ground = trackColliders(trackRoot).ground;

@@ -48,7 +48,7 @@ export const GGV_TABLES: Record<VehicleModelId, GgvTable> = {
     latG: [1.789, 2.072, 2.412, 2.913, 3.455, 4.036, 4.499, 4.655],
     brakeG: [1.977, 2.133, 2.447, 2.898, 3.481, 3.946, 4.397, 4.819],
     accelG: [1.12, 1.22, 1.35, 1.16, 0.86, 0.58, 0.3, 0.03],
-    // Rwanda's banked dip at s ≈ 640 m (g̃ ≈ 2.1 g at 262 km/h): front tyres saturated at ~4.5 g, barely above the
+    // a banked dip at s ≈ 640 m (g̃ ≈ 2.1 g at 262 km/h): front tyres saturated at ~4.5 g, barely above the
     // flat-road limit; the ride height lost to the load costs the floor most of what the load adds
     compressionGain: 0.15,
     lockKappa: Math.tan((270 / 14) * (Math.PI / 180)) / 3.4,

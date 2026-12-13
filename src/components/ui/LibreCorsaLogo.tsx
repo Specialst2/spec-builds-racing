@@ -1,9 +1,8 @@
 import type { FC } from "react";
 import { withBasePath } from "@/lib/base-path";
 import { SITE_NAME } from "@/lib/site";
-import type { LogoTone } from "./logo/geometry";
 
-export type { LogoTone };
+export type LogoTone = "on-dark" | "on-light" | "mono";
 
 export interface LibreCorsaLogoProps {
   variant?: "full" | "compact" | "mark";

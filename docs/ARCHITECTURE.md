@@ -8,7 +8,7 @@ A map of the repository for anyone who wants to change the code: where each part
 - **`/play` is the game.** `TrackGate` loads the circuit, `LibreCorsaSimulator` is the React shell (menus, settings, HUD), and `DriveSession` owns the renderer, the scene, the player's car and the frame loop.
 - **The physics runs in a Web Worker by default**, at 500 Hz in fixed 2 ms steps. The page draws with Three.js and sends the inputs.
 - **The online side is optional.** A Cloudflare Worker (`cloudflare/`) serves rooms, races, lap boards, accounts and the usage counter. Without it the game still has peer-to-peer rooms and local lap times.
-- **Most cars and circuits aren't in git.** A clone has RISE Motordrome and the LC26 and LC25 Prototypes. Everything else is served from R2 on librecorsa.org.
+- **Bundled content** is listed in `src/lib/hosted-content.ts` and `src/lib/spec-builds/expansion.json`. The packaged game uses local assets.
 
 ## Where things are
 
@@ -66,9 +66,9 @@ The active circuit is a module-level global (`src/lib/track-data.ts`). That's wh
 ## Circuits and their data
 
 - **`public/tracks/index.json`** lists every circuit: id, layout, length, credit, kind and where its data is.
-- **`public/tracks/<id>/track_data.json`** holds the circuit's metadata, DRS zones, cameras, turns, sectors, grid, pit lane, limits and a sample every few metres along the lap, with the racing lines. RISE Motordrome's short layout is the reference schema, read by `src/lib/track-data.ts`.
+- **`public/tracks/<id>/track_data.json`** holds the circuit's metadata, DRS zones, cameras, turns, sectors, grid, pit lane, limits and a sample every few metres along the lap, with the racing lines. Kuwait Motor Town is the reference schema, read by `src/lib/track-data.ts`.
 - **`src/lib/track-registry.ts`** lists the circuits and loads one. `src/lib/hosted-content.ts` decides which a build shows: everything with `NEXT_PUBLIC_HOSTED_CONTENT=1`, only what's in the repository without it.
-- **Converters** in `scripts/tracks/`: `port_ac_track.py` for Assetto Corsa mods and `build_blender_track.py` for a circuit modelled in Blender. Both write the GLB and `track_data.json` and optimise the racing lines. `scripts/tracks/rwanda-official/` builds RISE Motordrome itself. See [Porting circuits](PORTING-TRACKS.md).
+- **Converters** in `scripts/tracks/`: `port_ac_track.py` for Assetto Corsa mods and `build_blender_track.py` for a circuit modelled in Blender. Both write the GLB and `track_data.json` and optimise the racing lines. See [Porting circuits](PORTING-TRACKS.md).
 
 ## Rendering
 

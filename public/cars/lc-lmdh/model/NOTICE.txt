@@ -9,6 +9,10 @@ repainted the body, simplified the meshes and rigged the steering and
 wheels. The playable car is called LC-LMDH. Spec Builds distributes
 this adaptation and its rendered thumbnails under CC BY 4.0.
 
+Spec Builds resized textures for the compact model and generated livery
+previews. The compact model, paint templates and rendered images retain
+CC BY 4.0. The port is by LibreCorsa (https://librecorsa.org).
+
 Source of the port used here
 https://librecorsa.org/cars/lc-lmdh/model/lc-lmdh.glb
 SHA-256 c755092796b7308f6d6dfd7ff112d985237baacf45765a7081722e90b596091d

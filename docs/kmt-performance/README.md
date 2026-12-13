@@ -1,10 +1,10 @@
-# Spec Builds performance on Kuwait and RISE
+# Spec Builds performance at Kuwait Motor Town
 
-30 November 2026 · Local friends edition · Three.js r187
+30 November 2026 · Local friends edition · Three.js r187 · Historical extract
 
 ## Driving measurements
 
-The M5 MacBook Pro had 24 GB of physical memory and ran macOS 27.2.1, native ARM64 Node 26.13 and Chrome 158.0.8127.88. The two reference builds were an untouched upstream checkout at `e2430c3` and an archived copy of the customized friends edition before this work at working-tree base `fa33fe4`. Kuwait exists only in the fork. RISE and the LC26 provide the common comparison against stock LibreCorsa. [Per-run measurements and build identifiers](results.json)
+The M5 MacBook Pro had 24 GB of physical memory and ran macOS 27.2.1, native ARM64 Node 26.13 and Chrome 158.0.8127.88. This extract compares the archived friends edition at working-tree base `fa33fe4` with later builds of the fork. Kuwait Motor Town is specific to Spec Builds Racing. The source was based on [LibreCorsa](https://librecorsa.org) revision `e2430c3`. [Per-run measurements and build identifiers](results.json)
 
 | Circuit and build | Profile and drawing buffer | Average / 1% low FPS | Median draws | Sampled GPU p50 | Cold / warm ready | Sampled peak JS heap |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -13,13 +13,8 @@ The M5 MacBook Pro had 24 GB of physical memory and ran macOS 27.2.1, native ARM
 | Kuwait, fork before | Low, 1280 × 720, cap 30 | 30.0 / 29.9 | 328 | 7.20 ms | 951 / 680 ms | 139 MiB |
 | Kuwait, fork after | Low, 1280 × 720, cap 30 | 30.0 / 29.9 | 328 | 7.46 ms | 883 / 607 ms | 140 MiB |
 | Kuwait, fork after | Chromebook, 1280 × 720, cap 30 | 30.0 / 29.9 | 289 | 6.35 ms | 1220 / 958 ms | 139 MiB |
-| RISE, stock upstream | Low, 1280 × 720, cap 30 | 30.0 / 29.9 | 199 | 5.98 ms | 1229 / 919 ms | 269 MiB |
-| RISE, optimized fork | Low, 1280 × 720, cap 30 | 30.0 / 29.9 | 199 | 6.42 ms | 1168 / 923 ms | 240 MiB |
-| RISE, optimized fork | Chromebook, 1280 × 720, cap 30 | 30.0 / 29.9 | 186 | 6.23 ms | 1491 / 1266 ms | 239 MiB |
 
 **Kuwait.** Each 31-second driving sample used six LC26-class cars, the same circuit and starting sequence. The final 720p comparison brought median draws down 11.9% and sampled median GPU time down 14.9% when switching from current Low to Chromebook. It added 337 ms to cold ready and 351 ms to warm ready. The gentle loading path schedules smaller batches. A repeat on the subsequent build measured 329 → 287 draws, 6.35 → 5.55 ms of GPU time, and 932 → 1276 ms cold ready. Warm ready went from 607 to 1031 ms. Across both pairs, the Chromebook profile cut sampled GPU work by 12.5–14.9% and added about a third of a second to cold startup. High delivered the same FPS and its GPU sample was slightly slower in the matched pair. A follow-up High drive measured 60.0 / 59.5 FPS, 534 median draws and a 10.36 ms GPU median. Repeat High runs varied, including one 43.7 FPS baseline run. A universal High-preset speedup would need stronger evidence. Renderer-main task duty measured 24.1% before and 23.6% after on High. On the optimized build, Low measured 18.0% and Chromebook 17.0%. High ended with 875 live WebGL buffer handles versus 919 before. Handle counts do not measure their byte sizes.
-
-**RISE.** The solo LC26 reached 281 km/h in each configuration. Same-origin encoded resource bodies totalled 29.34 MB in stock Low, 24.64 MB in fork Low and 20.83 MB in the compact profile. The pre-existing friends-edition compression of the LC26 accounts for much of the stock-to-fork difference at identical Low settings. The current compact tier accounts for the additional 3.81 MB. The RISE samples were taken after the compact assets landed and before the final Kuwait seat asset was packaged. A peak JS heap observation covers the page's JS heap only. GPU time on RISE was similar and stock Low had the lowest median.
 
 **Sustained Kuwait race.** A separate 180-second run used Chromebook at 1280 × 720, automatic scaling on, native GPU-blocklist behaviour and no live overlay. It averaged 29.97 FPS, with a 27.12 FPS 1% low, a 33.4 ms p95 interval and three intervals over 50 ms. The car reached 316 km/h. The governor held its initial resolution for all recorded rows. The highest one-second heap sample was 143 MiB and the ending sample was 116 MiB.
 
@@ -45,9 +40,9 @@ Chrome reported GPU timers and heap bytes on the M5. WebKit left those fields em
 | Scene rendering | Kuwait's 6,936 seat shells now use one instanced draw per spatial section, four batches in total. The previous model used 16. Every seat centre and linear RGB value matched. The largest difference across transformed vertices or normals was below 0.00000004. The file fell from 215,404 to 172,096 bytes. The pit building, canopy and four-colour risers stay visible. |
 | Scenery and lighting | Only identified decorative Kuwait fixtures receive extra distance culling. The renderer checks their world-space bounds eight times a second with hysteresis. VR restores their full visibility. Reduced scenery uses one quarter of the full instance count and brings existing tile LOD transitions closer. Core track geometry, signs, timing signals, barriers and remote cars retain their existing visibility rules. |
 | Effects | The economy profiles select the simpler sky, stagger shader warm-up and texture uploads, omit live reflection probes, MSAA, sun shadows and bloom, and retain tone mapping and weather cues. Reduced mirrors target 20 updates per second, independent of wheel and network updates. A separate particle budget controls smoke and spray. Capable hardware keeps the existing lighting and effects. |
-| Cars and circuits | The edition builder generates small-texture GLBs for Kuwait, both RISE layouts through their shared model, and all four friends-edition cars. Geometry, UVs, skinning, animations and meshopt streams are reused byte-for-byte. The compact pipeline limits imagery to 256 pixels on its longest side, with exceptions for distance boards and Kuwait's wayfinding atlas. Full-size sources and the existing KTX2 path remain available. |
+| Cars and circuits | The edition builder generates small-texture GLBs for Kuwait and all four friends-edition cars. Geometry, UVs, skinning, animations and meshopt streams are reused byte-for-byte. The compact pipeline limits imagery to 256 pixels on its longest side, with exceptions for distance boards and Kuwait's wayfinding atlas. Full-size sources and the existing KTX2 path remain available. |
 | Garage and cache | Reduced textures select a 512-square custom paint atlas and a 64-pixel preview environment. Full uses 1024 and 256 respectively. Local and remote cars use the same design data. A source model keeps one cached template variant and active rigs retain their own references. The existing service-worker asset cache admits compact models for repeat and offline visits. A Chrome session cached Kuwait and the AMG through a normal visit, went offline, reloaded the game and accelerated to 25.6 km/h. A failed compact load falls back to the normal file. |
-| Simulation | Kuwait has 94,080 collision-grid cells and none requires further subdivision. Allocating the two subdivision tables only when needed saves exactly 470,400 bytes for each resident Kuwait collider representation. Dense RISE cells still subdivide. The 2 ms vehicle timestep, tyres, contacts, racing line, timing and simulation worker use the existing algorithms. |
+| Simulation | Kuwait has 94,080 collision-grid cells and none requires further subdivision. Allocating the two subdivision tables only when needed saves exactly 470,400 bytes for each resident Kuwait collider representation. The 2 ms vehicle timestep, tyres, contacts, racing line, timing and simulation worker use the existing algorithms. |
 | Multiplayer | Local tab state still uses structured clone. Binary poses are encoded when a writable recipient exists and host relay serialization is shared across eligible recipients. An unreliable channel with 2 KiB of queued pose data waits for a fresh pose. Reliable ready, start, result and paint messages use their original channel. Interpolation, identity checks, protocol version and simulation clocks remain compatible. |
 | Frame pacing and diagnostics | Caps now include 60 and 120 alongside 30 and Full. A deterministic display-clock test caught the 60-on-90 case dropping to 45 FPS. The corrected scheduler averages 60 in that case and 120 on 144, 165 and 240 Hz synthetic clocks. Triple-screen draw order is built when the view configuration changes. Opt-in diagnostics add live timing and JSON export. |
 
@@ -58,14 +53,13 @@ File sizes below are bytes from the built friends package. Source texels count e
 | Model | Full bytes | Compact bytes | Full texels | Compact texels |
 | --- | ---: | ---: | ---: | ---: |
 | Kuwait GP | 2,798,208 | 2,508,196 | 3,391,488 | 1,818,624 |
-| RISE, shared by both layouts | 17,171,884 | 13,436,476 | 22,650,880 | 2,879,488 |
 | LC26 | 2,039,876 | 1,961,800 | 266,240 | 69,632 |
 | LC25 | 1,850,524 | 1,772,456 | 266,240 | 69,632 |
 | AMG GT3 | 7,769,232 | 6,432,308 | 11,800,704 | 2,560,128 |
 | LC-LMDH | 3,166,060 | 2,118,648 | 3,571,712 | 425,984 |
-| **Total** | **34,795,784** | **28,229,884** | **41,947,264** | **7,823,488** |
+| **Subtotal for these five models** | **17,623,900** | **14,793,408** | **19,296,384** | **4,944,000** |
 
-These six alternatives add 28.23 MB to the local package. A driver requests the variants needed for the chosen circuit and cars. Build-time generation uses the existing Sharp dependency. The packager skips local development variants before rebuilding the six declared files from the staged full-size models. Source texel count falls 81.3% across this catalogue. Actual browser memory also includes geometry, framebuffers, audio, multiple processes and the circuit collider. RISE's high-resolution KTX2 variant is a separate option on compatible GPUs.
+The five compact variants in this extract total 14.79 MB and contain 74.4% fewer source texels than their full-size counterparts. Build-time generation used Sharp. A driver requests the variants needed for the chosen circuit and cars. Browser memory also includes geometry, framebuffers, audio, multiple processes and the circuit collider.
 
 ## Hardware and player settings
 
@@ -100,7 +94,6 @@ Run the following commands in a second terminal with a local Chrome installation
 node scripts/spec-builds/benchmark.mjs http://127.0.0.1:8791 kuwait-high.json --preset=high --cap=60 --width=1440 --height=900
 node scripts/spec-builds/benchmark.mjs http://127.0.0.1:8791 retina.json --preset=ultra --cap=60 --width=1440 --height=900 --dpr=2
 node scripts/spec-builds/benchmark.mjs http://127.0.0.1:8791 kuwait-720.json --preset=chromebook --cap=30 --width=1280 --height=720
-node scripts/spec-builds/benchmark.mjs http://127.0.0.1:8791 rise.json --scenario=solo --track=rwanda_official --preset=low --cap=30 --width=1280 --height=720
 node scripts/spec-builds/benchmark.mjs http://127.0.0.1:8791 sustain.json --preset=chromebook --adaptive --cap=30 --width=1280 --height=720 --seconds=1200
 node scripts/spec-builds/verify-performance-ui.mjs http://127.0.0.1:8791 .local/first-launch
 node scripts/spec-builds/verify-performance-ui.mjs http://127.0.0.1:8791 .local/fallback --fallback
@@ -117,7 +110,7 @@ Select `--headed` to use a real display, `--dpr=2` for a high-density viewport, 
 
 ### Regression coverage
 
-Both local production package modes and the TypeScript check passed. All 207 verification suites passed in 333 seconds. The separate driver-lap suite also passed. The full run included the audio importer using a Vorbis-enabled FFmpeg isolated under the local test directory. The installed system FFmpeg lacks that optional encoder. The test runner reports individual skips for optional hosted tracks and mods absent from the checkout. The browser drives, WebKit and Chrome garage checks and cross-profile room exercise the packaged content listed above. On this checkout, the following command reuses the exact offline importer environment. On another development machine, `uv` and an FFmpeg build listing `libvorbis` under `ffmpeg -encoders` enable the same sound-bank check.
+In the original November test run, both local production package modes and the TypeScript check passed. All 207 verification suites in that build passed in 333 seconds. The full run included the audio importer using a Vorbis-enabled FFmpeg isolated under the local test directory. The installed system FFmpeg lacks that optional encoder. The test runner reports individual skips for optional hosted tracks and mods absent from the checkout. The browser drives, WebKit and Chrome garage checks and cross-profile room exercise the packaged content listed above. On this checkout, the following command reuses the exact offline importer environment. On another development machine, `uv` and an FFmpeg build listing `libvorbis` under `ffmpeg -encoders` enable the same sound-bank check.
 
 ```sh
 env PATH="$PWD/.local/kmt-verify-audio/bin:$PWD/.local/friends-verify-tools/bin:$PATH" \
@@ -128,13 +121,13 @@ env PATH="$PWD/.local/kmt-verify-audio/bin:$PWD/.local/friends-verify-tools/bin:
 
 1. Open the prepared build from an approved private HTTPS origin in normal Chrome or Edge. A developer can make the host available over an existing private connection. Localhost on the developer Mac is reachable only on that Mac. Chromebook players need a browser and keyboard. The procedure requires no developer mode, administrative access or local toolchain.
 2. Open `/play?track=kuwait_motor_town&car=lc26&perf=overlay`. Select the recommended profile, reload and confirm the reported drawing-buffer size. Record the actual GPU and whether the browser reports hardware acceleration. Keep power mode and browser zoom consistent.
-3. Drive with W/S and A/D or the arrow keys. Test steering, braking, pit entry, distance boards and mirrors among a six-car field. Repeat on RISE, then open and close each of the four garage previews. Repeat the circuit switch in the same tab. Run the last race for at least 20 minutes.
+3. Drive with W/S and A/D or the arrow keys. Test steering, braking, pit entry, distance boards and mirrors among a six-car field. Repeat on a second circuit, then open and close the garage previews. Repeat the circuit switch in the same tab. Run the last race for at least 20 minutes.
 4. On the private test server, join a password-protected room with a second driver using a different profile. Start together, interrupt and restore one connection, finish a lap and compare the classification on both devices. Include a guest on another real network for the subsequent WAN test.
 5. Pause, open **Session**, and select **JSON** in the performance report. Retain cold and warm runs separately. For the 30/60/120 FPS targets, use steady driving 1% lows of at least 27/54/108 FPS as proposed acceptance thresholds. Also record any context loss, tab reload, missing input, telemetry gap or illegible track cue. Use the physical display for high-refresh testing.
 
 ## Upstream maintenance and next priorities
 
-Keep the vendor revision, unchanged baseline artefact and tested edition together with each comparison. For working-tree builds, record the package’s offline-manifest fingerprint alongside the Git commit or archive the local friends source bundle. Several locally compiled variants can report the same base Git commit. On an integration branch, bring in the new upstream revision, then check the boundaries where it reads settings, constructs post-processing and shaders, loads GLBs, hydrates collider buffers and serializes or relays state. Rebuild the licensed-tiers package, verify compact geometry streams, run the contact digest and the dense-cell tests, then drive Kuwait and RISE with two graphics profiles. Recreate a baseline when upstream changes an asset or physics version. A changed digest after an intentional handling update merits a line-by-line physics review before adopting new reference values.
+Keep the vendor revision, unchanged baseline artefact and tested edition together with each comparison. For working-tree builds, record the package’s offline-manifest fingerprint alongside the Git commit or archive the local friends source bundle. Several locally compiled variants can report the same base Git commit. On an integration branch, bring in the new upstream revision, then check the boundaries where it reads settings, constructs post-processing and shaders, loads GLBs, hydrates collider buffers and serializes or relays state. Rebuild the licensed-tiers package, verify compact geometry streams, run the contact digest and the dense-cell tests, then drive Kuwait with two graphics profiles. Recreate a baseline when upstream changes an asset or physics version. A changed digest after an intentional handling update merits a line-by-line physics review before adopting new reference values.
 
 Most of Kuwait is visible over long, open sightlines. Existing frustum tests, spatial batches and distance thresholds preserve the view while reducing submissions. A depth pre-pass or per-object GPU occlusion query would add work even when most objects are visible. Measure that tradeoff on an Intel UHD before adopting either approach. The simulation already runs fixed 2 ms steps in its existing worker where eligible. Additional workers or lower simulation rates for distant opponents would introduce synchronization and determinism costs without a measured saving here.
 
@@ -142,8 +135,8 @@ The undivided-grid allocation, high-refresh pacing, lazy network encoding and op
 
 | Priority | Next engineering decision |
 | --- | --- |
-| 1 | Qualify a physical 4 GB N100/N200 with the acceptance drive. Record Chrome Task Manager process memory and context losses alongside exported frame times. RISE still has a large mesh transfer and eager collision construction. |
+| 1 | Qualify a physical 4 GB N100/N200 with the acceptance drive. Record Chrome Task Manager process memory and context losses alongside exported frame times. |
 | 2 | Run a 120/144 Hz Windows display on a representative discrete GPU and an integrated GPU. Measure cockpit mirrors at night and in rain, triple-screen views and an eight-car pack before raising any default. |
 | 3 | Capture a 20–30 minute unplugged Mac session and a Chromebook session. Separate warm shader cost, actual energy use, thermal throttling and growth across circuit switches. |
-| 4 | Profile RISE's mesh decode, normal generation, audio and main-thread scene attachment. Consider staged nonessential scenery and compact native GPU textures where the measured memory or startup benefit justifies another asset tier. |
+| 4 | Profile mesh decoding, normal generation, audio and main-thread scene attachment. Consider staged nonessential scenery and compact native GPU textures where the measured memory or startup benefit justifies another asset tier. |
 | 5 | Repeat private races across real NATs and on congested Wi-Fi. Measure per-peer RTT, throughput, reconnect time and host fan-out before changing the established interpolation or send rate. |

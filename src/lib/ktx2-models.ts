@@ -7,7 +7,7 @@
  *
  * This list is the pointer, as venue-models.ts is for the venues: which file the game loads is decided here, in code,
  * and never in track_data.json on R2 (`metadata.mesh.url` stays the WebP model, what desktops and older deploys load,
- * and the fallback). It is keyed by that url, so layouts that share a model (RISE's two) share its conversion.
+ * and the fallback). It is keyed by that url, so layouts that share a model share its conversion.
  * render/ktx2.ts decides who loads it (phones and tablets); anyone else, `?ktx2=off`, and a conversion that can't load
  * (a local copy without it) load the WebP model. Upload a conversion before deploying code that names it.
  *
@@ -36,7 +36,6 @@ export const KTX2_MODELS: readonly Ktx2Model[] = [
   { model: "/tracks/monaco/monaco.glb", build: "60cb8a7b" },
   { model: "/tracks/norisring/norisring.glb", build: "243ef1c7" },
   { model: "/tracks/oschersleben/oschersleben.glb", build: "eadf95c6" },
-  { model: "/tracks/rwanda_official/rwanda_official.glb", build: "de092d00" },
   { model: "/tracks/speedvegas/speedvegas.glb", build: "8c9ab5b8" },
   { model: "/tracks/willow_springs/willow_springs.glb", build: "905545a8" },
 ];

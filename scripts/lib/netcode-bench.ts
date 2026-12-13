@@ -785,7 +785,7 @@ function packetOf(st: CarSample, c: SimClient): Omit<NetworkVehiclePacket, 'peer
     teamColorHex: '#3671c6',
     name: `Driver ${c.name}`,
     vehicle: 'lc26',
-    trackId: 'rwanda_official_short',
+    trackId: 'kuwait_motor_town',
     race: { id: 'r8k2m4x1', dist: st.s, fin: null, laps: 0, best: 91234.5, last: 92345.25, pen: 0, cmp: 'soft' },
     pos: [st.pos.x, st.pos.y, st.pos.z],
     quat: [st.quat.x, st.quat.y, st.quat.z, st.quat.w],

@@ -1,6 +1,6 @@
-# LibreCorsa design: "Racing Line"
+# Spec Builds Racing design
 
-The visual language of every LibreCorsa screen: the site pages, title menu, Settings, pause menu, first-run setup,
+The fork inherits the visual system of [LibreCorsa](https://librecorsa.org) across the site pages, title menu, Settings, pause menu, first-run setup,
 Garage, results and the in-race HUD. The code that carries it: tokens and role classes in `src/app/globals.css`,
 semantic colours in `src/app/palette.css`, and one set of parts in `src/components/ui/` (shown, every part, size and
 state, on the development-only page `/kit`). `node scripts/site/check-ui.mjs` counts what a typecheck cannot see: a hex in
@@ -90,7 +90,7 @@ fixed px, one class per role:
 
 Floors: nothing under 11 px in a menu or on a page, nothing under 9 px in the HUD. Geist has no true italic, so
 nothing set in Geist is italicised. Copy is sentence case; capitals come from the display classes, not from typed
-capitals. The wordmark's letters are outlined paths (`src/components/ui/logo/geometry.ts`), not a font.
+capitals. The logo pairs the Spec Builds Racing name with `public/spec-builds/mark.svg`.
 
 ## 4. Shape
 
@@ -117,8 +117,8 @@ Layers, lowest first (`--z-lc-*`): HUD, touch pads, toasts, overlays, menus, res
 - **Well** (`Well`): `lc-well` with an `lc-line` hairline. Inputs, stat tiles, read-outs.
 - **HUD plate**, two families:
   - The game's own layouts after the sim titles (Blade, the default; Trackside, Pit wall, Endurance, Racing line) draw
-    **hard plates**: void at about 90 %, no radius, no border, no blur, at most one 45° cut on an outer corner, and the
-    logo's 12° slant on tags, tabs and the gear tile. Readouts may sit straight on the scene with a text shadow or a
+    **hard plates**: void at about 90 %, no radius, no border, no blur, at most one 45° cut on an outer corner, and a
+    12° slant on tags, tabs and the gear tile. Readouts may sit straight on the scene with a text shadow or a
     soft scrim where a plate would be too heavy (Trackside).
   - Telemetry, Minimal, GT-like and F1-like keep the **glass plate**: void at 84 %, `white/10` border, `blur(8px)`,
     `shadow-lc-pop`.
@@ -159,8 +159,7 @@ One part per job; a screen does not draw its own button, chip, toggle, tab, slid
   destructive or session-restarting action asks; the safe choice has the focus. Its `info` tone explains instead,
   as the Install app steps do: an info icon, the acknowledgement as the primary button with the focus, the other
   choice ghost, and `onDismiss` for Esc, B and the backdrop when the other choice does more than close).
-- **Logo** (`LibreCorsaLogo`, `public/branding/`): built from one geometry by `npm run brand`; on a light
-  background the wordmark is one colour and the emblem carries the colour.
+- **Logo** uses the Spec Builds Racing mark. Run `npm run brand` to regenerate the web, desktop and Android icons.
 
 ## 7. Focus and navigation
 

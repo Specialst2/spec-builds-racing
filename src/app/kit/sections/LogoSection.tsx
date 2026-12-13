@@ -1,7 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- the kit shows the exact icon files at their real pixel sizes */
 import React from "react";
 import { LibreCorsaLogo, LibreCorsaMark, type LogoTone } from "@/components/ui/LibreCorsaLogo";
-import { LOGO_TAGLINE } from "@/components/ui/logo/geometry";
 import { withBasePath } from "@/lib/base-path";
 
 const CARD = "rounded-lc-card border border-white/7 bg-lc-carbon/80 p-4.5";
@@ -18,9 +17,9 @@ const BACKGROUNDS = [
 ] as const;
 
 const TONES: { tone: LogoTone; title: string; hint: string }[] = [
-  { tone: "on-dark", title: "On dark", hint: "The default: LIBRE in chalk, CORSA in volt. For the game, the site and dark pictures." },
-  { tone: "on-light", title: "On light", hint: "LIBRE in void for white paper and light pages. CORSA stays volt, which is faint on white." },
-  { tone: "mono", title: "One colour", hint: "Everything in the current text colour, the emblem as a cut-out badge. For one-colour print and engraving." },
+  { tone: "on-dark", title: "On dark", hint: "Light text on a dark surface." },
+  { tone: "on-light", title: "On light", hint: "Dark text on a light surface." },
+  { tone: "mono", title: "Inherited text colour", hint: "The name uses the surrounding text colour." },
 ];
 
 const SIZES = [
@@ -57,7 +56,7 @@ function LockupRow({ tone }: { tone: LogoTone }) {
   );
 }
 
-/** One favicon pairing, today's file beside the new drawing, at the size a browser tab shows */
+/** Show the favicon on both tab backgrounds. */
 function FaviconPair({ px }: { px: 16 | 32 }) {
   return (
     <div className="flex flex-col gap-3">
@@ -66,12 +65,7 @@ function FaviconPair({ px }: { px: 16 | 32 }) {
         {(["bg-lc-titanium", "bg-lc-chalk"] as const).map((strip) => (
           <div key={strip} className={`flex items-center gap-6 rounded-lc-row px-4 py-3 ${strip}`}>
             <figure className="flex flex-col items-center gap-1">
-              <img src={withBasePath(`/branding/legacy/favicon-before-${px}.png`)} width={px} height={px} alt="Today's favicon" />
-              <figcaption className="lc-hint">Today</figcaption>
-            </figure>
-            <figure className="flex flex-col items-center gap-1">
-              <img src={withBasePath(`/branding/favicon-${px}.png`)} width={px} height={px} alt="New favicon" />
-              <figcaption className="lc-hint">New</figcaption>
+              <img src={withBasePath(`/spec-builds/favicon-${px}.png`)} width={px} height={px} alt="Spec Builds Racing favicon" />
             </figure>
           </div>
         ))}
@@ -86,7 +80,7 @@ function MaskPreview({ shape, label }: { shape: string; label: string }) {
     <figure className="flex flex-col items-center gap-2">
       <div className="relative size-40">
         <img
-          src={withBasePath("/branding/icon-maskable-512.png")}
+          src={withBasePath("/spec-builds/icon-maskable-512.png")}
           width={160}
           height={160}
           alt={`Maskable icon in a ${label.toLowerCase()}`}
@@ -107,9 +101,7 @@ export function LogoSection() {
           Logo
         </h2>
         <p className="lc-hint max-w-2xl">
-          One drawing, one slant (12 degrees for the emblem, the wordmark and the bars) and one tagline. The wordmark is
-          outlined from Orbitron 900, so it never waits for a webfont. Every file in public/branding and the favicon is
-          written from the same geometry by npm run brand.
+          Spec Builds Racing uses the same mark on every platform. Run npm run brand to regenerate the icons.
         </p>
       </div>
 
@@ -126,29 +118,24 @@ export function LogoSection() {
       <div className={`${CARD} flex flex-col gap-4`}>
         <div className="flex flex-col gap-1">
           <h3 className="lc-h3">Emblem sizes</h3>
-          <Caption>
-            Under 32 px the emblem switches by itself to the small drawing: no kerb, no exit streaks, a heavier L and C
-            with clear space between them, so it stays sharp in a browser tab and on the HUD.
-          </Caption>
+          <Caption>These previews use the same mark as the HUD.</Caption>
         </div>
-        {(["on-dark", "mono"] as const).map((tone) => (
-          <div key={tone} className={`flex flex-wrap items-end gap-6 ${tone === "mono" ? "text-lc-chalk" : ""}`}>
-            {SIZES.map((s) => (
-              <figure key={s.px} className="flex flex-col items-center gap-2">
-                <LibreCorsaMark className={s.cls} tone={tone} title={`Emblem at ${s.px} px`} />
-                <figcaption className={`lc-hint ${s.px < 32 ? "text-lc-chalk" : ""}`}>
-                  {s.px} px{s.px < 32 ? ", small" : ""}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        ))}
+        <div className="flex flex-wrap items-end gap-6">
+          {SIZES.map((s) => (
+            <figure key={s.px} className="flex flex-col items-center gap-2">
+              <LibreCorsaMark className={s.cls} title={`Emblem at ${s.px} px`} />
+              <figcaption className={`lc-hint ${s.px < 32 ? "text-lc-chalk" : ""}`}>
+                {s.px} px
+              </figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
 
       <div className={`${CARD} flex flex-col gap-4`}>
         <div className="flex flex-col gap-1">
-          <h3 className="lc-h3">Favicon, today and new</h3>
-          <Caption>At the real size of a tab icon, on a dark and a light tab strip. Today's file is a downsample of the full emblem.</Caption>
+          <h3 className="lc-h3">Favicon</h3>
+          <Caption>At the real size of a tab icon, on a dark and a light tab strip.</Caption>
         </div>
         <div className="flex flex-wrap gap-8">
           <FaviconPair px={16} />
@@ -160,24 +147,19 @@ export function LogoSection() {
         <div className="flex flex-col gap-1">
           <h3 className="lc-h3">App icons</h3>
           <Caption>
-            The maskable icon is a full-bleed void square with the emblem inside the safe circle (dashed, 80 % of the side), so no
-            launcher mask cuts into it. The plain icon is the emblem edge to edge on transparency.
+            The dashed line marks the safe area for launcher masks.
           </Caption>
         </div>
         <div className="flex flex-wrap items-end gap-8">
           <MaskPreview shape="rounded-full" label="Circle mask" />
           <MaskPreview shape="rounded-[22%]" label="Rounded square mask" />
           <figure className="flex flex-col items-center gap-2">
-            <img src={withBasePath("/branding/icon-192.png")} width={96} height={96} alt="App icon" className="size-24" />
+            <img src={withBasePath("/spec-builds/icon-192.png")} width={96} height={96} alt="App icon" className="size-24" />
             <figcaption className="lc-hint">Any purpose, 192 px</figcaption>
           </figure>
           <figure className="flex flex-col items-center gap-2">
-            <img src={withBasePath("/branding/apple-touch-icon.png")} width={90} height={90} alt="Apple touch icon" className="size-[90px] rounded-[22%]" />
+            <img src={withBasePath("/spec-builds/apple-touch-icon.png")} width={90} height={90} alt="Apple touch icon" className="size-[90px] rounded-[22%]" />
             <figcaption className="lc-hint">Apple touch, 180 px</figcaption>
-          </figure>
-          <figure className="flex flex-col items-center gap-2 text-lc-chalk">
-            <img src={withBasePath("/branding/librecorsa-mark-mono.svg")} width={64} height={64} alt="Monochrome icon" className="size-16 rounded-lc-nub bg-lc-chalk p-1" />
-            <figcaption className="lc-hint">Monochrome</figcaption>
           </figure>
         </div>
       </div>
@@ -216,12 +198,6 @@ export function LogoSection() {
             </figure>
           </div>
         </div>
-      </div>
-
-      <div className={`${CARD} flex flex-col gap-2`}>
-        <h3 className="lc-h3">Tagline</h3>
-        <p className="lc-row-label">{LOGO_TAGLINE}</p>
-        <Caption>The one tagline, under the full lock-up and anywhere the name needs a line of explanation.</Caption>
       </div>
     </section>
   );

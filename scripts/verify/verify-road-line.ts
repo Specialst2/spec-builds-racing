@@ -20,7 +20,7 @@ const check = (name: string, cond: boolean) => {
   console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}`);
   if (!cond) failed++;
 };
-const TRACK = 'rwanda_official_short';
+const TRACK = 'kuwait_motor_town';
 interface Raw {
   samples: { ro: number; roGt3?: number; roRoad?: number }[];
   metadata: Record<string, unknown>;

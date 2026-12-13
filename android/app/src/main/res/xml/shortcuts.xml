@@ -1,10 +1,7 @@
+<!-- Modified by Spec Builds Racing in December 2026 for its Android package and site. -->
 <shortcuts xmlns:android='http://schemas.android.com/apk/res/android'>
     <shortcut android:shortcutId='shortcut0' android:enabled='true' android:icon='@mipmap/ic_launcher' android:shortcutShortLabel='@string/shortcut_short_name_0' android:shortcutLongLabel='@string/shortcut_name_0'>
-        <intent android:action='android.intent.action.MAIN' android:targetPackage='org.librecorsa.app' android:targetClass='org.librecorsa.app.LauncherActivity' android:data='https://librecorsa.org/play' />
-        <categories android:name='android.intent.category.LAUNCHER' />
-    </shortcut>
-    <shortcut android:shortcutId='shortcut1' android:enabled='true' android:icon='@mipmap/ic_launcher' android:shortcutShortLabel='@string/shortcut_short_name_1' android:shortcutLongLabel='@string/shortcut_name_1'>
-        <intent android:action='android.intent.action.MAIN' android:targetPackage='org.librecorsa.app' android:targetClass='org.librecorsa.app.LauncherActivity' android:data='https://librecorsa.org/' />
+        <intent android:action='android.intent.action.MAIN' android:targetPackage='dev.uptimelabs.specbuildsracing' android:targetClass='dev.uptimelabs.specbuildsracing.LauncherActivity' android:data='https://corsa.uptimelabs.dev/play' />
         <categories android:name='android.intent.category.LAUNCHER' />
     </shortcut>
 </shortcuts>

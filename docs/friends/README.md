@@ -30,17 +30,11 @@ Artwork accepts PNG, JPEG or WebP up to 4 MiB and 2048 pixels per side. The impo
 
 ## Circuits and verification
 
-The local installation includes Kuwait Motor Town Grand Prix, RISE Motordrome Grand Prix and RISE Motordrome Short. The circuit selector draws each layout from its own samples and shares the venue photographs across related layouts. The circuit inventory gives the geometry counts, permits and release links for every official entry. [Circuit permissions](../friends-circuits.md)
+The [circuit inventory](../friends-circuits.md) lists Kuwait Motor Town and the independent Spec Builds reconstructions, with source and permission details.
 
-The browser lap test follows the original physics, checks coverage of all twelve route segments, observes the crossing of the timing line and records the simulator’s displayed lap. The separate physics race check ran two cars for two laps on each layout. The player-style driver suite covered every assist preset. [Race timing sheets](evidence/headless-races.txt) · [Player laps](evidence/player-laps.txt)
+The evidence files are extracts from the local tests on 30 November 2026. Recorded package sizes, hashes and timings refer to that build. The [browser lap at Kuwait Motor Town](evidence/browser-laps.json) covered all twelve route segments and crossed the timing line in the LC26. The displayed lap was **1:48.056**. A separate [two-lap physics race](evidence/headless-races.txt) used two AMG GT3s at Kuwait.
 
-| Local layout | Browser lap | Car | Screenshot |
-|---|---:|---|---|
-| RISE Motordrome Grand Prix | 2:06.256 | LC26 | [Grand Prix](screenshots/rwanda_official.png) |
-| RISE Motordrome Short | 1:49.112 | LC26 | [Short](screenshots/rwanda_official_short.png) |
-| Kuwait Motor Town Grand Prix | 1:48.056 | LC26 | [Kuwait](screenshots/kuwait_motor_town.png) |
-
-The two RISE layouts share the venue mesh. The Grand Prix run exercised the GPU-texture conversion and the Short run exercised the desktop model. In a separate one-lap private race, Falcon’s LC26 finished in 3:23.622 and Oryx’s AMG in 3:26.512. Both participants returned independently to the original room. [Browser lap evidence](evidence/browser-laps.json) · [Private classification](evidence/private-classification.json)
+In a separate one-lap private race, Falcon’s LC26 finished in 3:23.622 and Oryx’s AMG in 3:26.512. Both participants returned independently to the original room. [Browser lap evidence](evidence/browser-laps.json) · [Private classification](evidence/private-classification.json)
 
 ```sh
 npm run typecheck
@@ -59,6 +53,12 @@ These sessions ran on the M5. A physical Windows PC and a multi-household connec
 
 The full private race test steers two independent gamepads through a complete Kuwait lap, waits for the official results and returns each driver to the same room. The host-first variant exercises the result book when the host returns before a guest crosses the line. [Performance audit and benchmark data](performance.md)
 
-All 206 standard verification suites passed with two workers in 698.9 seconds. The separate driver suite completed nine clean laps. Both production builds and TypeScript passed. The Assetto Corsa importer fixtures also passed with an isolated Python 3.14 environment. Checks requiring unshipped hosted models or a creator’s original mod directory skipped those files. The invitation test followed the copied link and recovered the same race after interrupting WebRTC on track. [Suite timings](evidence/verification.json) · [Invite and reconnection evidence](evidence/private-room.json) · [Host-first results](evidence/host-first.json)
+The original verification run took 698.9 seconds with two workers. The [timing extract](evidence/verification.json) retains 205 passing suites. Both production builds and TypeScript passed. The Assetto Corsa importer fixtures also passed with an isolated Python 3.14 environment. Checks requiring unshipped hosted models or a creator’s original mod directory skipped those files. The invitation test followed the copied link and recovered the same race after interrupting WebRTC on track. [Invite and reconnection evidence](evidence/private-room.json) · [Host-first results](evidence/host-first.json)
 
-[Studio screenshot](screenshots/01-livery-studio.png) · [Room screenshot](screenshots/02-private-room.png) · [Two-car race](screenshots/03-private-race.png) · [Classification](screenshots/04-results.png)
+## Screenshot gallery
+
+[LC26 livery studio](screenshots/01-livery-studio.png) · [Private room](screenshots/02-private-room.png) · [LC26 classification](screenshots/04-results.png)
+
+[Two-car race from the AMG](screenshots/03-private-race.png) and [guest results from the AMG](screenshots/05-guest-results.png) show the [Mercedes-AMG GT3 by Vecarz](https://sketchfab.com/3d-models/mercedes-amg-gt3-wwwvecarzcom-6a3f7e3455064721b74b7f0b66427a07), with paint adaptations by toddeppe and VTX. [LibreCorsa](https://librecorsa.org) adapted the model for the simulator. Spec Builds rendered both screenshots and shares them under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Credit the creators, indicate changes, use the images only for non-commercial purposes and share adaptations under the same licence.
+
+The LC26 uses the body by Qvist Designs and the steering wheel by DeX, both under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [AMG model and livery sources](../../public/cars/amg-gt3-evo/model/NOTICE.txt) and [full asset credits](../../CREDITS.md).

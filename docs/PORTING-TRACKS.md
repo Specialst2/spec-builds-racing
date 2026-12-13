@@ -1,6 +1,6 @@
 # Porting circuits
 
-A local clone of LibreCorsa includes one circuit, RISE Motordrome; all other hosted circuits live in R2 and are gitignored. This guide explains how to convert an Assetto Corsa track mod for a local build, as well as how to model and build an original circuit from scratch in Blender.
+This guide explains how to convert an Assetto Corsa track mod for a local build, as well as how to model and build an original circuit from scratch in Blender.
 
 To extract a track mod from an F1 25 `.erp` archive instead, see [Porting a circuit from an F1 25 mod](PORTING-F1-MODS.md). Because the mod converter evolved circuit by circuit, expect to read through `port_ac_track.py` and add track-specific overrides for new conversions.
 
@@ -196,14 +196,12 @@ If you built with `--no-compress`, run `npm run compress-tracks` to meshopt-comp
 Every circuit lives under `public/tracks/<id>/` as two core files:
 
 - **`<id>.glb`:** Must contain `Track_Collider_Road` (a clean drivable physics surface extending `1.6 m` past each road edge) and `Track_Collider_Wall` (barriers). Drivable and off-track meshes carry `userData.surface` (`road`, `kerb`, `sausage`, `runoff`, `pitlane`, `gravel`, or `grass`) and optional `userData.grip`, named `Track_Surface_Road`, `Track_Surface_Kerb`, `Track_Surface_Runoff`, `Track_Surface_Gravel`, and `Track_Surface_Grass` by the converters. See the header comment in `src/lib/sim/f12026-car/TrackColliderQuery.ts` for the full collider contract.
-- **`track_data.json`:** Stores metadata, DRS zones, TV cameras, turn markers, sectors, starting grid, pit lane, and dense spline samples (position, width, banking, racing lines, kerbs, run-off, and wall offsets). Inspect `public/tracks/rwanda_official/track_data.json` and `src/lib/track-data.ts` as the canonical reference.
-
-For an advanced, fully scripted Blender build (complete with custom terrain, kerbs, and scenery), see `scripts/tracks/rwanda-official/` and its README, which generates RISE Motordrome directly.
+- **`track_data.json`:** Stores metadata, DRS zones, TV cameras, turn markers, sectors, starting grid, pit lane, and dense spline samples (position, width, banking, racing lines, kerbs, run-off, and wall offsets). Inspect `public/tracks/kuwait_motor_town/track_data.json` and `src/lib/track-data.ts` as the canonical reference.
 
 ## Licences
 
 - Only port circuits you have the right to use. A mod's terms come with it, and a game's own assets usually can't be redistributed at all.
 - **Unlicensed or unauthorised mods are for local use only.** If a mod has no licence, or its author hasn't said you can use it, keep it on your own machine: don't commit it, upload it, host it or share it in any form.
 - **Releasing a ported circuit needs permission.** Before you publish one on your fork, your own site or anywhere else, get the author's permission, or check that its licence allows redistribution, and keep a record of it.
-- Keep ported content local by default. `public/tracks/` is gitignored apart from RISE Motordrome and `index.json`, so never commit a circuit's files. To get a circuit you have permission for into the game, open a pull request with its entries and a download link to the files, as [Get involved](GET-INVOLVED.md#bring-a-circuit-or-a-car) describes.
+- Keep ported content local by default. Check redistribution rights and attribution before sharing any assets. To get a circuit you have permission for into the game, open a pull request with its entries and a download link to the files, as [Get involved](GET-INVOLVED.md#bring-a-circuit-or-a-car) describes.
 - If you share a ported circuit anywhere, credit its author the way `CREDITS.md` does: title, author, link, licence, and what you changed.

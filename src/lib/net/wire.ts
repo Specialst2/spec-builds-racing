@@ -354,7 +354,7 @@ export interface ControlEnvelope {
 }
 
 /** The default circuit (DEFAULT_TRACK_ID in track-data.ts, which loads three.js and so can't be imported here) */
-export const FALLBACK_TRACK_ID = 'rwanda_official_short';
+export const FALLBACK_TRACK_ID = 'kuwait_motor_town';
 
 // Cut by code point, not UTF-16 unit, so a name never ends in half an emoji (a lone surrogate draws as a broken glyph)
 const clampStr = (v: unknown, max: number, fallback: string) =>

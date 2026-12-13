@@ -80,7 +80,9 @@ export const HomeDownloads: React.FC<{ variant: "hub" | "page" }> = ({ variant }
     <div className="flex flex-col gap-8">
       {variant === "hub" ? (
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 pt-1">
-          <p className="lc-body m-0 max-w-[66ch] text-[15px] text-lc-fog">{tx("introApps")}</p>
+          <p className="lc-body m-0 max-w-[66ch] text-[15px] text-lc-fog">
+            <a href="https://librecorsa.org" className={TEXT_LINK}>LibreCorsa</a> · {tx("introApps")}
+          </p>
           <Link href="/download" onPointerEnter={focusOnHover} className={`inline-flex items-center text-[13px] pointer-coarse:min-h-11 ${TEXT_LINK}`}>
             {tx("directLink")}
           </Link>

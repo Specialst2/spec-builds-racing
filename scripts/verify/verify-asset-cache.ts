@@ -194,9 +194,10 @@ interface Worker {
   message(data: unknown): Promise<void>;
 }
 
-function startWorker(site: Site, storage: FakeStorage, at = ORIGIN): Worker {
+function startWorker(site: Site, storage: FakeStorage, at = ORIGIN, releaseAssets?: string[]): Worker {
   const listeners = new Map<string, ((e: object) => void)[]>();
   const self = {
+    releaseAssets,
     location: new URL(`${at}/sw.js`),
     addEventListener: (type: string, fn: (e: object) => void) => listeners.set(type, [...(listeners.get(type) ?? []), fn]),
     skipWaiting: async () => {},
@@ -242,6 +243,27 @@ const same = (a: Uint8Array | undefined, b: Uint8Array) => !!a && a.length === b
 async function main() {
   const site = new Site();
   const storage = new FakeStorage();
+  // A packaged edition removes retired downloads and their usage records on activation.
+  const old = new FakeStorage();
+  const kept = "tracks/active/track_data.json";
+  const retired = ["tracks/old/track_data.json", "spec-builds/compact/old.glb", "lc26/thumbs/old.webp", "cars/lc25/thumbs/old.webp"];
+  const records = ["librecorsa-files-v1", "librecorsa-files-v1-used"];
+  for (const name of records) {
+    const cache = await old.open(name);
+    for (const path of [kept, ...retired, "audio/engine.ogg"]) await cache.put(ORIGIN + "/" + path, new Response("kept"));
+  }
+  const mods = await old.open("librecorsa-mods-v1");
+  await mods.put(ORIGIN + "/mods/car.glb", new Response("mod"));
+  const packaged = startWorker(site, old, ORIGIN, [kept]);
+  const work: Promise<unknown>[] = [];
+  packaged.fire("activate", { waitUntil: (p: Promise<unknown>) => work.push(p) });
+  await Promise.all(work);
+  for (const name of records) {
+    const cache = await old.open(name);
+    check("Retired assets pruned from " + name, retired.every((path) => !cache.entries.has(ORIGIN + "/" + path)));
+    check("Current assets kept in " + name, [kept, "audio/engine.ogg"].every((path) => cache.entries.has(ORIGIN + "/" + path)));
+  }
+  check("Private mods survive activation", !!(await mods.match(ORIGIN + "/mods/car.glb")));
   const GLB = "/tracks/spa/spa.glb";
   const DATA = "/tracks/spa/track_data.json";
   site.put(GLB, 300 * KB, 1);

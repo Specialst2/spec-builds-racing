@@ -4,8 +4,7 @@
  *
  *   node scripts/tracks/replace-glb-images.mjs <in.glb> <out.glb> <image name>=<file> [<image name>=<file> ...]
  *
- * For a fix to a texture that doesn't need the whole model rebuilt (RISE's scanned normal maps: its GLB is the Blender
- * build with the Assetto Corsa release merged on, scripts/tracks/rwanda-official/README.md). A KTX2 conversion of the model
+ * For a fix to a texture that doesn't need the whole model rebuilt. A KTX2 conversion of the model
  * (scripts/tracks/ktx2-track-textures.mjs) must be made again from the result.
  */
 import { readFileSync, writeFileSync } from "node:fs";

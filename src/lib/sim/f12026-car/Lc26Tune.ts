@@ -44,7 +44,7 @@ const HEAVE_RATE = { front: 200_000, rear: 230_000 };
 /**
  * The third springs' packers: 3 and 4 mm away at rest, so from about 150 km/h the axles ride on them and only the
  * tyres give. The floor then sinks 12 mm between 150 and 300 km/h, not 19, and stays on the flat of its curve
- * [tuned: CL·A at 250 and 300 km/h; a lap of Rwanda never under 15 mm at the front axle, was 10]
+ * [tuned: CL·A at 250 and 300 km/h; a reference lap never under 15 mm at the front axle, was 10]
  */
 const PACKER = { gap: { front: 0.003, rear: 0.004 }, rate: 800_000 };
 /**
@@ -185,11 +185,11 @@ export const LC26_TUNE: Lc26Overrides = {
   // 5.2 g at 300 km/h on discs at their temperature, where the brakes and not the tyres set the limit [tuned]
   brakeTorqueNm: 6200,
   // The discs start at 250 °C, which is where the front pair arrives at the first corner of a flying lap (240 to
-  // 445 °C at the pedal round Rwanda): the first stop from 300 km/h peaks at 4.7 g, one on discs at 400 °C at 5.2 g
+  // 445 °C at the pedal in the reference test): the first stop from 300 km/h peaks at 4.7 g, one on discs at 400 °C at 5.2 g
   // and one at 100 °C at 4.2 g, over 6.6 m more road. The rear ducts pass a fifth of the front's air: the MGU-K does
   // most of the rear axle's braking, and on the front's airflow the rear discs ran at 60 to 90 °C, where these pads
   // have 69 % of their grip; on a fifth they run at 270 to 315 °C and have 91 % (the engine's own curve: 92 %)
-  // [tuned: the rear discs at the pedal over a lap of Rwanda]
+  // [tuned: the rear discs at the pedal over a reference lap]
   brakes: { padMuCurve: PAD_GRIP, discStartTempC: 250, rearDuctShare: 0.2 },
   // Less lock under power than the data's 0.2: with the softer rear the inside wheel keeps its share [tuned: as the bars]
   diffPowerLock: 0.15,

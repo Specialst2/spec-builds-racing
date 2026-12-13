@@ -4,11 +4,11 @@
  *
  *   npx tsx scripts/verify/verify-flying-start.ts
  *
- * Every car model, on each circuit this copy has: placed for a flying lap, then that second at full throttle with no
+ * Every car model, on each selected circuit this copy has: placed for a flying lap, then that second at full throttle with no
  * steering on the full physics and the circuit's colliders, with all four tyres on road or kerb throughout. Sachsenring's
  * flying lap starts on the last corner's exit, where a car heading along the road from the same spot had its right-hand
  * tyres on the run-off within 0.4 s (printed as a note). Where heading along the road on the line already keeps them on
- * (RISE's and Monaco's straights) the car is placed exactly there, and a race's rolling start keeps every slot on its
+ * (Jeddah's, KMT's and Monaco's straights) the car is placed exactly there, and a race's rolling start keeps every slot on its
  * line along the road.
  *
  * A solo flying lap keeps the start the boards' lap times were set on (`boardFlyingStartPoint`): where, how fast or which
@@ -292,8 +292,8 @@ const BOARD_START_FAULTS: Readonly<Record<string, string>> = {
 
 console.log(`\nHands-off for ${START_HANDS_OFF_S} s from a flying start, every car`);
 const CIRCUITS = [
-  'rwanda_official',
-  'rwanda_official_short',
+  'sb_jeddah',
+  'kuwait_motor_town',
   'le_mans_82',
   'monaco',
   'spielberg',
@@ -395,7 +395,7 @@ for (const id of CIRCUITS) {
           .join(', ')
       : `v=${Math.min(...runs.map((r) => r.speedKmh)).toFixed(0)}..${Math.max(...runs.map((r) => r.speedKmh)).toFixed(0)} km/h (opt ${optAtStartKmh.toFixed(0)})`
   );
-  if (id === 'rwanda_official' || id === 'rwanda_official_short' || id === 'monaco') {
+  if (id === 'sb_jeddah' || id === 'kuwait_motor_town' || id === 'monaco') {
     const turned = runs.filter((r) => Math.abs(r.headDeg) > 0.2);
     check(`${id}: on its line along the road, as before`, turned.length === 0, turned.map((r) => `${r.model} ${r.headDeg.toFixed(2)}°`).join(', ') || 'every car');
   }

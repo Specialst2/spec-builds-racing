@@ -39,7 +39,7 @@ const BRAKE_SHARE = C.chassis.totalMassKg / (C.chassis.totalMassKg + rotatingKg)
  * tyres' load tables and the front's load transfer: the data's front bar is 6.5 times the rear's, so the fronts limit
  * it) and brakes at 1.95–4.26 g (μ ≈ 1.8 easing to 1.1 once drag is taken out). The plan's μ falls with the load over
  * the weight as n^−0.32 from 1.5, so it corners and brakes 4–8 % under the car at every speed. Its aero at ρ 1.07,
- * Rwanda's air, as the other cars' plans are: downforce ≈ 1.79 v² (CL·A 3.3–3.4 m², little change with speed),
+ * thin air at altitude, as the other cars' plans are: downforce ≈ 1.79 v² (CL·A 3.3–3.4 m², little change with speed),
  * drag 0.73 v² (CD·A 1.33–1.40 m², the rear floor's drag growing as it settles), 57–62 % of the downforce on the rear
  * axle (the share grows as the rake closes at speed); brake force and power at the wheels from the car's data.
  */

@@ -12,9 +12,6 @@
  * Already compressed files are skipped. The browser decodes with three's MeshoptDecoder (src/lib/gltf-loader.ts),
  * the Node scripts with scripts/lib/glb-geometry.ts. scripts/tracks/port_ac_track.py runs it on every GLB it writes;
  * run it yourself on one built with --no-compress or by scripts/tracks/build_track.py.
- * RISE Motordrome's GLB is compressed by its own build (scripts/tracks/rwanda-official/post.mjs) and skipped here as
- * already compressed. Its scenery/foliage.glb is left raw: it is mostly EXT_mesh_gpu_instancing transforms and
- * textures, and comes out bigger.
  */
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";

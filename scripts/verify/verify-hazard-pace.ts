@@ -36,7 +36,7 @@ check('a stopped car: a hazard', isHazardSpeed(0, hairpin) && isHazardSpeed(0.5,
 // Where the car's own speed is high, a third of it is crawling (unchanged); in a fast car's hairpin, 8 m/s (unchanged)
 check('a third of its own speed on a straight: a hazard, 40 % of it none', isHazardSpeed(0.33 * 85, 85) && !isHazardSpeed(0.4 * 85, 85));
 check('an F1 hairpin (17 m/s): under 8 m/s a hazard, over it none (as before)', isHazardSpeed(7.9, 17) && !isHazardSpeed(8.1, 17));
-// The climb at RISE short: a road car at its normal 25 m/s where it is expected to do 27.5, and the LC26 does 72
+// A climb: a road car at its normal 25 m/s where it is expected to do 27.5, and the LC26 does 72
 check('a road car at its normal pace up a climb: no hazard against its own speed', !isHazardSpeed(25, 27.5));
 check('…which the circuit\'s (LC26) speed there made one', isHazardSpeed(25, 72));
 
@@ -64,9 +64,9 @@ console.log('\n== hazardPaceProfile');
   check('a queue braking early into it (15 m/s, 40 m out): no hazard', !isHazardSpeed(15, at(-40)) && isHazardSpeed(15, ex(-40)), `limit ${f1(ex(-40))}, eased ${f1(at(-40))} m/s`);
 }
 
-console.log('\n== AiOpponentField on RISE short (road cars)');
+console.log('\n== AiOpponentField on Okayama (road cars)');
 {
-  const id = 'rwanda_official_short';
+  const id = 'sb_okayama';
   const file = `public/tracks/${id}/track_data.json`;
   if (!existsSync(file)) {
     console.log(`SKIP  ${file} is not here (hosted asset)`);
@@ -97,11 +97,11 @@ console.log('\n== AiOpponentField on RISE short (road cars)');
     f.raceTimeS = 90;
     const ai = f.cars.find((c) => !c.isPlayer) as Car;
     const me = f.cars.find((c) => c.isPlayer) as Car;
-    // The T3 hairpin at the top of the climb (~1,310 m), where the leading road car brakes to ~9 m/s every lap
+    // Okayama's eighth turn, where a road car can slow to 9 m/s.
     const probe = { sim: { vehicleId: ai.sim.vehicleId, racingLineId: ai.sim.racingLineId, sMeters: 0 } } as unknown as Car;
     const ownAt = (s: number) => ((probe.sim as { sMeters: number }).sMeters = s, f.ownSpeedMs(probe, true));
-    let apexS = 1250;
-    for (let s = 1250; s <= 1380; s += 1) if (ownAt(s) < ownAt(apexS)) apexS = s;
+    let apexS = 2590;
+    for (let s = 2590; s <= 2660; s += 1) if (ownAt(s) < ownAt(apexS)) apexS = s;
     const place = (car: Car, s: number, v: number) => {
       car.sim.teleportToDistance(s, v, 0);
       car.clock.distM = s + track.totalLengthM;
@@ -110,23 +110,23 @@ console.log('\n== AiOpponentField on RISE short (road cars)');
     };
     const own = ownAt(apexS);
     const nominal = track.getSampleAtDistance(apexS).optimalSpeedKmh / 3.6;
-    check('the road car\'s own hairpin speed is its own, not the circuit\'s', own < 0.75 * nominal && own > 7, `${f1(own)} vs circuit ${f1(nominal)} m/s at ${apexS} m`);
+    check('the road car\'s own corner speed is its own, not the circuit\'s', own < 0.75 * nominal && own > 7, `${f1(own)} vs circuit ${f1(nominal)} m/s at ${apexS} m`);
     place(ai, apexS, 9);
-    check('at its normal hairpin speed (9 m/s): no hazard', !f.isHazard(ai));
+    check('at its normal corner speed (9 m/s): no hazard', !f.isHazard(ai));
     place(ai, apexS, 7.5);
     check('a little slower in traffic (7.5 m/s, under the old 8 m/s floor): no hazard', !f.isHazard(ai));
     place(ai, apexS, own / 2);
-    check('at half its own hairpin speed: a hazard', f.isHazard(ai), `${f1(own / 2)} m/s`);
+    check('at half its own corner speed: a hazard', f.isHazard(ai), `${f1(own / 2)} m/s`);
     place(ai, apexS, 0.5);
     check('stopped there: a hazard', f.isHazard(ai));
-    // Up the climb (~1,150 m) at its normal 25 m/s, where 35 % of the circuit's speed is ~25 m/s
+    // At 1,150 m the road car expects 28.5 m/s and the LC26 expects 61.2 m/s.
     place(ai, 1150, 25);
-    check('up the climb at its normal 25 m/s: no hazard', !f.isHazard(ai), `own ${f1(f.ownSpeedMs(ai, true))}, circuit ${f1(track.getSampleAtDistance(1150).optimalSpeedKmh / 3.6)} m/s`);
+    check('on this stretch at its normal 25 m/s: no hazard', !f.isHazard(ai), `own ${f1(f.ownSpeedMs(ai, true))}, circuit ${f1(track.getSampleAtDistance(1150).optimalSpeedKmh / 3.6)} m/s`);
     place(ai, 1150, 5);
-    check('crawling up the climb at 5 m/s: a hazard', f.isHazard(ai));
+    check('crawling on this stretch at 5 m/s: a hazard', f.isHazard(ai));
     // A jam: a slow car close behind a car no faster is queuing, not crawling; the car holding it up is the hazard
     place(me, 1160, 5);
-    check('crawling up the climb close behind a car no faster (a jam): no hazard', !f.isHazard(ai));
+    check('crawling on this stretch close behind a car no faster (a jam): no hazard', !f.isHazard(ai));
     check('…the car holding it up, with the road clear ahead: a hazard', f.isHazard(me));
     place(me, 1151, 5);
     check('…nor beside a car no faster, a metre ahead or behind', !f.isHazard(ai) && (place(me, 1149, 5), !f.isHazard(ai)));
@@ -134,15 +134,15 @@ console.log('\n== AiOpponentField on RISE short (road cars)');
     check('rolling behind a stopped car: no hazard, the stopped car is', !f.isHazard(ai) && f.isHazard(me));
     place(ai, 1150, 0.5);
     check('stopped behind it: a hazard too', f.isHazard(ai));
-    place(me, 5000, 40);
+    place(me, 3000, 40);
     place(ai, 1150, 25);
     ai.retired = true;
     check('a retired car there, whatever its speed: a hazard', f.isHazard(ai));
     ai.retired = false;
-    // Under the VSC the field runs at its pace share: a car at that pace through the hairpin is no hazard
+    // Under the VSC the field runs at its pace share: a car at that pace through the corner is no hazard
     f.vsc._phase = 'deployed';
     place(ai, apexS, 0.65 * 9);
-    check('under the VSC, at the VSC share of its hairpin pace: no hazard', !f.isHazard(ai), `${f1(0.65 * 9)} m/s`);
+    check('under the VSC, at the VSC share of its corner pace: no hazard', !f.isHazard(ai), `${f1(0.65 * 9)} m/s`);
     place(ai, apexS, 0.5);
     check('under the VSC, stopped: still a hazard', f.isHazard(ai));
     f.vsc._phase = 'none';
@@ -183,7 +183,7 @@ console.log('\n== AiOpponentField on RISE short (road cars)');
 
 console.log('\n== own-pace.ts (an online car is known by its model alone)');
 {
-  const id = 'rwanda_official_short';
+  const id = 'sb_okayama';
   const file = `public/tracks/${id}/track_data.json`;
   if (existsSync(file)) {
     setActiveTrack(id, JSON.parse(readFileSync(file, 'utf8')) as RawTrackJson);
@@ -195,8 +195,8 @@ console.log('\n== own-pace.ts (an online car is known by its model alone)');
     }
     check('every model\'s racing line from its class is the line its car drives', wrong.length === 0, wrong.join(', '));
     const liana = ownPaceFor(track, 'liana', 'gt3');
-    check('a model named in packets has the own pace its car has', liana !== null && vehicleOwnSpeedMs(track, 'liana', 1310) === ownSpeedAt(liana, 1310, true), `${f1(vehicleOwnSpeedMs(track, 'liana', 1310) ?? NaN)} m/s at T3`);
-    check('an unknown or missing model has none (the fixed rules hold)', vehicleOwnSpeedMs(track, 'some-mod-car', 1310) === undefined && vehicleOwnSpeedMs(track, undefined, 1310) === undefined);
+    check('a model named in packets has the own pace its car has', liana !== null && vehicleOwnSpeedMs(track, 'liana', 2632) === ownSpeedAt(liana, 2632, true), `${f1(vehicleOwnSpeedMs(track, 'liana', 2632) ?? NaN)} m/s at T8`);
+    check('an unknown or missing model has none (the fixed rules hold)', vehicleOwnSpeedMs(track, 'some-mod-car', 2632) === undefined && vehicleOwnSpeedMs(track, undefined, 2632) === undefined);
   }
 }
 

@@ -9,7 +9,7 @@
  * useStoreBuild (`use-store-build.ts`).
  */
 
-const ANDROID_APP_REFERRER = "android-app://org.librecorsa.app";
+const ANDROID_APP_REFERRER = "android-app://dev.uptimelabs.specbuildsracing";
 const STORE_FLAG_KEY = "lc-store-build";
 
 let storeBuild: boolean | undefined;

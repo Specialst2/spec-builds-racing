@@ -1,14 +1,15 @@
 /**
  * The LC26 a driver gets on the rigid-body engine: the car data with the tune of `Lc26Tune.ts`. Holds it where it was
  * set: on flat ground, against 2026 qualifying laps on the straights, on its ride heights at speed, and over laps of
- * Rwanda (on the road, off its plank, tyres in their window).
+ * Okayama (on the road, off its plank, tyres in their window).
  *
  *   npx tsx scripts/verify/verify-lc26-tuned.ts
  *
  * `verify-lc26-fold.ts` compares the two engines on the untouched data; this is the tuned car on its own bands.
  */
 import * as THREE from 'three';
-import { getActiveTrackData } from '../../src/lib/track-data';
+import { readFileSync } from 'node:fs';
+import { getActiveTrackData, setActiveTrack } from '../../src/lib/track-data';
 import { F12026CarSim } from '../../src/lib/sim/f12026-car/F12026CarSim';
 import { FlatGroundQuery } from '../../src/lib/sim/f12026-car/TrackColliderQuery';
 import { VehiclePhysics } from '../../src/lib/sim/f12026-car/VehiclePhysics';
@@ -503,8 +504,10 @@ console.log('\n== Where the drag acts');
   check('Flaps open: the drag acts lower, and the front axle carries 100 to 200 N more', own.flaps > 0.99 && between(open, 100, 200), `${f(open, 0)} N`);
 }
 
-console.log('\n== Laps of Rwanda (autopilot)');
+console.log('\n== Laps of Okayama (autopilot)');
 {
+  // Short runs between braking zones keep the discs in their operating window.
+  setActiveTrack('sb_okayama', JSON.parse(readFileSync('public/tracks/sb_okayama/track_data.json', 'utf8')));
   const track = getActiveTrackData();
   const sim = createLc26Sim(track);
   sim.resetToStartGrid(true);

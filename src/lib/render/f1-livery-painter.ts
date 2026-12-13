@@ -104,7 +104,7 @@ export function resolveLiveryVisual(livery: LiveryConfig): LiveryVisualSpec {
     numberColor: livery.accent,
     carbonExposure: 0.7,
     sponsors: {
-      title: livery.team.toUpperCase().slice(0, 12) || "LIBRECORSA",
+      title: livery.team.toUpperCase().slice(0, 12) || "SPEC BUILDS",
       wing: "APEX LABS",
       nose: "VELOX",
       halo: "KRONOS",
@@ -633,17 +633,26 @@ function drawEmblem(
       break;
     }
     case "volt": {
-      // LibreCorsa diagonal double-chevron speed mark
-      ctx.fillStyle = accent;
-      for (const off of [-r * 0.28, r * 0.24]) {
-        ctx.beginPath();
-        ctx.moveTo(off - r * 0.35, r * 0.65);
-        ctx.lineTo(off + r * 0.12, -r * 0.65);
-        ctx.lineTo(off + r * 0.42, -r * 0.65);
-        ctx.lineTo(off - r * 0.05, r * 0.65);
-        ctx.closePath();
-        ctx.fill();
-      }
+      // Match the diagonal strokes of the Spec Builds mark.
+      ctx.save();
+      ctx.scale(size / 96, size / 96);
+      ctx.translate(-48, -48);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 7;
+      ctx.lineJoin = "bevel";
+      ctx.beginPath();
+      ctx.moveTo(19, 61);
+      ctx.lineTo(48, 32);
+      ctx.lineTo(77, 32);
+      ctx.lineTo(48, 61);
+      ctx.lineTo(32, 61);
+      ctx.moveTo(23, 71);
+      ctx.lineTo(44, 71);
+      ctx.lineTo(76, 39);
+      ctx.moveTo(19, 47);
+      ctx.lineTo(40, 26);
+      ctx.stroke();
+      ctx.restore();
       break;
     }
   }

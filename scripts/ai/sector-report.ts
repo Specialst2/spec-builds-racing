@@ -2,7 +2,7 @@
  * A car's sector times on the stored line: its own driver (what the field races with where the car has no checked
  * plan), a drive plan at each grip asked for, and the online boards' fastest lap in that car (scripts/ai/fetch-ghosts.ts).
  *
- *   npx tsx scripts/ai/sector-report.ts --track rwanda_official_short --car liana [--grips 0.95,1] [--line gt3]
+ *   npx tsx scripts/ai/sector-report.ts --track kuwait_motor_town --car liana [--grips 0.95,1] [--line gt3]
  *
  * Per sector: the time, the slowest and exit speed, and the worst distance from the line; then where in the first
  * sector each run loses to the quickest, 100 m at a time. Runs are flying laps on the full physics
@@ -22,7 +22,7 @@ const opt = (name: string, fallback: string) => {
   const i = argv.indexOf(`--${name}`);
   return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : fallback;
 };
-const trackId = opt('track', 'rwanda_official_short');
+const trackId = opt('track', 'kuwait_motor_town');
 const car = physicsLapVehicle(opt('car', 'liana') as PhysicsLapCar);
 const grips = opt('grips', '0.95,1').split(',').map(Number);
 const raw = JSON.parse(readFileSync(`public/tracks/${trackId}/track_data.json`, 'utf8')) as RawTrackJson & {

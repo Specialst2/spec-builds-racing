@@ -281,16 +281,17 @@ check('Trackside TV: the aim settles on the car at any frame rate, and does not 
 // The title screen's aerial tour (menu-aerial.ts)
 // ---------------------------------------------------------------------------------------------------------------
 
-const riseGp = (() => {
-  // The GP layout's own data, built and then the short layout put back for the checks below
-  setActiveTrack('rwanda_official', JSON.parse(readFileSync('public/tracks/rwanda_official/track_data.json', 'utf8')) as RawTrackJson);
-  const gp = getActiveTrackData(1200);
-  setActiveTrack('rwanda_official_short', JSON.parse(readFileSync('public/tracks/rwanda_official_short/track_data.json', 'utf8')) as RawTrackJson);
-  return gp;
-})();
-// A hill climb: the short layout cut into a point-to-point run, its closing line (2600 .. 5200 m) with no road
+function tourTrack(id: string) {
+  setActiveTrack(id, JSON.parse(readFileSync(`public/tracks/${id}/track_data.json`, 'utf8')) as RawTrackJson);
+  return getActiveTrackData(1200);
+}
+const watkinsGlen = tourTrack('sb_watkins_glen');
+const chang = tourTrack('sb_chang');
+// Restore the bundled track for the remaining checks.
+setActiveTrack('kuwait_motor_town', JSON.parse(readFileSync('public/tracks/kuwait_motor_town/track_data.json', 'utf8')) as RawTrackJson);
+// A hill climb: Watkins Glen cut into a point-to-point run, its closing line (2600 .. 5200 m) with no road
 const p2pDef = { finishS: 2400, endS: 2600, startS: 5200 };
-const hillClimb: BuiltTrackData = { ...track, pointToPoint: p2pDef };
+const hillClimb: BuiltTrackData = { ...watkinsGlen, pointToPoint: p2pDef };
 
 const aerialMenu = (over: Partial<CameraRigMenu> = {}): CameraRigMenu => ({ close: false, width: 1600, height: 900, aerial: true, ...over });
 
@@ -330,8 +331,8 @@ function maxRoadYNear(t: BuiltTrackData, p: THREE.Vector3, r: number) {
 }
 
 for (const [name, t] of [
-  ['RISE short', track],
-  ['RISE GP', riseGp],
+  ['Watkins Glen', watkinsGlen],
+  ['Chang', chang],
   ['a point-to-point course', hillClimb],
 ] as const) {
   check(`aerial tour on ${name}: above the road, the road in frame right of the menu, aimed at driven road, cutting between shots`, () => {

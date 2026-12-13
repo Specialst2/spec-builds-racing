@@ -1,18 +1,14 @@
 # Circuit permissions for the friends edition
 
-The official machine-readable catalogue listed 39 layouts across 24 venues on 30 November 2026. Las Vegas and Jeddah are marked unlisted and remain reachable by direct ID upstream. This inventory includes them. Kuwait Motor Town is an additional Spec Builds circuit. [Official circuit index](https://librecorsa.org/tracks/index.json) · [Upstream credits](https://github.com/librecorsa/librecorsa/blob/main/CREDITS.md)
+Spec Builds Racing includes Kuwait Motor Town and 10 independently reconstructed layouts. The permission review below draws on the [LibreCorsa](https://librecorsa.org) catalogue from 30 November 2026, including its unlisted entries for Las Vegas and Jeddah. [Official circuit index](https://librecorsa.org/tracks/index.json) · [Upstream credits](https://github.com/librecorsa/librecorsa/blob/main/CREDITS.md)
 
 ## Local assets
 
 | Circuit and layout | Length | Corners | Grid slots | Sectors | Replay cameras |
 |---|---:|---:|---:|---:|---:|
-| RISE Motordrome · Short layout | 5.340 km | 14 | 20 | 3 | 11 |
-| RISE Motordrome · Grand Prix layout | 5.895 km | 17 | 20 | 3 | 12 |
 | Kuwait Motor Town · Grand Prix circuit | 5.609 km | 20 | 20 | 3 | 16 |
 
-Both RISE layouts share one venue model, foliage, and venue photograph rendered by the upstream simulator. Their own track data retain centerline samples, road limits, pit boxes, grid transforms, checkpoints, sectors, and replay positions. The fork now includes the upstream mobile texture conversion on the same origin. Its embedded source SHA-256 matches the bundled desktop mesh. Desktop SHA-256 `afdb3df31ce06556395d7863c6fac27b97681f8c49de2ad1136fc1c3145a7ec5`. Mobile SHA-256 `de092d00b299c3946ed1337a9617631e5c31799ba2f0551ef2b689f16f752563`.
-
-RISE Motordrome by Alp Yalay (LibreCorsa) permits noncommercial sharing and adaptation under CC BY-NC-SA 4.0. Its tree models retain their individual CC BY 4.0 credits and its Poly Haven surface scans are CC0. See the [asset licence](../public/tracks/rwanda_official/LICENSE.md) and [foliage credits](../public/tracks/rwanda_official/scenery/credits.json). Kuwait uses independently generated venue geometry and credited OpenStreetMap geographic data. See the [Kuwait asset notice](../public/tracks/kuwait_motor_town/NOTICE.txt).
+Spec Builds generated the Kuwait venue geometry independently. Geographic data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See the [Kuwait asset notice](../public/tracks/kuwait_motor_town/NOTICE.txt) and [full credits](../CREDITS.md).
 
 ## Spec Builds reconstructions
 
@@ -22,7 +18,7 @@ Each layout includes its own preview, physical road and barrier geometry, track 
 
 ### Driving and Chromebook verification
 
-At 90% of the driving guide, the headless simulator completed 40 full laps across the ten circuits. Each circuit was driven by the LC26, the other Formula physics model, the AMG GT3 and one of the five new GT cars. All 40 completed without a spin or exceeding the verifier’s one-metre track-edge allowance. The checks load the same compressed collision geometry used by the browser. At Sachsenring the collision openings beside the pits were matched to the visible gaps to keep a barrier off a neighbouring section of track.
+These historical results cover the first ten reconstructions. At 90% of the driving guide, the headless simulator completed 40 full laps across the ten circuits. Each circuit was driven by the LC26, the other Formula physics model, the AMG GT3 and one of the five new GT cars. All 40 completed without a spin or exceeding the verifier’s one-metre track-edge allowance. The checks load the same compressed collision geometry used by the browser. At Sachsenring the collision openings beside the pits were matched to the visible gaps to keep a barrier off a neighbouring section of track.
 
 Ten Chrome driving sessions using the Chromebook preset loaded the respective circuit, fetched the compact car body and recorded acceleration. In a two-client private race at Chang, the drivers selected the Newcastle Fury and Morley R900. Each client loaded the other car’s body. The high-detail client loaded the full models and the Chromebook client fetched the compact models.
 

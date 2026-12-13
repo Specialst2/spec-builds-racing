@@ -1,7 +1,7 @@
 /**
  * Checks the cool-down lap after the player's flag (`src/lib/sim/cool-down.ts`): the hand-over to the autopilot, the
  * player's inputs ignored, the gentle stop where the autopilot cannot drive, and that the autopilot really brings each
- * engine's car round at the slow pace on the Rwanda colliders.
+ * engine's car round at the slow pace on the Kuwait colliders.
  * Run: npx tsx scripts/verify/verify-cool-down.ts
  */
 import { getActiveTrackData } from '../../src/lib/track-data';
@@ -66,10 +66,10 @@ console.log('Hand-over');
   check('a car whose state has blown up stops', n.mode === 'stop');
 }
 
-console.log('The autopilot brings each engine round at the slow pace (Rwanda colliders)');
+console.log('The autopilot brings each engine round at the slow pace (Kuwait colliders)');
 {
   const track = getActiveTrackData();
-  const root = loadGlbGeometry('public/tracks/rwanda_official/rwanda_official.glb');
+  const root = loadGlbGeometry('public/tracks/kuwait_motor_town/kuwait_motor_town.glb');
   const cars: [string, () => SimulatorCar][] = [
     ['LC26 (older engine)', () => new F1Physics2026(track)],
     ['LC26 (rigid-body engine)', () => createLc26Sim(track, root)],
@@ -111,8 +111,8 @@ console.log('The autopilot brings each engine round at the slow pace (Rwanda col
   /** The fallback: the autopilot off, the car braked gently to a stop on its own inputs */
   const stop = (make: () => SimulatorCar) => {
     const sim = make();
-    // On the main straight: the stop holds the wheel straight, as a car that has lost its driver would
-    sim.teleportToDistance(track.totalLengthM - 200, 40, 0);
+    // At the start line on Kuwait's main straight: the stop holds the wheel straight, as a car that has lost its driver would
+    sim.teleportToDistance(0, 40, 0);
     const cd = new CoolDown();
     let finite = true;
     let t = 0;

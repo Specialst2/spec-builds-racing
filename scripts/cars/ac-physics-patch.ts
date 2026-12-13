@@ -11,7 +11,7 @@
  * listed as unmapped with the reason, and so is one `modSimProfile` refuses; the rest is the patch. What the data does
  * not state (the tyres' heat capacities, the AI's and the HUD's plans, the garage's ranges where setup.ini gives none) is
  * the base's. `--drive` runs the result on a flat pad (`driveCheck`): straight-line acceleration, top speed, braking,
- * and an autopilot lap of RISE when its files are here.
+ * and an autopilot lap of Kuwait Motor Town when its files are here.
  */
 import { existsSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
@@ -1160,7 +1160,7 @@ export interface DriveCheck {
   brakeM: number;
   brakeG: number;
   brakeSlipDeg: number;
-  /** An autopilot lap of RISE, when its files are here */
+  /** An autopilot lap of Kuwait Motor Town, when its files are here */
   lap?: { done: boolean; lapS: number; maxSlipDeg: number; beyondM: number; topKmh: number };
 }
 
@@ -1173,7 +1173,7 @@ const SPIN_DEG = 20;
  * off the throttle while the driven wheels spin past 15 %, as a driver of a car with no traction control would (no
  * spin: under 20 deg of body slip; a top speed of 80–450 km/h; 0–100 km/h no quicker than 1.5 s); then braked to a stop
  * with ABS from 200 km/h or 90 % of its top speed (stopped within a minute, at 0.4 g or more on average, under 20 deg of
- * slip); then, with `lap`, two laps of RISE on the autopilot within 15 minutes
+ * slip); then, with `lap`, two laps of Kuwait Motor Town on the autopilot within 15 minutes
  */
 export async function driveCheck(profile: CarSimProfile, opts: { lap?: boolean } = {}): Promise<DriveCheck> {
   const { F12026CarSim } = await import('../../src/lib/sim/f12026-car/F12026CarSim');
@@ -1236,12 +1236,12 @@ export async function driveCheck(profile: CarSimProfile, opts: { lap?: boolean }
   if (brakeSlip > SPIN_DEG) problems.push(`it spun under braking (${brakeSlip.toFixed(1)} deg of body slip)`);
 
   const out: DriveCheck = { ok: false, problems, t100, topKmh: top, straightSlipDeg: straightSlip, straightYawRadS: straightYaw, straightDriftM: drift, brakeFromKmh: from, brakeStopped, brakeM, brakeG, brakeSlipDeg: brakeSlip };
-  const rise = join(__dirname, '..', '..', 'public', 'tracks', 'rwanda_official', 'rwanda_official.glb');
-  if (opts.lap && existsSync(rise)) {
+  const circuit = join(__dirname, '..', '..', 'public', 'tracks', 'kuwait_motor_town', 'kuwait_motor_town.glb');
+  if (opts.lap && existsSync(circuit)) {
     const { getActiveTrackData } = await import('../../src/lib/track-data');
     const { loadGlbGeometry } = await import('../lib/glb-geometry');
     const track = getActiveTrackData();
-    const sim = new F12026CarSim(track, loadGlbGeometry(rise), profile);
+    const sim = new F12026CarSim(track, loadGlbGeometry(circuit), profile);
     sim.resetToStartGrid(true);
     sim.aiAutopilot = true;
     sim.aiPaceScale = 1;
@@ -1255,8 +1255,8 @@ export async function driveCheck(profile: CarSimProfile, opts: { lap?: boolean }
     }
     const done = sim.telemetry.lapCount >= lap0 + 2;
     out.lap = { done, lapS: (sim.telemetry.lastLapTimeMs ?? 0) / 1000, maxSlipDeg: maxSlip, beyondM: Math.max(0, beyond), topKmh: sim.telemetry.allTimeTopSpeedKmh };
-    if (!done) problems.push("the autopilot didn't finish its laps of RISE within 15 minutes");
-    else if (maxSlip > 25) problems.push(`it slid ${maxSlip.toFixed(0)} deg sideways on its autopilot lap of RISE`);
+    if (!done) problems.push("the autopilot didn't finish its laps of Kuwait Motor Town within 15 minutes");
+    else if (maxSlip > 25) problems.push(`it slid ${maxSlip.toFixed(0)} deg sideways on its autopilot lap of Kuwait Motor Town`);
   }
   out.ok = problems.length === 0;
   return out;
@@ -1289,7 +1289,7 @@ async function main(): Promise<void> {
   }
   if (values.drive || values.lap) {
     const d = await driveCheck(p.profile, { lap: values.lap });
-    console.log(`\nDrive: 0–100 ${d.t100.toFixed(2)} s, top ${d.topKmh.toFixed(0)} km/h, slip ${d.straightSlipDeg.toFixed(1)} deg, yaw ${d.straightYawRadS.toFixed(3)} rad/s; ${d.brakeFromKmh}→0 in ${d.brakeM.toFixed(1)} m (${d.brakeG.toFixed(2)} g)` + (d.lap ? `; RISE lap ${d.lap.lapS.toFixed(2)} s, top ${d.lap.topKmh.toFixed(0)} km/h, slip ${d.lap.maxSlipDeg.toFixed(1)} deg` : ''));
+    console.log(`\nDrive: 0–100 ${d.t100.toFixed(2)} s, top ${d.topKmh.toFixed(0)} km/h, slip ${d.straightSlipDeg.toFixed(1)} deg, yaw ${d.straightYawRadS.toFixed(3)} rad/s; ${d.brakeFromKmh}→0 in ${d.brakeM.toFixed(1)} m (${d.brakeG.toFixed(2)} g)` + (d.lap ? `; Kuwait Motor Town lap ${d.lap.lapS.toFixed(2)} s, top ${d.lap.topKmh.toFixed(0)} km/h, slip ${d.lap.maxSlipDeg.toFixed(1)} deg` : ''));
     console.log(d.ok ? 'Drives sanely.' : `Problems: ${d.problems.join('; ')}`);
   }
 }

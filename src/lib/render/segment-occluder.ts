@@ -9,7 +9,7 @@ import * as THREE from "three";
  * A plain mesh's triangles are copied to world space once and filed in a flat grid of 20 m cells (XZ). An instanced
  * mesh's triangles are kept once, in its own space, and each instance is filed by its world box: a sight line that
  * reaches the box is taken into the instance's space and tested there, as three's InstancedMesh.raycast does. Copying
- * every instance to world space instead cost 36 bytes per triangle per instance: RISE Motordrome's 14,000 trees came
+ * every instance to world space instead cost 36 bytes per triangle per instance: 14,000 trees in one scene came
  * to 16 M triangles and a 750 MB array, enough on its own to get the tab killed on a phone.
  *
  * A sight line only tests what lies in the cells it crosses, and stops at the first hit. Faces are culled as three's

@@ -259,11 +259,11 @@ async function main(): Promise<void> {
     return (body.laps ?? []).filter((l) => l.lapTimeMs === lap.lapTimeMs).length;
   };
 
-  // A real lap: the LC26 on autopilot round RISE Motordrome, recorded as the game records it (the second, a flying one)
+  // A real lap: the LC26 on autopilot round Kuwait Motor Town, recorded as the game records it (the second, a flying one)
   const track = getActiveTrackData();
   const car = new F1Physics2026(track);
   car.aiAutopilot = true;
-  const recorder = new LapRecorder({ trackLengthM: track.totalLengthM, turns: [], trackId: 'rwanda_official_short', vehicle: 'lc26', driverName: 'Retry Test', driverCode: 'RTT' });
+  const recorder = new LapRecorder({ trackLengthM: track.totalLengthM, turns: [], trackId: 'kuwait_motor_town', vehicle: 'lc26', driverName: 'Retry Test', driverCode: 'RTT' });
   let lap: Lap | null = null;
   for (let f = 0, laps = 0; f < 60 * 400 && !lap; f++) {
     const t = car.step(1 / 60, {});
@@ -271,7 +271,7 @@ async function main(): Promise<void> {
       telemetry: t,
       position: car.worldPosition,
       quaternion: car.worldQuaternion,
-      conditions: { assists: 'pro', compound: 'medium', surface: 'dry', realism: 'full', physicsVersion: lapPhysicsVersion('lc26', 'rwanda_official_short'), autopilot: false },
+      conditions: { assists: 'pro', compound: 'medium', surface: 'dry', realism: 'full', physicsVersion: lapPhysicsVersion('lc26', 'kuwait_motor_town'), autopilot: false },
     });
     if (done && ++laps === 2) lap = done.recording;
   }

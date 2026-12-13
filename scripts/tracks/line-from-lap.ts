@@ -2,8 +2,8 @@
  * A racing line from a lap you drove: turns a lap file saved from the game (`ghost-<track>-<car>-<time>.json`, the
  * lap summary's "Save ghost") into the seed line scripts/ai/optimize-lines.ts takes with `--seed`.
  *
- *   npx tsx scripts/tracks/line-from-lap.ts --track rwanda_official --lap ~/Downloads/ghost-rwanda_official-f12026-car-1.38.412.json
- *   npx tsx scripts/ai/optimize-lines.ts --track rwanda_official --seed line-seed-rwanda_official.json --lock 0:99999 --write
+ *   npx tsx scripts/tracks/line-from-lap.ts --track kuwait_motor_town --lap ~/Downloads/ghost-kuwait_motor_town-f12026-car-1.38.412.json
+ *   npx tsx scripts/ai/optimize-lines.ts --track kuwait_motor_town --seed line-seed-kuwait_motor_town.json --lock 0:99999 --write
  *
  * `--lock 0:99999` keeps the whole lap as driven (smoothed onto the optimiser's controls, checked by physics laps, then
  * written to the circuit's track_data.json); lock only some stretches (`--lock 650:900,2100:2400`, metres along the

@@ -8,7 +8,7 @@ from scipy.ndimage import gaussian_filter
 
 def materials(scene):
     add = scene.material
-    scans = ROOT / "scripts/tracks/rwanda-official/assets/textures"
+    scans = ROOT / "scripts/tracks/surfaces"
     for name, scan, normal in [
         ("Asphalt", "asphalt-track", True),
         ("Pit paving", "asphalt-pit-lane", False),

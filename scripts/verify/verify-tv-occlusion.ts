@@ -22,7 +22,7 @@ import { hasFile, noteSkip } from '../lib/hosted-files';
 const SIDES = [THREE.FrontSide, THREE.DoubleSide, THREE.BackSide] as const;
 let failed = 0;
 
-for (const id of ['monaco', 'rwanda_official', 'rwanda_official_short']) {
+for (const id of ['monaco', 'sb_chang', 'kuwait_motor_town']) {
   if (!hasFile(`public/tracks/${id}/track_data.json`)) {
     noteSkip(id, `public/tracks/${id}/track_data.json`);
     continue;

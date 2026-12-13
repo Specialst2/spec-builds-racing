@@ -71,7 +71,7 @@ function assert(condition: boolean, message: string): void {
 }
 
 async function runVerification() {
-  console.log('=== LIBRECORSA SIMULATOR VERIFICATION SUITE (LC26, RISE Motordrome) ===\n');
+  console.log('=== SPEC BUILDS RACING VERIFICATION SUITE (LC26, Kuwait Motor Town) ===\n');
   const track = getActiveTrackData(1200);
   const flat = createFlatTestTrack(30_000);
 
@@ -269,8 +269,7 @@ async function runVerification() {
   );
 
   // 6. The scene around a circuit model: nothing of the game's own stands on or beside the track. Every stand,
-  // building and bridge is the circuit model's (scripts/verify/verify-rwanda-official.ts checks that none of those stands
-  // on the road or hangs low over it)
+  // building and bridge is the circuit model's
   console.log('\n6. Testing that the scene adds no trackside structures of its own...');
   const builtScene = buildCircuitScene(track);
   builtScene.sceneGroup.updateMatrixWorld(true);
@@ -333,10 +332,8 @@ async function runVerification() {
   console.log('\n7b. Testing AI Opponent Field (start lights, traffic, contact)...');
   const racer = new F1Physics2026(track);
   racer.setAssistPreset('pro');
-  // A fixed seed: the lap-to-lap errors and the start hold replay the same race on every run. Which seeds get a car
-  // squeezed wide onto the outer hairpin road at the South Hairpin moves with anything that shifts the cars' gaps
-  // earlier in the lap (such as the default AI skill); seed 4 swaps places cleanly at the default skill
-  const field = new AiOpponentField(track, racer, undefined, undefined, { seed: 4 });
+  // A fixed seed makes the field's start and passing manoeuvres reproducible on KMT.
+  const field = new AiOpponentField(track, racer, undefined, undefined, { seed: 11 });
   field.startRace(true);
   racer.aiAutopilot = true;
   racer.aiPaceScale = 0.99;
@@ -410,7 +407,7 @@ async function runVerification() {
   );
 
   // Dynamic 3D Dashed Braking Line color update
-  builtScene.updateDynamicRacingLine(520, 82); // Approaching T1 at 295 km/h
+  builtScene.updateDynamicRacingLine(520, 82); // Exiting T1 at 295 km/h
   const colorAttr = builtScene.racingLineMesh.geometry.getAttribute('color');
   assert(
     Boolean(colorAttr && colorAttr.count > 100),
@@ -423,7 +420,7 @@ async function runVerification() {
   // 9.1 Downforce level and ride heights at 270 km/h
   assert(
     df270 >= 7000 && df270 <= 16500,
-    `2026 F1 downforce level at 270 km/h at Bugesera air density (${df270.toFixed(0)} N within [7000, 16500] N)`
+    `2026 F1 downforce level at 270 km/h at nominal air density (${df270.toFixed(0)} N within [7000, 16500] N)`
   );
   const simHighSpeed = new F1Physics2026(flat);
   simHighSpeed.teleportToDistance(100, 270 / 3.6);
@@ -485,9 +482,9 @@ async function runVerification() {
   );
 
   // 9.4 Inward Track Banking Sign Verification
-  const bankedRightSample = track.samples.find((s) => s.bankingRad > (3.0 * Math.PI) / 180);
+  const bankedRightSample = track.samples.find((s) => s.bankingRad > (1.9 * Math.PI) / 180);
   assert(
-    Boolean(bankedRightSample && bankedRightSample.binormal.y < -0.04),
+    Boolean(bankedRightSample && bankedRightSample.binormal.y < -0.033),
     `Positive banking tilts track surface inward toward right-hand apex (banking=${((bankedRightSample?.bankingRad ?? 0) * 180 / Math.PI).toFixed(1)}°, binormal.y=${bankedRightSample?.binormal.y.toFixed(4)})`
   );
 
@@ -734,12 +731,12 @@ async function runVerification() {
     `Circuit model (${(glbBytes / 1048576).toFixed(2)} MiB < 24 MB, its folder ${(totalTrackBytes / 1048576).toFixed(2)} MiB < 25 MB) and ${tvCams.length} trackside TV cameras (active cam @ 0.25 = ${sampleTvCam?.name})`
   );
 
-  // 9.9 Dynamic braking-line urgency ahead of Turn 2 (the first heavy stop: Turn 1 is a flat-out sweeper)
+  // 9.9 Dynamic braking-line urgency ahead of Turn 2 (the heavy stop after the long straight)
   // follows the LC26 speed profile
-  const t1S = TURN_METADATA.find((t) => t.number === 1)?.sApprox ?? 366;
-  const t2S = TURN_METADATA.find((t) => t.number === 2)?.sApprox ?? 664;
+  const t1S = TURN_METADATA.find((t) => t.number === 1)!.sApprox;
+  const t2S = TURN_METADATA.find((t) => t.number === 2)!.sApprox;
   const carS = t1S + 40;
-  const carKmh = 285;
+  const carKmh = 310;
   const carV = carKmh / 3.6;
   const urgencyAt = (s: number) => evaluateDynamicBrakingUrgency(track, carS, carV, s);
   // Last possible brake point for the approach speed from the car model's braking envelope
@@ -1016,7 +1013,6 @@ async function runVerification() {
         offAt = smp.s;
       }
     }
-    // (5 cm: the link hairpin turns at R 15 m over a crest, and 1,200 runtime samples follow its 5 m export samples to 4 cm)
     assert(
       maxOffRoadM < 0.05,
       `Runtime centreline follows the exported road samples (max deviation ${(maxOffRoadM * 100).toFixed(1)} cm at s ${offAt.toFixed(0)} m; < 5 cm)`
@@ -1056,25 +1052,19 @@ async function runVerification() {
       const flareR = Math.abs(at(i + 1).rR + at(i + 1).gR - (at(i).rR + at(i).gR)) / ds;
       maxFlare = Math.max(maxFlare, flareL, flareR);
     }
-    // RISE Motordrome's short lap. Its sharpest vertical curve is the crest the link hairpin turns over (0.008 1/m,
-    // taken at 55 km/h)
     assert(
-      maxD2z < 0.009,
-      `Centreline vertical curvature |d²Z/ds²| peaks at ${maxD2z.toFixed(5)} 1/m (< 0.009: no bumps or creases at ${ds.toFixed(2)} m sampling)`
+      maxD2z < 0.001,
+      `Centreline vertical curvature |d²Z/ds²| peaks at ${maxD2z.toFixed(5)} 1/m (< 0.001: no bumps or creases at ${ds.toFixed(2)} m sampling)`
     );
-    // (the link climbs 20 m to the upper road within 165 m, from a stretch that is already at 14 %: it peaks at 15.2 %)
     assert(
-      maxGrade > 0.1 && maxGrade < 0.16 && minGrade < -0.1 && minGrade > -0.16,
-      `Longitudinal grades reach +${(maxGrade * 100).toFixed(1)} % / ${(minGrade * 100).toFixed(1)} % (designers' 10.8-15 % climbs and plunges; the link 15.2 %: each between 10 and 16 %)`
+      maxGrade > 0.04 && maxGrade < 0.05 && minGrade < -0.03 && minGrade > -0.04,
+      `Longitudinal grades reach +${(maxGrade * 100).toFixed(1)} % / ${(minGrade * 100).toFixed(1)} % (Kuwait Motor Town climbs at 4–5 % and descends at 3–4 %)`
     );
-    // (20 m of the short lap, where the link leaves the lap, are still on the banking of the bend before: under 2 %
-    // the wrong way. The Bowl banks at 12.5 % and its banking comes in over 30 m)
     assert(
-      offCamber <= 4 && maxAdverseDeg < 1.2 && maxBankDeg <= 7.5 && maxTwistDegPerM <= 0.3,
-      `Camber into every corner but ${offCamber} of ${cornerSamples} corner samples (<= 4, at most ${maxAdverseDeg.toFixed(2)}° the wrong way), peak banking ${maxBankDeg.toFixed(1)}° (<= 7.5°: The Bowl's 12.5 %), twist ${maxTwistDegPerM.toFixed(3)}°/m (<= 0.3)`
+      offCamber <= 4 && maxAdverseDeg < 1.2 && maxBankDeg <= 2.1 && maxTwistDegPerM <= 0.1,
+      `Camber into every corner but ${offCamber} of ${cornerSamples} corner samples (<= 4, at most ${maxAdverseDeg.toFixed(2)}° the wrong way), peak banking ${maxBankDeg.toFixed(1)}° (<= 2.1°), twist ${maxTwistDegPerM.toFixed(3)}°/m (<= 0.1)`
     );
-    // (a run-off bay opens at up to 65° to the road, and the paving of a joining road begins across one sample)
-    assert(maxFlare < 2.2, `Run-off / gravel outer edges flare at most ${maxFlare.toFixed(2)} m per metre (< 2.2)`);
+    assert(maxFlare < 0.75, `Run-off / gravel outer edges flare at most ${maxFlare.toFixed(2)} m per metre (< 0.75)`);
   }
 
   // 12. Missed braking points: flat out at 300 km/h into the outside barriers of two corners, then drive away.
@@ -1083,7 +1073,7 @@ async function runVerification() {
   {
     console.log('\n12. Barrier hits (missed braking points)...');
     const crashTrack = getActiveTrackData();
-    const trackRoot = loadGlbGeometry('public/tracks/rwanda_official/rwanda_official.glb');
+    const trackRoot = loadGlbGeometry('public/tracks/kuwait_motor_town/kuwait_motor_town.glb');
     const walls = TrackWallQuery.fromTrackRoot(trackRoot);
     const check = (name: string, ok: boolean, detail: string) => assert(ok, `${name} (${detail})`);
     checkBarrierCrashes(check, 'LC26 (GLB walls)', crashTrack, walls, () => {

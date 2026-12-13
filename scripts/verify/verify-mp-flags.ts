@@ -10,7 +10,7 @@
  *  3. No flicker: a one-frame cause raises nothing, a cause that comes and goes keeps one steady flag
  *  4. The start: a whole grid crawling away from the lights raises no flag; nor does a player who has finished
  *  5. The remote cars placed from their pose (a straight test track): along-track speed from the velocity
- *  6. Slow for the car itself (RISE short): a road car at its normal hairpin speed is no incident, nor flagged by the
+ *  6. Slow for the car itself (Okayama): a road car taking a slow corner is no incident, nor flagged by the
  *     fair-play rule; stopped or crawling it is; a model this client doesn't know keeps the fixed 9 m/s
  */
 import { existsSync, readFileSync } from 'node:fs';
@@ -266,45 +266,44 @@ const kinds = (f: MultiplayerFlags, t: number) => (f.feed(t) ?? []).map((m) => m
 
 // ---- 6. Slow for the car itself -------------------------------------------------------------------------------------
 {
-  const id = 'rwanda_official_short';
+  const id = 'sb_okayama';
   const file = `public/tracks/${id}/track_data.json`;
   if (!existsSync(file)) {
     console.log(`SKIP  ${file} is not here (hosted asset)`);
   } else {
     setActiveTrack(id, JSON.parse(readFileSync(file, 'utf8')) as RawTrackJson);
-    const rise = getActiveTrackData(1200);
-    // RISE short's Turn 3 hairpin: a road car (the Liana) on its own autopilot is at 7.8 m/s there every lap, the
-    // LC26 at 12.3; a straight (~400 m) for both
-    const T3 = 1316;
-    const liana = vehicleOwnSpeedMs(rise, 'liana', T3);
-    const lc26 = vehicleOwnSpeedMs(rise, 'lc26', T3);
-    const at = (v: number, ownMs: number | undefined) => causeOf(car({ s: T3, speedMs: v, alongMs: v, ownMs }));
-    check('a road car at its normal hairpin speed (7.8 m/s) is no incident', liana !== undefined && at(7.8, liana) === null, `own ${liana?.toFixed(1)} m/s`);
+    const circuit = getActiveTrackData(1200);
+    // Okayama Turn 8. The road car can slow below 9 m/s here while an LC26 is still well above it.
+    const apexS = 2644;
+    const liana = vehicleOwnSpeedMs(circuit, 'liana', apexS);
+    const lc26 = vehicleOwnSpeedMs(circuit, 'lc26', apexS);
+    const at = (v: number, ownMs: number | undefined) => causeOf(car({ s: apexS, speedMs: v, alongMs: v, ownMs }));
+    check('a road car taking a slow corner (7.8 m/s) is no incident', liana !== undefined && at(7.8, liana) === null, `own ${liana?.toFixed(1)} m/s`);
     check('…which the fixed 9 m/s made a slow car', at(7.8, undefined) === 'slow');
     check('the same car crawling there (5 m/s) is slow', at(5, liana) === 'slow');
     check('stopped there it is stopped', at(0.5, liana) === 'stopped');
     check('an LC26 there is judged as before (9 m/s)', lc26 !== undefined && at(8.8, lc26) === 'slow' && at(9.2, lc26) === null, `own ${lc26?.toFixed(1)} m/s`);
-    check('a road car on a straight is judged as before (9 m/s)', at(8.8, vehicleOwnSpeedMs(rise, 'liana', 400)) === 'slow');
-    check('a model this client doesn\'t know keeps the fixed 9 m/s', at(8.8, vehicleOwnSpeedMs(rise, 'some-mod-car', T3)) === 'slow');
+    check('a road car on a straight is judged as before (9 m/s)', at(8.8, vehicleOwnSpeedMs(circuit, 'liana', 400)) === 'slow');
+    check('a model this client doesn\'t know keeps the fixed 9 m/s', at(8.8, vehicleOwnSpeedMs(circuit, 'some-mod-car', apexS)) === 'slow');
 
-    // The flag over two seconds of it: a road car through the hairpin raises none, a car stopped there does
+    // The flag over two seconds of it: a road car through the corner raises none, a car stopped there does
     const flagsFor = (speedMs: number) => {
       const f = new MultiplayerFlags();
-      for (let t = 30; t < 32; t += DT) f.update(DT, t, T3 - 100, LAP, [car({ s: T3, speedMs, alongMs: speedMs, ownMs: liana })]);
+      for (let t = 30; t < 32; t += DT) f.update(DT, t, apexS - 100, LAP, [car({ s: apexS, speedMs, alongMs: speedMs, ownMs: liana })]);
       return f.yellow;
     };
-    check('the player\'s flag: none for a road car through its hairpin, up for one stopped there', !flagsFor(7.8) && flagsFor(0.5));
+    check('the player\'s flag: none for a road car through the corner, up for one stopped there', !flagsFor(7.8) && flagsFor(0.5));
 
     // The fair-play rule: the car judges itself by its own pace too, so it neither flags itself (`hz`) nor is passed
-    // through at its normal hairpin speed
+    // through at normal cornering speed
     const self = (speedMs: number, ownMs?: () => number | undefined) => {
       const h = new HazardState();
-      let s = T3 - 30;
-      for (let t = 0; t < 2; t += DT) h.update(DT, { speedMs, trackS: (s += speedMs * DT), lapLengthM: rise.totalLengthM, offTrack: false, ownMs });
+      let s = apexS - 30;
+      for (let t = 0; t < 2; t += DT) h.update(DT, { speedMs, trackS: (s += speedMs * DT), lapLengthM: circuit.totalLengthM, offTrack: false, ownMs });
       return h;
     };
-    const ownLiana = () => vehicleOwnSpeedMs(rise, 'liana', T3);
-    check('fair play: a road car at its hairpin speed neither flags itself nor ghosts', !self(7.8, ownLiana).flag && !self(7.8, ownLiana).ghost);
+    const ownLiana = () => vehicleOwnSpeedMs(circuit, 'liana', apexS);
+    check('fair play: a road car at cornering speed neither flags itself nor ghosts', !self(7.8, ownLiana).flag && !self(7.8, ownLiana).ghost);
     check('…which it did at the fixed 9 m/s', self(7.8).flag && self(7.8).ghost);
     check('…and still does crawling there', self(4, ownLiana).flag);
     let calls = 0;

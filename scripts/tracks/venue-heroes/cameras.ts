@@ -35,18 +35,6 @@ export interface VenueHeroCameraOverride {
 }
 
 export const VENUE_HERO_CAMERAS: Partial<Record<string, VenueHeroCameraOverride>> = {
-  // RISE Motordrome: Start/Finish straight framing the start gantry, main grandstand, colourful runoff & acacia hills
-  rwanda_official_short: {
-    uFrac: 0.975,
-    side: -1,
-    offsetM: 6.5,
-    heightM: 4.8,
-    lookAheadM: 120,
-    lookHeightM: 2.8,
-    lookSideM: 8,
-    fovDeg: 38,
-    cloud: 0.30,
-  },
   kuwait_motor_town: {
     uM: 5520, side: -1, offsetM: 75, heightM: 48, lookAheadM: 147,
     lookSideM: 21, lookHeightM: 2.5, fovDeg: 43, sunElevationDeg: 18, sunAzimuthDeg: 258, cloud: 0.12,

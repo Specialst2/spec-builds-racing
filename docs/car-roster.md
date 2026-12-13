@@ -28,6 +28,8 @@ LibreCorsa credits TRR for its hosted Mercedes audio. Bimbalanch’s Engine Lab 
 
 The five compact car models range from 137 to 303 kB, with 256-pixel texture limits. The original-detail models remain available. Factory cars keep separate personal bests and ghosts in browser storage and can race together in private rooms. Each car includes its factory body and paint, separate XML-derived physics, engine sample, garage portrait and compact texture edition. The driving guide uses the individual car’s mass, power within its rev range, aero fit and measured braking performance. Each conversion report lists the source revision, authors, component licences, source parameters, acceleration and braking checks. Source downloads contain the factory conversion inputs. The in-game car card links to the authors’ repository. Alternate liveries are outside this release.
 
+Spec Builds shares the model and paint conversions, compact textures and portraits under the [Free Art License 1.3](https://artlibre.org/licence/lal/en/). The original XML and corresponding data retain [GPL-2.0-or-later](../public/spec-builds/gt/newcastle-fury/LICENSE-GPL-2.0-or-later.txt). Engine samples retain the original Free Art License or CC0 terms shown in each report. The original Lister Storm behind the Newcastle Fury is by Lukas and Lubos of Czech SCGT under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Each source archive includes the original input files and associated notices.
+
 | Car | Conversion report | Editable inputs |
 | --- | --- | --- |
 | Newcastle Fury LS1 | [Physics, credits and licences](../public/spec-builds/gt/newcastle-fury/CONVERSION.md) | [Download](../public/spec-builds/gt/newcastle-fury/source.zip) |

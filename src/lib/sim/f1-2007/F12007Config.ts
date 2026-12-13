@@ -825,9 +825,9 @@ const REAR_CAMBER: LutPoints = [
  *    it (`VehiclePhysics` weighs the surface 0.3 to the data's 0.25)
  *  - the liner, with the gas in the tyre and the rim (which the data has not), is this model's own: barely joined to
  *    the bulk, warmed by its own rolling heat and cooled by the air, set so that the gas follows the data's core, which
- *    sets the data's pressure, on autopilot laps of RISE from cold and from blankets (within 3.5 °C, 0.5 psi) [est]
+ *    sets the data's pressure, on autopilot reference laps from cold and from blankets (within 3.5 °C, 0.5 psi) [est]
  * The scale is the core's heat capacity, set so the front's sliding heat share stays the LC25's 0.35: the rates are
- * the data's whatever it is. Replayed on the same RISE laps, the grip temperature is within 1–1.3 °C of the data's
+ * the data's whatever it is. Replayed on the same laps, the grip temperature is within 1–1.3 °C of the data's
  * intent and the tread's within 0.2–0.4 °C [derived]
  */
 /** The data's core: one twelfth of a strip's heat capacity (J/K) [derived, the scale above] */

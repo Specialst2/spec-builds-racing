@@ -311,21 +311,14 @@ export function runBarrierCrash(track: BuiltTrackData, walls: WallQuery, car: Cr
   };
 }
 
-/**
- * Outside barriers of the default circuit's Turn 8 (Lakeside, a right-hander: the barrier on the left) and Turn 12
- * (in the esses, a left-hander: on the right), each at the end of a paved run-off, where it runs along the lap for
- * over 100 m beyond the impact point: a car sliding along it stays on one face. Track distance of the impact point.
- * (The gravel outside The Bowl and the hairpins holds a crashed car, as it should: there it never drives away. And
- * off a head-on hit into a barrier that stands 6 m of grass from the road, as along the back straight, the F1 car
- * cannot turn round between the two.)
- */
+/** Outside walls of opposite-handed corners on Kuwait Motor Town, with room to drive away after impact. */
 export const BARRIER_CRASH_CORNERS = [
-  { name: 'T8', sHit: 3800, side: -1 },
-  { name: 'T12', sHit: 4400, side: 1 },
+  { name: 'T14', sHit: 3789, side: -1 },
+  { name: 'T17', sHit: 4149, side: 1 },
 ] as const;
 
 /**
- * The late-braking crash matrix as verify checks: flat out at 300 km/h into the outside barrier of Turns 8 and 12 at
+ * The late-braking crash matrix as verify checks: flat out at 300 km/h into the outside barrier of Turns 14 and 17 at
  * 20 / 45 / 70 / 90°, stepped at 60 and 144 Hz. Nothing of the car may end up past the barrier face (`maxPenM`
  * tolerance), the CG never behind it, and the car must drive away afterwards.
  */

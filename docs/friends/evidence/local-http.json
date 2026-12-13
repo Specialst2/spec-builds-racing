@@ -40,21 +40,9 @@
     "status": 200,
     "bytes": 1175,
     "layouts": [
-      "rwanda_official_short",
-      "rwanda_official",
       "kuwait_motor_town"
-    ]
-  },
-  {
-    "path": "/tracks/rwanda_official/rwanda_official.ktx2.de092d00.glb",
-    "status": 200,
-    "bytes": 18601336,
-    "sha256": "de092d00b299c3946ed1337a9617631e5c31799ba2f0551ef2b689f16f752563"
-  },
-  {
-    "path": "/tracks/rwanda_official_short/hero-960.webp",
-    "status": 200,
-    "bytes": 49394
+    ],
+    "scope": "Selected layout only. The byte count records the original HTTP response."
   },
   {
     "path": "/tracks/kuwait_motor_town/hero-960.webp",

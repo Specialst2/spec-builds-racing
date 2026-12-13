@@ -148,7 +148,7 @@ export const LINE_CHECK_REF_BASE = 0.995;
 /** A lone autopilot lap at full pace */
 export const AUTOPILOT_REF_BASE = 1;
 /**
- * Lap time per unit of pace under full pace (share of the reference): measured on AI fields at Pro (LC26 at RISE,
+ * Lap time per unit of pace under full pace (share of the reference): measured on AI fields at Pro (LC26 on the reference layout,
  * GT3 at the Red Bull Ring, LC26 at Istanbul), 0.61-0.68
  */
 export const AI_QUALI_SLOPE = 0.65;

@@ -1,7 +1,7 @@
 # Boxer 96 LS-RSR: converted from Speed Dreams
 
 - Source: https://forge.a-lec.org/speed-dreams/ls2-boxer-96rsr/src/commit/ad13e0968939bf7f43b32c8507e159b563bd0bca
-- Authors: Eric Espie, Jean-Christophe Durieu, Olaf Sa�ick, Bernhard Wymann, Wolf-Dieter Beelitz, Krist'f K'ly-Kullai, W-E-C
+- Authors: Eric Espie, Jean-Christophe Durieu, Olaf Saßnick, Bernhard Wymann, Wolf-Dieter Beelitz, Kristóf Kály-Kullai, W-E-C
 - Licence: Free Art License 1.3, GNU GPL 2.0 or later; the shared wheel wheel0.acc: FAL-1.3 (Speed Dreams' default for its data)
 - Physics: a patch on the `amg-gt3` model (its category LS-GT2 is gt3 (amg-gt3); nearest in mass, power and weight split).
 - Sound: its own engine sample (996rsr.wav), resampled to Speed Dreams' pitch at each rpm of the bank (rpm scale 0.72: the sample's own pitch at 7958 rpm), at Speed Dreams' loudness on and off throttle

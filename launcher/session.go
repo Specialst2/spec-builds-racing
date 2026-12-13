@@ -115,7 +115,7 @@ func (s *session) serveOpen(w http.ResponseWriter, r *http.Request) {
 	case s.spent[code]:
 		// Its first use may not have been the game's window: nobody's cookie works from now on
 		s.secret = randomToken()
-		fmt.Fprintln(os.Stderr, "The address that opens the game was used twice, so converting is switched off until LibreCorsa starts again.")
+		fmt.Fprintln(os.Stderr, "The address that opens the game was used twice, so converting is switched off until Spec Builds Racing starts again.")
 	}
 	s.mu.Unlock()
 	w.Header().Set("Cache-Control", "no-store")

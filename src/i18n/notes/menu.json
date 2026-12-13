@@ -66,7 +66,6 @@
   "credits.hudLicences": "Keep THIRD_PARTY_NOTICES.md as it is (a file name) and the <link></link> tags around it.",
   "credits.nissansTitle": "Credits heading for two Nissan Skyline race cars.",
   "credits.pfalzdriverTitle": "Credits heading: three car names. Only 'and' is translated.",
-  "credits.sceneryTitle": "Credits heading: 3D scenery placed beside the RISE Motordrome circuit (a circuit name, not translated).",
   "credits.rightsBody": "'me' is the game's solo developer.",
   "credits.builtWith": "Keep the product and licence names (Next.js, React, Three.js, Tailwind CSS, GNU AGPL v3.0) as they are.",
   "browser.search": "Label of the search field in the circuit and car browsers.",

@@ -205,7 +205,7 @@ async function main(): Promise<void> {
     );
     check('numbers: laps counted, per day and in all', body.lapsCounted && body.totals.laps === 60 * 3 + 1 + 4 && body.perDay.find((d) => d.day === '2026-11-12')?.laps === 4, `${body.totals.laps}`);
     check('numbers: groups carry their laps', body.byCircuit.find((c) => c.id === 'spielberg')?.laps === 181 && body.byCar[0]?.laps === 185);
-    check('numbers: the circuit list is the game\'s', CIRCUIT_IDS.has('spielberg') && CIRCUIT_IDS.has('rwanda_official_short') && !CIRCUIT_IDS.has('monza'));
+    check('numbers: the circuit list is the game\'s', CIRCUIT_IDS.has('spielberg') && CIRCUIT_IDS.has('kuwait_motor_town') && !CIRCUIT_IDS.has('monza'));
     check(
       'numbers: circuits the game no longer has, most sessions first, with the last day seen',
       body.retired.map((r) => `${r.id}:${r.sessions}:${r.lastDay}`).join() === 'monza:7:2026-11-13,not_a_track:1:2026-11-13',

@@ -114,7 +114,7 @@ export function withPlanningGrip(car: SpeedProfileCarModel, grip: number): Speed
   return grip === 1 ? car : { ...car, muLat: car.muLat * grip, muLong: car.muLong * grip };
 }
 
-/** Air density at the circuit (Bugesera ≈ 1400 m ASL) used for nominal profiles */
+/** Nominal profile air density at ≈ 1400 m ASL */
 export const NOMINAL_AIR_DENSITY = 1.06;
 
 /** Total brake force at the contact patches with the pedal fully pressed (N) */
@@ -223,7 +223,7 @@ const FINE_GRID_TRIGGER_M = 6.0;
 const FINE_GRID_TARGET_M = 4.5;
 /** Physical half-chord for Menger curvature (m): ~9 m matches ±2 samples on a 5 km / 1200-sample circuit */
 const CURVATURE_CHORD_HALF_M = 9.0;
-/** Physical lookahead distance for static braking-zone grading (m): matches 3 samples on Rwanda (~13.5 m) */
+/** Physical lookahead distance for static braking-zone grading (m): matches 3 samples on the reference lap (~13.5 m) */
 const BRAKING_ZONE_LOOK_M = 13.5;
 
 export function computeSpeedProfile(
@@ -324,7 +324,7 @@ export function computeSpeedProfile(
   const gCurvAbs = new Float64Array(gn);
   if (sub === 1) {
     // Already finely sampled circuit: preserve the 5-tap signed [1, 2, 3, 2, 1]/9 kernel so narrow/bumpy
-    // short circuits (e.g. Borgloh, Rwanda) keep their exact established curvature profile without noise amplification.
+    // short circuits (e.g. Borgloh) keep their exact established curvature profile without noise amplification.
     for (let i = 0; i < gn; i++) {
       const k =
         (raw[(i - 2 + gn) % gn] +

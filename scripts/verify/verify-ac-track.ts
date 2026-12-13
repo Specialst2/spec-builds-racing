@@ -247,7 +247,7 @@ IS_PITLANE=1
   const empty = join(tmp, "notatrack");
   write(join(empty, "readme.txt"), "nothing here");
   check("a folder without an AI lane: refused, saying what it needs", /fast_lane\.ai/.test(entryOf("autotest_none", ["--src", empty]).error));
-  check("an id the game uses: refused", /taken|game/.test(entryOf("rwanda_official", ["--src", ring]).error));
+  check("an id the game uses: refused", /taken|game/.test(entryOf("kuwait_motor_town", ["--src", ring]).error));
 
   // Kunos's own circuits, and mods made of them: refused before anything is read or built
   const kunosMod = (folder: string, files: Record<string, string>, ui: Record<string, string> = {}) => {

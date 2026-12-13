@@ -31,7 +31,7 @@ const RADIUS = C.tyreCompounds[C.compoundSlots.soft].front.radius;
  * μ 1.18 (11.6 m/s² before drag), so it never brakes later than the car can stop (a 200→0 km/h stop takes 125 m). It
  * puts down 0.79 g at 54 km/h: the rears with the weight that transfers onto them, and the fronts through the centre
  * coupling, so the traction limit, which reads one driven axle at its static share, takes 0.65 of the weight. Its aero at
- * ρ 1.07, Rwanda's air, as the GT3's and the 496R's plans are: downforce 0.32 v² (CL·A 0.59 m²), drag 0.47 v² (CD·A
+ * ρ 1.07, thin air at altitude, as the GT3's and the 496R's plans are: downforce 0.32 v² (CL·A 0.59 m²), drag 0.47 v² (CD·A
  * 0.88 m²), 81 % of the downforce on the rear axle; brake force and power at the wheels from the car's data.
  */
 export const NISSAN_R32_PROFILE_CAR: SpeedProfileCarModel = {

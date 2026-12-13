@@ -1,4 +1,4 @@
-// Command librecorsa serves LibreCorsa on 127.0.0.1, the live site mirrored and kept on disk (else the static export
+// Command spec-builds-racing serves Spec Builds Racing on 127.0.0.1, the live site mirrored and kept on disk (else the static export
 // beside it) with the player's mod packages, and opens the game in a Chromium browser as an app window, so the game
 // runs online and offline. See README.md.
 package main
@@ -37,8 +37,8 @@ func main() {
 
 func run() int {
 	gameFlag := flag.String("game", "", "folder of the game's static export (default: game/ beside the launcher, else ../out)")
-	modsFlag := flag.String("mods", "", "folder of mod packages (default: Documents/LibreCorsa/mods; in a clone ../public/mods)")
-	importFlag := flag.String("import", "", "folder of circuits and cars to convert (default: Documents/LibreCorsa/import; in a clone import/)")
+	modsFlag := flag.String("mods", "", "folder of mod packages (default: Documents/SpecBuildsRacing/mods; in a clone ../public/mods)")
+	importFlag := flag.String("import", "", "folder of circuits and cars to convert (default: Documents/SpecBuildsRacing/import; in a clone import/)")
 	converterFlag := flag.String("converter", "", "the converter bundle (default: converter/ beside the launcher, else dist/converter)")
 	toolchainFlag := flag.String("toolchain", "", "where the converter's downloaded tools go (default: beside the browser profile)")
 	siteFlag := flag.String("site", "", "the live site to mirror (default: "+defaultSite+"; none in a clone); \"\" for none")
@@ -51,7 +51,7 @@ func run() int {
 	flag.Parse()
 
 	if *showVersion {
-		fmt.Println("LibreCorsa launcher", version)
+		fmt.Println("Spec Builds Racing launcher", version)
 		return 0
 	}
 	if *port < 1 || *port > 65535 {
@@ -87,7 +87,7 @@ func run() int {
 			return filepath.Join(exeDir, release), nil
 		}
 	}
-	// The player's folders: in Documents/LibreCorsa (folders.go), or in a clone where they were
+	// The player's folders: in Documents/SpecBuildsRacing (folders.go), or in a clone where they were
 	modsDir, err := playerFolder(*modsFlag, "mods", filepath.Join("..", "public", "mods"), clone)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -132,13 +132,13 @@ func run() int {
 	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", *port))
 	if err != nil {
 		if isLauncher(origin) {
-			fmt.Printf("LibreCorsa is already running at %s\n", playURL)
+			fmt.Printf("Spec Builds Racing is already running at %s\n", playURL)
 			if !*noBrowser {
 				openGame(playURL)
 			}
 			return 0
 		}
-		return failStart(asApp, fmt.Sprintf("Port %d on 127.0.0.1 is in use by another program, so LibreCorsa can't start.\n"+
+		return failStart(asApp, fmt.Sprintf("Port %d on 127.0.0.1 is in use by another program, so Spec Builds Racing can't start.\n"+
 			"Close that program, or start with --port <n> (your saves stay with the port they were made on).\n(%v)", *port, err))
 	}
 	// An update downloaded earlier goes in place now, before anything is opened, and the new launcher takes over
@@ -153,7 +153,7 @@ func run() int {
 			return 0
 		}
 		if ln, err = net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", *port)); err != nil {
-			return failStart(asApp, fmt.Sprintf("LibreCorsa couldn't take port %d back after a failed update: %v", *port, err))
+			return failStart(asApp, fmt.Sprintf("Spec Builds Racing couldn't take port %d back after a failed update: %v", *port, err))
 		}
 	}
 	// After the port: a second start hands over to the first without needing to write anywhere
@@ -235,7 +235,7 @@ func run() int {
 	if *noBrowser {
 		shown = openURL + "\n        (once; then " + playURL + ")"
 	}
-	fmt.Printf("LibreCorsa %s\n  site: %s\n  game: %s\n  mods: %s\n  import: %s\n  converter: %s\n  open: %s\n", version, siteNote, gameDir, modsDir, importDir, convNote, shown)
+	fmt.Printf("Spec Builds Racing %s\n  site: %s\n  game: %s\n  mods: %s\n  import: %s\n  converter: %s\n  open: %s\n", version, siteNote, gameDir, modsDir, importDir, convNote, shown)
 	switch {
 	case handedOver.KeepWindow:
 		// The game's window stayed open through the update: this launcher lives with its browser
@@ -317,7 +317,7 @@ func isExport(dir string) bool {
 	return err == nil && info.Mode().IsRegular()
 }
 
-// isLauncher reports whether a LibreCorsa launcher answers at origin. Whatever else holds the port is asked no more
+// isLauncher reports whether a Spec Builds Racing launcher answers at origin. Whatever else holds the port is asked no more
 // than that: its redirects aren't followed, and only a few KB of its answer are read
 func isLauncher(origin string) bool {
 	client := &http.Client{

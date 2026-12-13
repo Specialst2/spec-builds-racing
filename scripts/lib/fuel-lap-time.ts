@@ -1,5 +1,5 @@
 /**
- * Fuel load and lap time (verify-fuel-lap-time*.ts): a flying lap of RISE Motordrome on the autopilot, light, on the
+ * Fuel load and lap time (verify-fuel-lap-time*.ts): a flying lap of Kuwait Motor Town on the autopilot, light, on the
  * default load and full, on Casual (the load and its mass kept, nothing burnt). More fuel is a slower lap, by a
  * believable amount per 10 kg. Three laps a car take most of the time, so the cars are split into groups of about equal
  * driving time, one suite each, which the verify runner runs side by side.

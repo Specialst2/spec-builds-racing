@@ -24,7 +24,7 @@ const tel = (o: Record<string, unknown>) => o as unknown as CarTelemetry;
 /** JSON round trip: what a dashboard receives (also turns -0 into 0) */
 const onWire = (p: TelemetryOutPacket): TelemetryOutPacket => JSON.parse(JSON.stringify(p)) as TelemetryOutPacket;
 
-const extra = { car: 'f12026-car', track: 'rwanda_2026', maxRpm: 12000, yawRateRadS: 0.123456, pitchRad: -0.0421, rollRad: 0, nowMs: 12345.6 };
+const extra = { car: 'f12026-car', track: 'kuwait_motor_town', maxRpm: 12000, yawRateRadS: 0.123456, pitchRad: -0.0421, rollRad: 0, nowMs: 12345.6 };
 
 const full = tel({
   speedKmh: 287.44,
@@ -65,7 +65,7 @@ const full = tel({
 const expected: TelemetryOutPacket = {
   v: 1,
   car: 'f12026-car',
-  track: 'rwanda_2026',
+  track: 'kuwait_motor_town',
   t: 12346,
   speedKmh: 287.4,
   rpm: 11874,

@@ -149,8 +149,7 @@ function driveLap(
   const t = aiTrackFor(track);
   const vehicle = physicsLapVehicle(line);
   const plan = makeDrivePlan(t, offsets, carLimitsFor(vehicle, gripScale));
-  // Room for the flying start and the timed lap, on its own driver too: a road car's two laps of Le Mans or RISE's
-  // Grand Prix layout run past a fixed 400 s
+  // Room for the flying start and the timed lap, on its own driver too: a road car's two laps of Le Mans can run past a fixed 400 s
   const limitS = maxS ?? Math.max(400, 2.6 * plan.lapS + 60);
   const car = simFor(vehicle, track, root);
   car.assistPreset = 'pro';
@@ -167,7 +166,7 @@ function driveLap(
     car.resetToStartGrid(true, 0);
     // From the slowest corner of the lap's last 40 %, on the line being judged, at the speed the plan expects there:
     // the car reaches the line at its own pace. The game's flying start is the circuit's car's speed on the last
-    // straight: a Liana handed RISE's at 188 km/h, where it does 90, spun and began its timed lap from a crawl, and
+    // straight: a Liana handed a fast car's at 188 km/h, where it does 90, spun and began its timed lap from a crawl, and
     // held to its plan's speed there it still crossed the line 40 km/h slow
     let i0 = Math.floor(0.6 * t.n);
     for (let i = i0; i < Math.floor(0.97 * t.n); i++) if (plan.vExpected[i] < plan.vExpected[i0]) i0 = i;

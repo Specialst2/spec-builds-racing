@@ -2,7 +2,7 @@
   "date": "2026-11-30",
   "platform": "macOS arm64",
   "node": "26.13.0",
-  "suiteCount": 206,
+  "suiteCount": 205,
   "failedSuites": [],
   "elapsedSeconds": 698.9,
   "concurrentSuites": 2,
@@ -170,7 +170,6 @@
     "verify-road-line.ts": 1.9,
     "verify-rolling-start.ts": 9.6,
     "verify-room-server.ts": 0.3,
-    "verify-rwanda-official.ts": 4.2,
     "verify-scenery.ts": 0.2,
     "verify-sd-car.ts": 5.1,
     "verify-sd-fetch.ts": 0.3,
@@ -214,10 +213,11 @@
     "verify-windscreen-water.ts": 0.5,
     "verify-worker-race.ts": 12.6
   },
-  "cleanFullDriverLaps": 9,
   "optionalConverterFixtures": {
     "car": "passed",
     "track": "passed"
   },
-  "unavailableInputs": "Author-only and hosted meshes and original third-party Assetto Corsa mod folders were absent. Their asset-dependent checks skip in this edition."
+  "unavailableInputs": "Author-only and hosted meshes and original third-party Assetto Corsa mod folders were absent. Their asset-dependent checks skip in this edition.",
+  "originalSuiteCount": 206,
+  "scope": "Historical extract. Elapsed time covers the original full run."
 }

@@ -54,7 +54,7 @@ const STYLES: Record<string, { component: React.FC<HudDesignProps>; options: Hud
   phone: { component: PhoneHud, options: { bottomClearance: 16 } },
 };
 
-const DEFAULT_BG = "/press/screenshots/rise-side-by-side.jpg";
+const DEFAULT_BG = "/tracks/kuwait_motor_town/hero-1600.webp";
 
 interface HarnessQuery {
   style: string;

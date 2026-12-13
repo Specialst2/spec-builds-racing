@@ -6,15 +6,20 @@
  * the road's crests, the yaw and slide it feels, the wheel going light and wheels locking or spinning.
  *
  * Usage: npx tsx scripts/tracks/verify-tracks.ts [id,id,...] [pace, default 0.9]
- *        Add --factory-cars to also drive one of the Speed Dreams cars per circuit, rotating through the five.
+ *        --roster drives every car and layout in this edition, including the rigid-body LC26 and LC25.
+ *        Add --factory-cars to also drive one of the Speed Dreams cars per circuit, rotating through the roster.
  *        TRACK_JSON_DIR=<dir> reads <dir>/<id>.json in place of each circuit's track_data.json
  */
 import * as THREE from 'three';
 import { existsSync, readFileSync } from 'node:fs';
-import { getActiveTrackData, setActiveTrack, RWANDA_DRS_ZONES, BASE_ALTITUDE_M, type BuiltTrackData, type RawTrackJson } from '../../src/lib/track-data';
+import { getActiveTrackData, setActiveTrack, TRACK_DRS_ZONES, BASE_ALTITUDE_M, type BuiltTrackData, type RawTrackJson } from '../../src/lib/track-data';
 import { F1Physics2026 } from '../../src/lib/f1-physics-2026';
 import { F12026CarSim, type CarSimProfile } from '../../src/lib/sim/f12026-car/F12026CarSim';
 import { aiLineOffsetM, computeSpeedProfile, createLc26ProfileCarModel, sampleProfile } from '../../src/lib/sim/speed-profile';
+import { REPO_TRACK_IDS } from '../../src/lib/hosted-content';
+import { LC25_SIM_PROFILE } from '../../src/lib/sim/f12025-car/Lc25Sim';
+import { LC26_SIM_PROFILE } from '../../src/lib/sim/f12026-car/Lc26Sim';
+import { LC_LMDH_SIM_PROFILE } from '../../src/lib/sim/proto/LcLmdhSim';
 import { expansionCars } from '../../src/lib/spec-builds/gt-cars';
 import { createAmgGt3Sim } from '../../src/lib/sim/gt3/AmgGt3Sim';
 import { loadGlbGeometry, trackModelFiles } from '../lib/glb-geometry';
@@ -44,7 +49,7 @@ function driveLap(track: BuiltTrackData, root: THREE.Object3D, car: 'lc26' | 'f1
   const c: any = profile ? new F12026CarSim(track, root, profile) : car === 'lc26' ? new F1Physics2026(track) : car === 'gt3' ? createAmgGt3Sim(track, root) : new F12026CarSim(track, root);
   if (car === 'lc26') c.attachTrackRoot(root);
   // the GT3 paces off its own guide (target speeds and braking envelope on its line), the F1 cars off the circuit's
-  const guide = car === 'gt3' ? c.brakingGuide : null;
+  const guide = car === 'gt3' || profile ? c.brakingGuide : null;
   const guideAt = (s: number) =>
     guide ? sampleProfile(guide.speedMs, wrap(s), L) : track.getSampleAtDistance(wrap(s)).optimalSpeedKmh / 3.6;
   // The guide is flat-road; a driver lifts for a crest in a corner. Over a crest (vertical curvature kv < 0) the
@@ -69,7 +74,7 @@ function driveLap(track: BuiltTrackData, root: THREE.Object3D, car: 'lc26' | 'f1
     paceTarget[i] = vp;
   }
   const targetAt = (s: number) => sampleProfile(paceTarget, wrap(s), L);
-  const decelOf = (u: number) => (guide ? 0.8 * 9.81 * (1.0 + 0.35 * Math.min(1, (u / 70) ** 2)) : plannedDecel(u));
+  const decelOf = (u: number) => (car === 'gt3' ? 0.8 * 9.81 * (1.0 + 0.35 * Math.min(1, (u / 70) ** 2)) : plannedDecel(u));
   c.assistPreset = 'assisted';
   c.setAssistPreset?.('assisted');
   c.teleportToDistance(60, 60 / 3.6);
@@ -178,9 +183,10 @@ function driveLap(track: BuiltTrackData, root: THREE.Object3D, car: 'lc26' | 'f1
   return { finished: dist >= L, timeS: t, maxSlipDeg: maxSlip, spins, maxBeyondEdgeM: Math.max(0, maxOff), notes };
 }
 
-// RISE Motordrome comes first in the index: the baseline the thresholds are judged against
+// Kuwait Motor Town heads the index.
 const index = JSON.parse(readFileSync('public/tracks/index.json', 'utf8')) as { id: string; name: string }[];
-const only = process.argv[2] && process.argv[2] !== 'all' ? process.argv[2].split(',') : null;
+const roster = process.argv.includes('--roster');
+const only = process.argv[2] && process.argv[2] !== 'all' ? process.argv[2].split(',') : roster ? [...REPO_TRACK_IDS] : null;
 const entries = only
   ? only.map((id) => {
       const found = index.find((e) => e.id === id);
@@ -197,7 +203,6 @@ const fail = (msg: string) => {
   console.log(`FAIL  ${msg}`);
 };
 
-const factoryCars = process.argv.includes('--factory-cars') ? expansionCars : [];
 for (const [index, entry] of entries.entries()) {
   // TRACK_JSON_DIR=<dir> reads <dir>/<id>.json instead (e.g. saved copies, to compare against a baseline)
   const raw = process.env.TRACK_JSON_DIR
@@ -206,7 +211,7 @@ for (const [index, entry] of entries.entries()) {
   setActiveTrack(entry.id, raw);
   const track = getActiveTrackData(1200);
   const L = track.totalLengthM;
-  console.log(`\n== ${entry.name} (${entry.id}): ${(L / 1000).toFixed(3)} km, ${raw.turns.length} turns, ${RWANDA_DRS_ZONES.length} DRS zones, base altitude ${BASE_ALTITUDE_M} m`);
+  console.log(`\n== ${entry.name} (${entry.id}): ${(L / 1000).toFixed(3)} km, ${raw.turns.length} turns, ${TRACK_DRS_ZONES.length} DRS zones, base altitude ${BASE_ALTITUDE_M} m`);
   const bad = track.samples.filter(
     (s) => ![s.position.x, s.position.y, s.position.z, s.width, s.optimalSpeedKmh, s.curvature].every(Number.isFinite)
   );
@@ -236,8 +241,15 @@ for (const [index, entry] of entries.entries()) {
   const drives: { car: 'lc26' | 'f12026' | 'gt3'; title: string; profile?: CarSimProfile }[] = [
     { car: 'lc26', title: 'LC26' }, { car: 'f12026', title: 'f12026-car' }, { car: 'gt3', title: 'GT3' },
   ];
-  if (factoryCars.length) {
-    const factory = factoryCars[index % factoryCars.length];
+  if (roster) {
+    drives.push(
+      { car: 'f12026', title: 'LC26 rigid', profile: LC26_SIM_PROFILE },
+      { car: 'f12026', title: 'LC25', profile: LC25_SIM_PROFILE },
+      { car: 'gt3', title: 'LC-LMDH', profile: LC_LMDH_SIM_PROFILE },
+    );
+  }
+  const factoryCars = roster ? expansionCars : (process.argv.includes('--factory-cars') ? [expansionCars[index % expansionCars.length]] : []);
+  for (const factory of factoryCars) {
     drives.push({ car: 'gt3', title: factory.title, profile: factory.simProfile });
   }
   for (const { car, title, profile } of drives) {

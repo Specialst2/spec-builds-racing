@@ -108,8 +108,6 @@
     "pfalzdriverTitle": "BMW M1 Procar, VW Scirocco and Porsche 934",
     "circuitsTitle": "Circuits",
     "circuitsConverted": "Converted for the simulator (rescaled, recentred, textures re-encoded, physics colliders added).",
-    "sceneryTitle": "Trackside scenery (RISE Motordrome)",
-    "sceneryNote": "Simplified, textures re-encoded, placed at the circuit's tree, bush and helicopter spots. The stands and other props are the project's own.",
     "rightsTitle": "Rights holders and takedown",
     "rightsBody": "If you made a model, texture, sound or other asset used here and it is uncredited, credited wrongly, under the wrong license, or not meant to be in LibreCorsa, tell me: I will fix it or take it down, usually within 7 days.",
     "rightsButton": "Rights or takedown request",

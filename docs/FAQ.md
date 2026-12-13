@@ -1,12 +1,12 @@
 # FAQ
 
-Short answers to what people ask most, with links to the full pages.
+This guide includes answers from [LibreCorsa](https://librecorsa.org) by Alp Yalay. For the independent, strictly non-commercial fork, see the [Spec Builds Racing guide](../README.md).
 
 ## About LibreCorsa
 
 ### Is LibreCorsa free? Will it stay free?
 
-Yes, for good. There are no ads, no paid content and no paid tiers. Donations pay for the servers and help me keep working on it, and they don't unlock anything in the game.
+Yes, for good. There are no ads, no paid content and no paid tiers.
 
 ### Who makes it?
 
@@ -41,7 +41,7 @@ No. LibreCorsa is an independent fan project, not affiliated with Formula 1, the
 
 In the desktop app, yes. It has the game built in and keeps every car and circuit it loads, so without a connection it plays what it kept. Most circuits and cars are only served from librecorsa.org, because their makers allowed LibreCorsa to host them, not for the files to be passed around, so each needs loading once while you're online. Racing online needs a connection, of course.
 
-In a browser, not yet. If you clone the repository, you can run RISE Motordrome with the LC26 and LC25 Prototypes on your own machine without a connection.
+A local copy of Spec Builds Racing includes Kuwait Motor Town and the bundled car and circuit roster.
 
 ### Which wheels and controllers work?
 
@@ -91,7 +91,7 @@ No. What I add myself needs the rights to it. Some cars ported from mods carry r
 
 Yes, in the [desktop app](DOWNLOADS.md) (the hosted web version on `librecorsa.org` does not load local mods):
 
-- **Custom liveries:** LibreCorsa ships painting templates for five cars (LC26 Prototype, LC25 Prototype, Mercedes-AMG GT3 Evo, BMW M4 GT3 Evo, and LC-LMDH). See [Painting liveries](LIVERIES.md) for templates and packaging instructions.
+- **Custom liveries:** This fork includes painting templates for four cars (LC26 Prototype, LC25 Prototype, Mercedes-AMG GT3 Evo and LC-LMDH). See [Painting liveries](LIVERIES.md) for templates and packaging instructions.
 - **Mods and conversions:** Drop mod packages into `Documents/LibreCorsa/mods/` (see [Making mods](modding.md)), or drop Assetto Corsa, Speed Dreams, or Blender circuits and cars into `Documents/LibreCorsa/import/` and convert them directly from the desktop app's **Mods** panel (see [Importing mods from other games](importing-mods.md)).
 
 ### Will LibreCorsa come to Steam or consoles?
@@ -102,18 +102,17 @@ No plans right now.
 
 ### Can I use the code or host my own copy?
 
-Yes. The code is under the [GNU Affero General Public License v3.0](../LICENSE), so you can run it, change it and host it. If you run a changed version for other people, you share its source under the same licence. A clone carries RISE Motordrome with the LC26 and LC25 Prototypes. Every other car and circuit stays on librecorsa.org.
+Yes. The code is under the [GNU Affero General Public License v3.0](../LICENSE), so you can run it, change it and host it. If you run a changed version for other people, you share its source under the same licence. The bundled assets have separate licences. See the [fork credits](../CREDITS.md).
 
 ### Can I use the cars and circuits in my own game or mod?
 
 It depends on each one, and [CREDITS.md](../CREDITS.md) lists every maker and licence.
 
-- **Under a Creative Commons licence**, you can use it on that licence's terms. That includes the LC26 Prototype's, the LC25 Prototype's and the LC-LMDH's bodies (CC BY 4.0) and RISE Motordrome, which is mine ([CC BY-NC-SA 4.0](../public/tracks/rwanda_official/LICENSE.md): with credit, non-commercially, under the same licence).
+- **Under a Creative Commons licence**, you can use it on that licence's terms. That includes the LC26 Prototype's, the LC25 Prototype's and the LC-LMDH's bodies (CC BY 4.0). The Mercedes-AMG GT3 Evo model by Vecarz and adaptations of it require credit, non-commercial use and ShareAlike under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 - **Used with permission**, as most modders' cars and circuits are, means the permission is for LibreCorsa only. Ask the maker yourself.
 
 ### How can I support LibreCorsa?
 
-- **Donate** at [Buy Me a Coffee](https://buymeacoffee.com/alpyalayg). It pays for the servers and helps development.
 - **Support the modders.** Each car and circuit's Source panel in the game links its maker's Patreon or PayPal where they have one.
 - **Play, report and share.** Bug reports, wheel reports and telling people about the game all help.
 

@@ -16,7 +16,7 @@ const check = (name: string, ok: boolean, detail = '') => {
   if (!ok) failures.push(name);
 };
 
-setActiveTrack('rwanda_official', JSON.parse(readFileSync('public/tracks/rwanda_official/track_data.json', 'utf8')) as RawTrackJson);
+setActiveTrack('kuwait_motor_town', JSON.parse(readFileSync('public/tracks/kuwait_motor_town/track_data.json', 'utf8')) as RawTrackJson);
 const track = getActiveTrackData(1200);
 const root = loadGlbGeometry(`public${track.meshUrl}`);
 
@@ -38,8 +38,8 @@ let asked = 0;
 let hits = 0;
 const a = createGroundHit();
 const b = createGroundHit();
-for (let i = 0; i < 4000; i++) {
-  const smp = track.getSampleAtDistance((i / 4000) * track.totalLengthM);
+for (let i = 0; i < 5000; i++) {
+  const smp = track.getSampleAtDistance((i / 5000) * track.totalLengthM);
   const lat = ((i * 37) % 61) - 30;
   const x = smp.position.x + smp.binormal.x * lat;
   const z = smp.position.z + smp.binormal.z * lat;
@@ -50,7 +50,7 @@ for (let i = 0; i < 4000; i++) {
   if (ha) hits++;
   if (ha === hb && (!ha || (a.height === b.height && a.nx === b.nx && a.ny === b.ny && a.nz === b.nz && a.surface === b.surface && a.grip === b.grip && a.source === b.source))) same++;
 }
-check('4000 ground queries: identical height, normal, surface and grip', same === asked && hits > 3000, `${same} / ${asked} identical, ${hits} on the mesh`);
+check('5000 ground queries: identical height, normal, surface and grip', same === asked && hits > 3000, `${same} / ${asked} identical, ${hits} on the mesh`);
 
 // Walls: the segments near points along both edges
 let wallSame = 0;

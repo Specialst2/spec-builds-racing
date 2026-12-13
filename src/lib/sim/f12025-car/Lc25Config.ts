@@ -297,7 +297,7 @@ const PERFORMANCE_MODES: Record<PerformanceModeName, PerformanceModeData> = {
     { liftHarvestScale: 0.4 }
   ),
   // Race: aggressive race deployment with slight taper above 300 km/h while MGU-H sustains straight-line power;
-  // BAL below holds the store battery-neutral lap after lap on power circuits like Spielberg and RISE Motordrome
+  // BAL below holds the store battery-neutral lap after lap on power circuits like Spielberg
   RAC: mode(
     'RAC',
     [

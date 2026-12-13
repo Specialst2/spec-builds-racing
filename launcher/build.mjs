@@ -1,17 +1,17 @@
 // Builds the offline launcher (launcher/*.go) into launcher/dist/<os>-<arch>/, and with --bundle packages it as the
-// LibreCorsa app for each platform, with the game's export (`out/` from `npm run build`) and the converter
+// Spec Builds Racing app for each platform, with the game's export (`build/spec-builds/` from `npm run build:spec`) and the converter
 // (launcher/converter/build.mjs) inside:
 //
-//   macOS     dist/darwin-<arch>/LibreCorsa.app   Contents/MacOS/librecorsa, Contents/Resources/{game,converter,icon.icns},
+//   macOS     dist/darwin-<arch>/SpecBuildsRacing.app   Contents/MacOS/spec-builds-racing, Contents/Resources/{game,converter,icon.icns},
 //             Info.plist (no Dock icon: the game's window is the app); signed ad hoc when built on a Mac (codesign)
-//             → dist/LibreCorsa-<version>-mac-<arch>.zip, and .dmg when hdiutil is there
-//   Windows   dist/windows-amd64/LibreCorsa/      LibreCorsa.exe (a window app with its icon and version), game, converter
-//             → dist/LibreCorsa-<version>-win-x64.zip
-//   Linux     dist/linux-amd64/LibreCorsa/        librecorsa, game, converter, librecorsa.desktop, librecorsa.png
-//             → dist/LibreCorsa-<version>-linux-x64.tar.gz
+//             → dist/SpecBuildsRacing-<version>-mac-<arch>.zip, and .dmg when hdiutil is there
+//   Windows   dist/windows-amd64/SpecBuildsRacing/      SpecBuildsRacing.exe (a window app with its icon and version), game, converter
+//             → dist/SpecBuildsRacing-<version>-win-x64.zip
+//   Linux     dist/linux-amd64/SpecBuildsRacing/        spec-builds-racing, game, converter, spec-builds-racing.desktop, spec-builds-racing.png
+//             → dist/SpecBuildsRacing-<version>-linux-x64.tar.gz
 //
 // Each archive holds that one folder, as the launcher's self-update unpacks it (update.go; tools/release pack). The
-// player's own folders aren't in it: the launcher makes them in Documents/LibreCorsa.
+// player's own folders aren't in it: the launcher makes them in Documents/SpecBuildsRacing.
 //
 // update-key.pub, when it is there, is built in as the key updates must be signed with (npm run launcher:keygen);
 // without it a build only tells the player a newer release is out.
@@ -30,7 +30,7 @@ import { fileURLToPath } from "node:url";
 const launcherDir = dirname(fileURLToPath(import.meta.url));
 const repoDir = join(launcherDir, "..");
 const distDir = join(launcherDir, "dist");
-const outDir = join(repoDir, "out");
+const outDir = join(repoDir, "build", "spec-builds");
 /** The app's icons: icon.icns (macOS), icon.ico (Windows), icon.png (Linux) */
 const iconsDir = join(launcherDir, "icons");
 
@@ -74,7 +74,7 @@ if (!versionMatch) {
 const numericVersion = versionMatch.slice(1, 4).join(".");
 
 if (bundle && !archiveOnly && !existsSync(join(outDir, "index.html"))) {
-  console.error("out/index.html not found: run npm run build first (--bundle copies the game's export)");
+  console.error("build/spec-builds/index.html not found: run npm run build:spec first (--bundle copies the game's export)");
   process.exit(1);
 }
 
@@ -93,13 +93,13 @@ const updateKeys = () => {
 };
 
 /**
- * What of out/ a release leaves behind: Cloudflare's `_headers` (the launcher sets its own), a clone's test packages
+ * What of build/spec-builds/ a release leaves behind: Cloudflare's `_headers` (the launcher sets its own), a clone's test packages
  * (`mods/`: the player's mods folder stands in for them), source maps, and what a file manager leaves
  */
 const leftOut = (rel) => {
   const parts = rel.split(/[\\/]/);
   const base = parts[parts.length - 1];
-  return rel === "_headers" || parts[0] === "mods" || base.endsWith(".map") || base === ".DS_Store" || base.toLowerCase() === "thumbs.db";
+  return rel === "_headers" || rel === "_redirects" || parts[0] === "mods" || base.endsWith(".map") || base === ".DS_Store" || base.toLowerCase() === "thumbs.db";
 };
 
 const xml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -112,17 +112,17 @@ const infoPlist = () => `<?xml version="1.0" encoding="UTF-8"?>
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>LibreCorsa</string>
+  <string>Spec Builds Racing</string>
   <key>CFBundleExecutable</key>
-  <string>librecorsa</string>
+  <string>spec-builds-racing</string>
   <key>CFBundleIconFile</key>
   <string>icon</string>
   <key>CFBundleIdentifier</key>
-  <string>org.librecorsa.launcher</string>
+  <string>dev.uptimelabs.specbuildsracing.launcher</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>
-  <string>LibreCorsa</string>
+  <string>Spec Builds Racing</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
@@ -136,7 +136,7 @@ const infoPlist = () => `<?xml version="1.0" encoding="UTF-8"?>
   <key>LSUIElement</key>
   <true/>
   <key>NSDocumentsFolderUsageDescription</key>
-  <string>LibreCorsa keeps your mods, and the circuits and cars you convert, in Documents/LibreCorsa.</string>
+  <string>Spec Builds Racing keeps your mods, and the circuits and cars you convert, in Documents/SpecBuildsRacing.</string>
   <key>NSHumanReadableCopyright</key>
   <string>LibreCorsa contributors, AGPL-3.0</string>
 </dict>
@@ -146,12 +146,12 @@ const infoPlist = () => `<?xml version="1.0" encoding="UTF-8"?>
 /** The Linux app's .desktop entry: the launcher writes it into the app menu with the folder's own paths (desktopentry.go) */
 const DESKTOP_ENTRY = `[Desktop Entry]
 Type=Application
-Name=LibreCorsa
+Name=Spec Builds Racing
 GenericName=Racing simulator
 Comment=Open-source racing simulator
-Exec=librecorsa
-TryExec=librecorsa
-Icon=librecorsa
+Exec=spec-builds-racing
+TryExec=spec-builds-racing
+Icon=spec-builds-racing
 Terminal=false
 Categories=Game;Simulation;
 Keywords=racing;sim;motorsport;
@@ -160,13 +160,13 @@ Keywords=racing;sim;motorsport;
 /** Each target's folder: where its binary goes, and what is packed */
 const layout = ({ os, arch }) => {
   const dir = join(distDir, `${os}-${arch}`);
-  if (!bundle) return { dir, binary: join(dir, os === "windows" ? "librecorsa.exe" : "librecorsa") };
+  if (!bundle) return { dir, binary: join(dir, os === "windows" ? "SpecBuildsRacing.exe" : "spec-builds-racing") };
   if (os === "darwin") {
-    const root = join(dir, "LibreCorsa.app");
-    return { dir, root, binary: join(root, "Contents", "MacOS", "librecorsa"), resources: join(root, "Contents", "Resources") };
+    const root = join(dir, "SpecBuildsRacing.app");
+    return { dir, root, binary: join(root, "Contents", "MacOS", "spec-builds-racing"), resources: join(root, "Contents", "Resources") };
   }
-  const root = join(dir, "LibreCorsa");
-  return { dir, root, binary: join(root, os === "windows" ? "LibreCorsa.exe" : "librecorsa"), resources: root };
+  const root = join(dir, "SpecBuildsRacing");
+  return { dir, root, binary: join(root, os === "windows" ? "SpecBuildsRacing.exe" : "spec-builds-racing"), resources: root };
 };
 
 /** Writes the Windows resources (icon, version, manifest) as a .syso the Go build links in; returns it to remove after */
@@ -176,9 +176,9 @@ const windowsResources = () => {
   const argv = [
     "run", GO_WINRES, "simply", "--arch", "amd64", "--out", out, "--manifest", "gui",
     "--icon", join(iconsDir, "icon.ico"),
-    "--product-name", "LibreCorsa", "--file-description", "LibreCorsa",
+    "--product-name", "Spec Builds Racing", "--file-description", "Spec Builds Racing",
     "--product-version", four, "--file-version", four,
-    "--copyright", "LibreCorsa contributors, AGPL-3.0", "--original-filename", "LibreCorsa.exe",
+    "--copyright", "LibreCorsa contributors, AGPL-3.0", "--original-filename", "SpecBuildsRacing.exe",
   ];
   const res = spawnSync("go", argv, { cwd: launcherDir, stdio: "inherit", env: { ...process.env, GOOS: "", GOARCH: "" } });
   const syso = `${out}_windows_amd64.syso`;
@@ -196,7 +196,7 @@ const converterDir = join(distDir, "converter");
 if (bundle && !archiveOnly) run(process.execPath, [join(launcherDir, "converter", "build.mjs"), "--out", converterDir]);
 
 const pack = (t, l) => {
-  const archive = join(distDir, `LibreCorsa-${version}-${t.label}.${t.format}`);
+  const archive = join(distDir, `SpecBuildsRacing-${version}-${t.label}.${t.format}`);
   rmSync(archive, { force: true });
   goTool(["pack", "--out", archive, l.root], { stdio: "inherit" });
   const made = [archive];
@@ -208,7 +208,7 @@ const pack = (t, l) => {
     rmSync(link, { force: true });
     symlinkSync("/Applications", link);
     try {
-      run("hdiutil", ["create", "-quiet", "-volname", "LibreCorsa", "-srcfolder", l.dir, "-fs", "HFS+", "-format", "UDZO", "-ov", dmg]);
+      run("hdiutil", ["create", "-quiet", "-volname", "Spec Builds Racing", "-srcfolder", l.dir, "-fs", "HFS+", "-format", "UDZO", "-ov", dmg]);
     } finally {
       unlinkSync(link);
     }
@@ -250,6 +250,12 @@ for (const t of targets) {
   }
 
   cpSync(outDir, join(l.resources, "game"), { recursive: true, filter: (src) => !leftOut(relative(outDir, src)) });
+  // Desktop serves files directly, so provide the source link without relying on Cloudflare redirects.
+  const source = readFileSync(join(outDir, "_redirects"), "utf8")
+    .match(/^\/source (https:\/\/github\.com\/Specialst2\/spec-builds-racing\/tree\/[0-9a-f]{40}) 302$/m)?.[1];
+  if (!source) throw new Error("Missing Spec Builds Racing source revision. Run npm run build:spec.");
+  writeFileSync(join(l.resources, "game", "source.html"),
+    `<!doctype html><title>Spec Builds Racing source</title><a href="${source}">Source for this release and licence notices</a>\n`);
   cpSync(converterDir, join(l.resources, "converter"), { recursive: true, filter: (src) => !src.split(/[\\/]/).includes("__pycache__") });
   if (t.os === "darwin") {
     cpSync(join(iconsDir, "icon.icns"), join(l.resources, "icon.icns"));
@@ -261,8 +267,8 @@ for (const t of targets) {
     else console.warn(`${relative(repoDir, l.root)}: not signed (codesign is only on macOS)`);
   }
   if (t.os === "linux") {
-    writeFileSync(join(l.root, "librecorsa.desktop"), DESKTOP_ENTRY);
-    cpSync(join(iconsDir, "icon.png"), join(l.root, "librecorsa.png"));
+    writeFileSync(join(l.root, "spec-builds-racing.desktop"), DESKTOP_ENTRY);
+    cpSync(join(iconsDir, "icon.png"), join(l.root, "spec-builds-racing.png"));
     chmodSync(l.binary, 0o755);
   }
   const made = archives ? pack(t, l) : [];

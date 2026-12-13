@@ -2,6 +2,7 @@
  * Words the account store shows or sends: what a sign-in return says to the player, and what this device calls
  * itself in the account's device list. Pure, so the verify suite checks them.
  */
+import { SITE_NAME } from "../site";
 import { AUTH_RESULTS, AUTH_RESULT_PARAM, type AuthResult } from "./api-types";
 
 export interface Notice {
@@ -64,13 +65,13 @@ function browserOf(ua: string): string {
 
 /**
  * What this device is called in the account's device list: "Chrome on macOS", "Safari on iOS", and "LibreCorsa app on
- * Windows" for the retired Electron app (its installed copies name Electron in the user agent) or "LibreCorsa app on
- * Android" for the store app (store-mode.ts). Nothing else from the user agent is kept.
+ * Windows" for the retired Electron app (its installed copies name Electron in the user agent) or the fork’s
+ * name for the Android app (store-mode.ts). Nothing else from the user agent is kept.
  */
 export function deviceLabelFor(userAgent: string, opts: { maxTouchPoints?: number; storeBuild?: boolean } = {}): string {
   const system = systemOf(userAgent, opts.maxTouchPoints ?? 0);
-  const app = /Electron\//.test(userAgent) || opts.storeBuild === true;
-  if (app) return `LibreCorsa app on ${system ?? (opts.storeBuild ? "Android" : "a computer")}`;
+  if (opts.storeBuild) return `${SITE_NAME} app on ${system ?? "Android"}`;
+  if (/Electron\//.test(userAgent)) return `LibreCorsa app on ${system ?? "a computer"}`;
   const browser = browserOf(userAgent);
   return system ? `${browser} on ${system}` : browser;
 }

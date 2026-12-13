@@ -49,7 +49,7 @@ const maxDrivePowerW = (C: CarPhysicsConfig) => Math.max(...C.engine.powerCurve.
  * `scripts/ai/measure-ggv.ts` measures on warm tyres. It holds 0.90 g at 54 km/h, 0.94 at 126 and 0.79 at 306: the body
  * lifts (the spoiler's lip pushes down a little) and the slicks lose grip to sliding speed, so the grip falls off as
  * it goes faster. The plan corners on μ 0.82 of the weight less the lift (0.82 g slow, 0.76 at 306 km/h) and brakes on
- * μ 1.07 or the brakes' force, ≈ 92 % of the measured 1.17 g, under the car everywhere. Aero at ρ 1.07, Rwanda's air:
+ * μ 1.07 or the brakes' force, ≈ 92 % of the measured 1.17 g, under the car everywhere. Aero at ρ 1.07, thin air at altitude:
  * lift 0.084 v² (CL·A −0.157 m²), drag 0.318 v² (CD·A 0.594 m²); brake force and power at the wheels from the car's data.
  */
 export const CHAPARRAL_2D_PROFILE_CAR: SpeedProfileCarModel = {

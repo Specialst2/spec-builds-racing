@@ -2,7 +2,7 @@
 dist/
 .astro/
 .wrangler/
-# Written by scripts/sync-docs.mjs from ../docs, ../public/branding and ../src/app
+# Written by scripts/sync-docs.mjs from ../docs, ../public/spec-builds and ../src/app
 src/content/docs/
 src/assets/brand/
 public/files/

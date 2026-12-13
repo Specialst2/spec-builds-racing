@@ -1,6 +1,6 @@
 # Painting liveries
 
-You can paint your own livery for five cars: the LC26 Prototype, the LC25 Prototype, the Mercedes-AMG GT3 Evo, the BMW M4 GT3 Evo and the LC-LMDH. Their bodywork has no UV map, so a livery isn't a texture wrapped around the car like in most sims. It's one square picture with flat views of the car (top, both sides, front and rear, plus the front wing endplates on the F1 cars), and the game projects each view onto the body from that direction, like a slide projector.
+You can paint your own livery for four cars: the LC26 Prototype, the LC25 Prototype, the Mercedes-AMG GT3 Evo and the LC-LMDH. Their bodywork has no UV map, so a livery isn't a texture wrapped around the car like in most sims. It's one square picture with flat views of the car (top, both sides, front and rear, plus the front wing endplates on the F1 cars), and the game projects each view onto the body from that direction, like a slide projector.
 
 Each car has its own template, drawn from its model, so a livery painted for one car won't line up on another, not even between the two F1 cars.
 
@@ -16,7 +16,6 @@ Every car has two files, both 2048 × 2048 pixels, the size the game uses:
 | LC26 Prototype | [LC26 Prototype guide (PNG, 301 KB)](livery-templates/lc26/lc26-template.png) | [LC26 Prototype overlay (PNG, 270 KB)](livery-templates/lc26/lc26-overlay.png) |
 | LC25 Prototype | [LC25 Prototype guide (PNG, 294 KB)](livery-templates/lc25/lc25-template.png) | [LC25 Prototype overlay (PNG, 264 KB)](livery-templates/lc25/lc25-overlay.png) |
 | Mercedes-AMG GT3 Evo | [AMG GT3 Evo guide (PNG, 356 KB)](livery-templates/amg-gt3/amg-gt3-template.png) | [AMG GT3 Evo overlay (PNG, 320 KB)](livery-templates/amg-gt3/amg-gt3-overlay.png) |
-| BMW M4 GT3 Evo | [M4 GT3 Evo guide (PNG, 310 KB)](livery-templates/bmw-m4-gt3/bmw-m4-gt3-template.png) | [M4 GT3 Evo overlay (PNG, 277 KB)](livery-templates/bmw-m4-gt3/bmw-m4-gt3-overlay.png) |
 | LC-LMDH | [LC-LMDH guide (PNG, 294 KB)](livery-templates/lc-lmdh/lc-lmdh-template.png) | [LC-LMDH overlay (PNG, 266 KB)](livery-templates/lc-lmdh/lc-lmdh-overlay.png) |
 
 Open a link and save the image (right-click, Save image as).
@@ -80,7 +79,7 @@ yourname.lc26-liveries/
 }
 ```
 
-- `car` is `lc26` (LC26 Prototype), `lc25` (LC25 Prototype), `amg-gt3`, `bmw-m4-gt3` or `lc-lmdh`.
+- `car` is `lc26` (LC26 Prototype), `lc25` (LC25 Prototype), `amg-gt3` or `lc-lmdh`.
 - `swatch` is two or three of the livery's main colours, shown in the picker.
 - `finish` is optional: `gloss` (the default), `satin`, `matte`, `metallic` or `chrome`.
 
@@ -98,6 +97,5 @@ If you'd like your livery in the game for everyone, open a [content request](htt
 - LC25 Prototype: [F1 2025 McLaren MCL39](https://sketchfab.com/3d-models/f1-2025-mclaren-mcl39-c6194270002b401bb25be7e35ab56e34) by **shunqi**, CC BY 4.0.
 - LC-LMDH: [LMDh prototype](https://sketchfab.com/models/d786aa263a804254aa92543dda11dba0) by **kilianhoffmann13**, CC BY 4.0.
 - Mercedes-AMG GT3 Evo: [Mercedes-AMG GT3](https://sketchfab.com/3d-models/mercedes-amg-gt3-wwwvecarzcom-6a3f7e3455064721b74b7f0b66427a07) by **Vecarz**, CC BY-NC-SA 4.0.
-- BMW M4 GT3 Evo: [2025 BMW M4 GT3 EVO G82](https://sketchfab.com/3d-models/2025-bmw-m4-gt3-evo-g82-113f83dd87064697a5ec2511d280b9d5) by **Ddiaz Design**, CC BY-NC-SA 4.0.
 
-The two GT3 templates are shared under CC BY-NC-SA 4.0 like their models (non-commercial, share-alike, credit the author); the others under CC BY 4.0.
+The Mercedes templates, overlays and previews retain [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), including the paint adaptations by toddeppe and VTX. [Model and paint sources](../public/cars/amg-gt3-evo/model/NOTICE.txt). The other templates retain [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

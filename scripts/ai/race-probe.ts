@@ -4,7 +4,7 @@
  * traffic (another car within 15 m along and 4 m across in the 2 s before) and by how far off its line the field had
  * moved it.
  *
- *   npx tsx scripts/ai/race-probe.ts --track rwanda_official_short --car liana [--seeds 0,1,2] [--laps 3] [--ai 7]
+ *   npx tsx scripts/ai/race-probe.ts --track kuwait_motor_town --car liana [--seeds 0,1,2] [--laps 3] [--ai 7]
  *       [--stand-in line] [--plans '<plan checks json>'] [--racecraft '<json>'] [--skill 0-100] [--trace 0|1] [--json out.json]
  */
 import { writeFileSync } from 'node:fs';
@@ -20,7 +20,7 @@ const opt = (name: string, fallback: string) => {
   const i = argv.indexOf(`--${name}`);
   return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : fallback;
 };
-const trackId = opt('track', 'rwanda_official_short');
+const trackId = opt('track', 'kuwait_motor_town');
 const car = opt('car', 'liana');
 const seeds = opt('seeds', '0').split(',').map(Number);
 const laps = Number(opt('laps', '3'));

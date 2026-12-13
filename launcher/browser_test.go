@@ -32,8 +32,8 @@ func TestBrowserCandidates(t *testing.T) {
 }
 
 func TestChromiumArgs(t *testing.T) {
-	got := chromiumArgs("http://127.0.0.1:47826/play", "/cfg/LibreCorsa/browser")
-	want := []string{"--app=http://127.0.0.1:47826/play", "--user-data-dir=/cfg/LibreCorsa/browser", "--no-first-run", "--no-default-browser-check"}
+	got := chromiumArgs("http://127.0.0.1:47826/play", "/cfg/SpecBuildsRacing/browser")
+	want := []string{"--app=http://127.0.0.1:47826/play", "--user-data-dir=/cfg/SpecBuildsRacing/browser", "--no-first-run", "--no-default-browser-check"}
 	if !slices.Equal(got, want) {
 		t.Errorf("chromiumArgs = %v", got)
 	}
@@ -50,11 +50,11 @@ func TestDefaultBrowserCommand(t *testing.T) {
 func TestBrowserProfileDir(t *testing.T) {
 	root := "/home/p/.config"
 	cases := map[string]string{
-		"/opt/google/chrome/chrome":                                      "/home/p/.config/LibreCorsa/browser",
-		"/var/lib/snapd/snap/bin/chromium":                               "/home/p/snap/chromium/common/LibreCorsa",
-		"/snap/bin/chromium":                                             "/home/p/snap/chromium/common/LibreCorsa",
-		"/var/lib/flatpak/exports/bin/com.google.Chrome":                 "/home/p/.var/app/com.google.Chrome/config/LibreCorsa",
-		"/home/p/.local/share/flatpak/exports/bin/org.chromium.Chromium": "/home/p/.var/app/org.chromium.Chromium/config/LibreCorsa",
+		"/opt/google/chrome/chrome":                                      "/home/p/.config/SpecBuildsRacing/browser",
+		"/var/lib/snapd/snap/bin/chromium":                               "/home/p/snap/chromium/common/SpecBuildsRacing",
+		"/snap/bin/chromium":                                             "/home/p/snap/chromium/common/SpecBuildsRacing",
+		"/var/lib/flatpak/exports/bin/com.google.Chrome":                 "/home/p/.var/app/com.google.Chrome/config/SpecBuildsRacing",
+		"/home/p/.local/share/flatpak/exports/bin/org.chromium.Chromium": "/home/p/.var/app/org.chromium.Chromium/config/SpecBuildsRacing",
 	}
 	for browser, want := range cases {
 		if got := filepath.ToSlash(browserProfileDir(browser, "/home/p", root)); got != want {

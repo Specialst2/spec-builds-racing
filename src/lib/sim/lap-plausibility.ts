@@ -3,7 +3,7 @@
  * point-to-point course, a hill climb), and the recorded speed, the distance along the track and the distance driven
  * between positions all tell the same story.
  *
- * Autopilot laps of Rwanda agree to about 0.3 % on both; the limits leave room for spins and wet laps.
+ * Autopilot reference laps agree to about 0.3 % on both; the limits leave room for spins and wet laps.
  *
  * A heuristic, not proof: a lap built by a careful forger passes. What it stops is the cheap fake (a short lap time
  * pasted onto a real recording, a scaled time axis, invented samples) and a car that gains speed faster than it can.

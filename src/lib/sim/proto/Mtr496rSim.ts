@@ -26,8 +26,8 @@ const tyreRadius = (axle: 'front' | 'rear') => C.tyreCompounds[C.compoundSlots.s
  * `scripts/ai/measure-ggv.ts` measures on warm tyres. It holds 1.55 g at 54 km/h and 2.91 g at 306 (μ ≈ 1.49 easing to
  * 1.27 of weight + downforce as the tyres' load sensitivity bites) and brakes at 1.68–3.67 g (μ ≈ 1.6, ≈ 1.4 at the top
  * once drag is taken out). The plan corners on μ 1.3 and brakes on 1.4, so it never brakes later than the car can stop.
- * Its aero at ρ 1.07, Rwanda's air, as the GT3's plan is (the car leans on downforce more than the GT3, so sea-level
- * numbers put it into Rwanda's fast corners too quick): downforce ≈ 1.79 v² (CL·A 3.3–3.4 m², the diffuser working
+ * Its aero at ρ 1.07, thin air at altitude, as the GT3's plan is (the car leans on downforce more than the GT3, so sea-level
+ * numbers put it into fast corners at altitude too quick): downforce ≈ 1.79 v² (CL·A 3.3–3.4 m², the diffuser working
  * from rest at its 64 / 85 mm ride height), drag 0.615 v² (CD·A 1.15 m²), 58 % of the downforce on the rear axle;
  * brake force and power at the wheels from the car's data.
  */

@@ -181,7 +181,7 @@ check('a crash stands the slide cue down', () => {
   near(sliding, hapticMagnitudes(cruise(crash), 0).strong);
 });
 check('a landing rings out with the 0.1 s decay; a clean lap\'s heave does not fire', () => {
-  // 1.1 g of compression: Rwanda's crests and dips peak there on a clean lap
+  // A 1.1 g compression without kerb contact
   const lap = createRumbleMixState();
   const learnt = run(lap, cruise(), 0, 60);
   assert.equal(run(lap, cruise({ wheelLoadsN: four(2000 * 2.1) }), learnt.timeS, 1).out.strong, 0);

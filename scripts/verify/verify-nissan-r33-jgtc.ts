@@ -5,7 +5,7 @@
  *   npx tsx scripts/verify/verify-nissan-r33-jgtc.ts
  *
  * At rest, the turbos, the aero map against speed, straight line, braking and cornering on flat ground, the driver aids
- * through the simulator adapter, the gearbox, the ported body (when this copy has it), then autopilot laps of Rwanda
+ * through the simulator adapter, the gearbox, the ported body (when this copy has it), then autopilot laps of Kuwait
  * against the GT3's. The ranges are what the mod's data gives in Assetto Corsa terms (its tables, gearing, brake torque
  * and tyre data), not tuned to these numbers.
  */
@@ -448,10 +448,10 @@ console.log('\n== Ported body');
   }
 }
 
-console.log('\n== Autopilot round Rwanda against the GT3');
+console.log('\n== Autopilot round Kuwait against the GT3');
 {
   const track = getActiveTrackData();
-  const root = loadGlbGeometry('public/tracks/rwanda_official/rwanda_official.glb');
+  const root = loadGlbGeometry('public/tracks/kuwait_motor_town/kuwait_motor_town.glb');
   const lap = (sim: F12026CarSim) => {
     sim.resetToStartGrid(true);
     sim.aiAutopilot = true;

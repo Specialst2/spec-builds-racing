@@ -32,12 +32,12 @@
  * minimum-curvature line from the centre; with `--ghosts`, also the players' lines from
  * the online boards' fastest laps of this line's cars (scripts/ai/fetch-ghosts.ts): each car's fastest lap, and a line
  * stitched from whichever lap was quickest through each corner, each driven as it is (smoothed, inside the road) and
- * refined. On Rwanda's short lap (GT3) and Spielberg (F1) in Nov 2026 they finished 0.4-1.6 s behind the other two
+ * refined. On a reference lap (GT3) and Spielberg (F1) in Nov 2026 they finished 0.4-1.6 s behind the other two
  * starts, so they are not run by default. Every candidate is driven on the full physics: by the f12026-car and the
  * LC26 for the F1 line, the AMG for the GT3's. The quickest clean one is written (--write) if it beats the current
  * line by more than 0.05 s (on the F1 line, the two cars' laps summed) and, driven again at `--robust-grip` (1: about
  * the most a race field plans with), stays clean for every car that is clean there on the current line: a line quick
- * at the check's grip but over the edge just above it crashed cars on Rwanda's short lap.
+ * at the check's grip but over the edge just above it crashed cars on the reference lap.
  * The written line keeps the track data's own sample spacing (`ro` / `roGt3` in metres, `r` its world position).
  * `--write` also refreshes what is read off the line, whether it changed or not: the braking zones of its plan
  * (`metadata.racingLine[Gt3].brakingZones`), the physics laps, and for the F1 line each turn's apex speed and gear and

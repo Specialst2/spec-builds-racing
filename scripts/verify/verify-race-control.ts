@@ -199,7 +199,7 @@ console.log("Track limits · warnings and penalties");
 
 console.log("Track limits · a course cut");
 {
-  // The short lap's link on the Grand Prix lap: off the road at 1,100 m, 685 m round the lap in one frame, still off
+  // Taking a shortcut: off the road at 1,100 m, 685 m round the lap in one frame, still off
   // until it joins the lap again at 1,900 m 3 s after leaving, then a corner of the lap cut on the way out (so a later
   // excursion would be a strike). The reference lap runs at 50 m/s: 16 s from 1,100 to 1,900 m, so the cut saved 13 s
   const L = 5895;
@@ -230,7 +230,7 @@ console.log("Track limits · a course cut");
   blind.reset("race");
   const bev = link(blind, null);
   check("without a reference lap: the least penalty", bev.some((e) => e.kind === "penalty" && e.penaltyS === COURSE_CUT_MIN_PENALTY_S) && blind.penaltyTotalS === COURSE_CUT_MIN_PENALTY_S);
-  // The Grand Prix lap's loop driven on the short lap: off the road at 1,100 m, the lap position jumps back to 480 m,
+  // Taking the longer branch of the circuit: off the road at 1,100 m, the lap position jumps back to 480 m,
   // then 10 s later ahead to 1,206 m, and the car rejoins at 1,210 m having lost over 10 s on the reference
   const detour = new TrackLimitsMonitor();
   detour.reset("race");

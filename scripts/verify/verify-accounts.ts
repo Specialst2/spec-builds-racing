@@ -568,11 +568,11 @@ async function main() {
     check('device: a key with no names joins with none', second.attached.length === 0 && (await a.account()).body.account.keys.length === 2);
   }
 
-  // The lap the uploads send: the LC26 on autopilot round RISE Motordrome, as the game records it
+  // The lap the uploads send: the LC26 on autopilot round Kuwait Motor Town, as the game records it
   const track = getActiveTrackData();
   const car = new F1Physics2026(track);
   car.aiAutopilot = true;
-  const recorder = new LapRecorder({ trackLengthM: track.totalLengthM, turns: [], trackId: 'rwanda_official_short', vehicle: 'lc26', driverName: 'Alpha', driverCode: 'ALP' });
+  const recorder = new LapRecorder({ trackLengthM: track.totalLengthM, turns: [], trackId: 'kuwait_motor_town', vehicle: 'lc26', driverName: 'Alpha', driverCode: 'ALP' });
   let lap: LapRecording | null = null;
   for (let f = 0, laps = 0; f < 60 * 400 && !lap; f++) {
     const t = car.step(1 / 60, {});
@@ -580,7 +580,7 @@ async function main() {
       telemetry: t,
       position: car.worldPosition,
       quaternion: car.worldQuaternion,
-      conditions: { assists: 'pro', compound: 'medium', surface: 'dry', realism: 'full', physicsVersion: lapPhysicsVersion('lc26', 'rwanda_official_short'), autopilot: false },
+      conditions: { assists: 'pro', compound: 'medium', surface: 'dry', realism: 'full', physicsVersion: lapPhysicsVersion('lc26', 'kuwait_motor_town'), autopilot: false },
     });
     if (done && ++laps === 2) lap = done.recording;
   }

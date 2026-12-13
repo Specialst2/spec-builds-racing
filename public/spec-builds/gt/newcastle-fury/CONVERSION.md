@@ -1,7 +1,8 @@
 # Newcastle Fury LS1: converted from Speed Dreams
 
 - Source: https://forge.a-lec.org/speed-dreams/ls1-newcastle-fury/src/commit/3fe0164ad04030313a2cce1aff49c29f3619d474
-- Authors: Andrew Sumner, Ported to Torcs, driver/interior, numerous other enhancements, Dario Badagnani, Texture rework, Eckhard M. Jäger, Texture improvements, Czech SCGT (Lukas, Lubos), Eckhard M. Jaeger (Bar)
+- Original Lister Storm by Lukas and Lubos of Czech SCGT, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credits and source history in source.zip.
+- Authors: Andrew Sumner (2007 TORCS port, driver and interior), Dario Badagnani (2010 texture rework), Eckhard M. Jäger (2011 texture improvements and bar).
 - Licence: Free Art License 1.3, CC BY 4.0, GNU GPL 2.0 or later; the shared wheel wheel0.acc: FAL-1.3 (Speed Dreams' default for its data); the shared engine sample v12_smooth2.wav: FAL-1.3 (Speed Dreams' default for its data)
 - Physics: a patch on the `amg-gt3` model (its category LS-GT1 is gt3 (amg-gt3); nearest in mass, power and weight split).
 - Sound: its own engine sample (v12_smooth2.wav), resampled to Speed Dreams' pitch at each rpm of the bank (rpm scale 1.25: the sample's own pitch at 4584 rpm), at Speed Dreams' loudness on and off throttle

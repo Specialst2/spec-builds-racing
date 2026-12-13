@@ -2,7 +2,7 @@
 
 [Drive Kuwait Motor Town](https://corsa.uptimelabs.dev)
 
-Spec Builds Racing is an independent browser racing simulator based on LibreCorsa. The garage offers nine cars and the circuit picker offers thirteen layouts, including Kuwait Motor Town, both RISE layouts and ten independent circuit reconstructions. Use a keyboard, gamepad or supported steering wheel.
+Spec Builds Racing is an independent browser racing simulator based on [LibreCorsa](https://librecorsa.org) by Alp Yalay and contributors. The garage offers nine cars across eleven circuit layouts, including Kuwait Motor Town and ten independently reconstructed layouts. Use a keyboard, gamepad or supported steering wheel.
 
 ![Main grandstand and pit lane at Kuwait Motor Town](public/tracks/kuwait_motor_town/hero-960.webp)
 
@@ -33,8 +33,10 @@ The Formula cars use LibreCorsa’s synthesized V6. The GT3 and LC-LMDH each hav
 
 ## Licensing and credits
 
-The simulator code is AGPL-3.0-or-later. Earlier MIT notices and individual asset licences are preserved. RISE is CC BY-NC-SA 4.0. The Kuwait geographic data is ODbL, its NASA/USGS terrain is public domain, and its Poly Haven surface scans are CC0. Original Spec Builds artwork retains its separate notice. The credits page links to the public source, model creators and licence texts.
+Spec Builds Racing is strictly non-commercial. The game has no advertising, paid features, fundraising or sponsorships. This policy leaves the AGPL-3.0-or-later code licence, earlier MIT notices and individual asset licences intact.
 
-[Code licence](LICENSE) · [Authors and asset permissions](CREDITS.md) · [Kuwait asset notice](public/tracks/kuwait_motor_town/NOTICE.txt) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Upstream trademark policy](TRADEMARK.md) · [Original LibreCorsa README](UPSTREAM-README.md)
+The [Mercedes-AMG GT3 Evo by Vecarz, toddeppe and VTX](public/cars/amg-gt3-evo/model/NOTICE.txt), its adaptations, and Cxjovich’s rain-tyre data are [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The Formula models and [LC-LMDH](public/cars/lc-lmdh/model/NOTICE.txt) are CC BY 4.0. Speed Dreams conversions retain the Free Art License and their component-specific terms. The Kuwait geographic data is ODbL, its NASA/USGS terrain is public domain, and its Poly Haven surface scans are CC0. Original Spec Builds artwork retains its separate notice. The credits page links to the public source, model creators and licence texts.
+
+[Code licence](LICENSE) · [Authors and asset permissions](CREDITS.md) · [Kuwait asset notice](public/tracks/kuwait_motor_town/NOTICE.txt) · [HUD notices](THIRD_PARTY_NOTICES.md) · [Runtime notices](THIRD_PARTY_RUNTIME.txt) · [Upstream trademark policy](TRADEMARK.md) · [Upstream guide and credits](UPSTREAM-README.md)
 
 Upstream contributors include [dardalo-si](https://github.com/dardalo-si) for the tyre gas law ([#17](https://github.com/librecorsa/librecorsa/pull/17)), [Ravi Giri](https://github.com/Ravigiri2022) for the verification runner ([#130](https://github.com/librecorsa/librecorsa/pull/130)) and [adamikoo](https://github.com/adamikoo) for HUD, control and rendering work ([#162](https://github.com/librecorsa/librecorsa/pull/162), [#182](https://github.com/librecorsa/librecorsa/pull/182), [#192](https://github.com/librecorsa/librecorsa/pull/192)).

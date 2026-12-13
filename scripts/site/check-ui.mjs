@@ -13,8 +13,8 @@ const strict = args.includes("--strict");
 const targets = args.filter((a) => !a.startsWith("--"));
 const roots = targets.length ? targets : ["src/components", "src/app"];
 
-// The kit page draws swatches of raw values, and the logo's own colours are defined once in its geometry
-const SKIP = [/^src\/app\/kit\//, /^src\/components\/ui\/logo\/geometry\.ts$/, /^src\/app\/fonts\//];
+// The kit page draws swatches of raw values.
+const SKIP = [/^src\/app\/kit\//, /^src\/app\/fonts\//];
 // The in-race HUD may go down to 9 px; everything else stops at 11 px (the key cap's 10 px glyph is the one exception)
 const isHud = (f) =>
   /^src\/components\/(hud\/(?!PauseMenu|MultiplayerPanel|LeaderboardPanel|SeatPanel|RaceResults|LapSummary|PodiumOverlay|RacesCard)|F1TelemetryHud)/.test(

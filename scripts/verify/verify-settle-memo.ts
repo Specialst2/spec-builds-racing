@@ -30,7 +30,7 @@ const check = (name: string, ok: boolean, detail = '') => {
   if (!ok) failures.push(name);
 };
 
-setActiveTrack('rwanda_official_short', JSON.parse(readFileSync('public/tracks/rwanda_official_short/track_data.json', 'utf8')) as RawTrackJson);
+setActiveTrack('kuwait_motor_town', JSON.parse(readFileSync('public/tracks/kuwait_motor_town/track_data.json', 'utf8')) as RawTrackJson);
 const track = getActiveTrackData(1200);
 const root = loadGlbGeometry(`public${track.meshUrl}`);
 

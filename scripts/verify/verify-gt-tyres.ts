@@ -234,10 +234,8 @@ check(
     allBrandNames.every((n) => creditsMd.includes(n))
 );
 check(
-  "TitleMenu.tsx credits sagatron918 and gates PayPal via useStoreBuild()",
-  titleMenu.includes("sagatron918") &&
-    titleMenu.includes("https://www.paypal.me/SagarNaikB") &&
-    /SagatronDonateLink[\s\S]{0,120}useStoreBuild\(\)\s*\?\s*null/.test(titleMenu)
+  "The fork links the notices without soliciting donations for unbundled tyres",
+  titleMenu.includes("/credits") && !/paypal\.me|SagatronDonateLink|ModderSupport/.test(titleMenu)
 );
 
 console.log(failed ? `\n${failed} GT tyre check(s) failed.` : "\nAll GT tyre checks passed.");

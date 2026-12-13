@@ -31,7 +31,6 @@ CLAUDE.md
 __pycache__/
 /scripts/lc26/
 /scripts/gt3/
-/scripts/rwanda-2026/
 # The circuit converters are tracked; where the mod sources sit on your machine is not
 /scripts/tracks/sources.local.json
 /scripts/tracks/*.bak*
@@ -61,18 +60,13 @@ UI-RESEARCH-*.md
 /docs/ai/
 /scripts/__*
 
-# Hosted-only cars and circuits: served on librecorsa.org from the librecorsa-assets R2 bucket
-# (npm run upload-hosted), never committed. The repository carries RISE Motordrome and the 2026 prototype car
-# (src/lib/hosted-content.ts)
+# Commit only assets licensed for this edition (src/lib/hosted-content.ts).
+/public/lc26/audio/
+/public/cars/f12026/audio/
 /public/tracks/*
-!/public/tracks/rwanda_official/
-!/public/tracks/rwanda_official_short/
 !/public/tracks/sb_*/
 !/public/tracks/index.json
 !/public/tracks/kuwait_motor_town/
-# RISE's KTX2 model for phones (src/lib/ktx2-models.ts) is hosted like the other circuits
-/public/tracks/rwanda_official/*.ktx2.*.glb
-!/public/tracks/rwanda_official/rwanda_official.ktx2.de092d00.glb
 /public/cars/*
 !/public/cars/f12026/
 !/public/cars/lc25/

@@ -1,10 +1,10 @@
 /**
  * The course a lap has to follow, where the paved ground offers another.
  *
- * Some circuits lay two layouts over one model (RISE Motordrome: the Grand Prix lap and the short lap). Each lap's
+ * Some circuits lay two layouts over one model. Each lap's
  * track data runs along its own road, but the other layout's road is asphalt too, so a car on it reads as on the track,
  * and where it leaves the lap far enough the car's position along the lap (`projectWorldToTrack`) jumps across the
- * stretch it skipped: the short lap's link road on the Grand Prix lap puts the car 685 m further round in one frame.
+ * stretch it skipped. A shortcut can advance the car by hundreds of metres in one frame.
  *
  * Two rules close that:
  *   - In the stretches a layout lists in `otherLayoutRoads` (its track data), the lap's own road edge, with its kerbs,

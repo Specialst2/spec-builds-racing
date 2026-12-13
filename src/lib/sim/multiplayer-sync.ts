@@ -914,7 +914,7 @@ export class MultiplayerSyncManager {
   private connectHostBroker(roomCode: string, attempt: number): void {
     let ws: WebSocket;
     try {
-      ws = this.openBroker(`rwanda2026_room_${roomCode}_host`);
+      ws = this.openBroker(`specbuilds_room_${roomCode}_host`);
     } catch {
       this.emitStatus({ state: 'error', roomCode: '', statusText: BROKER_UNREACHABLE() });
       return;
@@ -1122,8 +1122,8 @@ export class MultiplayerSyncManager {
 
   /** Guest: joins a room through the public PeerJS broker */
   private joinRoomBroker(roomCode: string): void {
-    const guestBrokerId = `rwanda2026_room_${roomCode}_guest_${Math.random().toString(36).slice(2, 7)}`;
-    const hostBrokerId = `rwanda2026_room_${roomCode}_host`;
+    const guestBrokerId = `specbuilds_room_${roomCode}_guest_${Math.random().toString(36).slice(2, 7)}`;
+    const hostBrokerId = `specbuilds_room_${roomCode}_host`;
     const connId = `dc_${Math.random().toString(36).slice(2, 9)}`;
 
     let ws: WebSocket;

@@ -23,7 +23,7 @@ import { getActiveTrackData } from "../../src/lib/track-data";
 import { createFlatTestTrack } from "./flat-track";
 
 export const flat = createFlatTestTrack();
-/** The bundled circuit (RISE Motordrome's short lap) */
+/** The bundled circuit (Kuwait Motor Town) */
 export const track = getActiveTrackData();
 export type TestTrack = typeof track;
 

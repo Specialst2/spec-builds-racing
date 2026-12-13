@@ -7,7 +7,7 @@
  * The liveries (one per driver, each naming its team's body), what a livery resolves to on the rig, the bodies and
  * livery files (when this copy has them), a 2007 car's overtaking rules (no DRS), the straight line through the
  * adapter (0-100 and 0-200 km/h from a clutch start and the top speed on the default wings), the four dry compounds
- * (the Super Soft in the fourth slot only this car has, and its default), and the tyres' warm-up round RISE on the
+ * (the Super Soft in the fourth slot only this car has, and its default), and the tyres' warm-up round KMT on the
  * autopilot from cold and from blankets (when this copy has the circuit), and each team's driver (when this copy has
  * the bodies): the model its data names, skinned to its skeleton, the arms on the rim as the wheel turns. The data's
  * own values, the warm-up's rates among them, are checked by verify-mod-parity.ts.
@@ -345,14 +345,14 @@ console.log('\n== Compounds: the Super Soft in the fourth dry slot');
   check('Super Soft: shown as SS', ss.shortName === 'SS' && ss.name === 'Bridgestone Super Soft');
 }
 
-console.log('\n== Warm-up round RISE on the autopilot (the full layout)');
+console.log('\n== Warm-up round KMT on the autopilot (the full layout)');
 {
-  const glb = 'public/tracks/rwanda_official/rwanda_official.glb';
-  const data = 'public/tracks/rwanda_official/track_data.json';
+  const glb = 'public/tracks/kuwait_motor_town/kuwait_motor_town.glb';
+  const data = 'public/tracks/kuwait_motor_town/track_data.json';
   if (!hasFile(glb) || !hasFile(data)) {
-    noteSkip('F1 2007 warm-up at RISE', hasFile(glb) ? data : glb);
+    noteSkip('F1 2007 warm-up at KMT', hasFile(glb) ? data : glb);
   } else {
-    setActiveTrack('rwanda_official', JSON.parse(readFileSync(data, 'utf8')) as RawTrackJson);
+    setActiveTrack('kuwait_motor_town', JSON.parse(readFileSync(data, 'utf8')) as RawTrackJson);
     const track = getActiveTrackData();
     const root = loadGlbGeometry(glb);
     /**

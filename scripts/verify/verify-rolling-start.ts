@@ -21,6 +21,8 @@
  *     undefined, `limiterActive: false`), 3-2-1 countdown + green flag on P1 crossing, with standing starts unaffected.
  *  6. No regressions: standing starts and solo flying-lap spawns (`fieldSize === undefined`) remain speed-limiter-free.
  */
+import { readFileSync } from "node:fs";
+import { getActiveTrackData, getActiveTrackSource, setActiveTrack } from "../../src/lib/track-data";
 import { createFlatTestTrack } from "../lib/flat-track";
 import { vehicleModelSpec } from "../../src/lib/cars/vehicle-models";
 import { AiOpponentField, aiDriversFor } from "../../src/lib/sim/ai-opponents";
@@ -376,6 +378,10 @@ console.log("\n== Full pack formation (player P6 behind 5 AI)");
 // 4. Simulation worker parity (`SimRuntime` + `WorkerAiField`)
 console.log("\n== Worker rolling start parity");
 {
+  // The worker adopts the active circuit. Give both sides Istanbul Park's full 165 m formation run-in.
+  const previous = getActiveTrackSource();
+  setActiveTrack("sb_istanbul_park", JSON.parse(readFileSync("public/tracks/sb_istanbul_park/track_data.json", "utf8")));
+  const track = getActiveTrackData(1200);
   const loop = loopbackTransport();
   const host = createSimHost(loop.transport, loop.wallNowMs);
   const twin = vehicleModelSpec("amg-gt3").createSim(track, null);
@@ -422,6 +428,7 @@ console.log("\n== Worker rolling start parity");
     race.dispose();
     check("disposing worker race clears speed limiter", loop.runtime.simulatedCar?.speedLimiterMs === undefined);
   }
+  setActiveTrack(previous.id, previous.raw);
 }
 
 // 5. Multiplayer rolling start vs standing start

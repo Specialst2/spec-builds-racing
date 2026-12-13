@@ -5,9 +5,9 @@
  * that they come into the lane one at a time and none queues in it, that the wrong tyre is the slower one, that the
  * wet brings no rash of spins and crashes, that no car is penalised, and that the same seed runs the same race.
  *
- *   npx tsx scripts/verify/verify-ai-rain-race.ts [--track rwanda_official_short] [--car amg-gt3] [--cars 8] [--laps 12] [--seed 1] [--verbose]
+ *   npx tsx scripts/verify/verify-ai-rain-race.ts [--track kuwait_motor_town] [--car amg-gt3] [--cars 8] [--laps 12] [--seed 1] [--verbose]
  *
- * A circuit whose files are not in this checkout (a clone has only the RISE layouts) is skipped.
+ * A circuit whose files are not in this checkout (hosted-only layout) is skipped.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { getActiveTrackData, setActiveTrack, type RawTrackJson } from "../../src/lib/track-data";
@@ -25,7 +25,7 @@ const opt = (name: string, fallback: string) => {
   return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : fallback;
 };
 const verbose = argv.includes("--verbose");
-const id = opt("track", "rwanda_official_short");
+const id = opt("track", "kuwait_motor_town");
 const carKind = opt("car", "amg-gt3") as VehicleModelId;
 const nCars = Number(opt("cars", "8"));
 const laps = Number(opt("laps", "12"));

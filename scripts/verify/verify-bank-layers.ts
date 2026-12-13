@@ -4,7 +4,7 @@
  * length of the sequential shift cut.
  *
  * 1. The mixing maths on its own (pitch, level and blend from shaft speed, torque and machine power).
- * 2. The 2026 prototype's bank, which has none of the sections, on a mock Web Audio graph: it sounds the same
+ * 2. The synthesised AMG bank, which has none of the sections, on a mock Web Audio graph: it sounds the same
  *    whether or not the physics reports driveshafts and a machine.
  * 3. A bank built with the sections (the LC-LMDH's, hosted only): its manifest parses, its files are there and its
  *    layers follow the inputs.
@@ -180,8 +180,8 @@ function mixingMaths(): void {
 }
 
 async function bankWithoutSections(): Promise<void> {
-  console.log("\n2. A bank without the sections ignores the new inputs (the 2026 prototype's, in the repository)");
-  const dir = "/cars/f12026/audio/";
+  console.log("\n2. A bank without the sections ignores the new inputs (the synthesised AMG V8)");
+  const dir = "/spec-builds/engines/amg-gt3/";
   const m = JSON.parse(readFileSync(join("public", dir, "manifest.json"), "utf8")) as Lc26AudioManifest;
   check("its manifest has no driveline, mgu, loadFilter or viewTone section", !m.driveline && !m.mgu && !m.loadFilter && !m.viewTone);
   const { bank, loaded, inside } = await loadBank(dir, "int");
@@ -198,7 +198,7 @@ async function bankWithoutSections(): Promise<void> {
   );
   check("the engine filter is where it was", near(plain.filterHz, withInputs.filterHz, 1e-6), `${plain.filterHz.toFixed(0)} Hz`);
   bank.update({ ...base, limiterRpm: 12500, gear: 6 }, 1 / 120);
-  check("the sequential shift cut keeps its 60 ms", near(inside.upshiftLen, 0.06, 1e-9));
+  check("the sequential shift cut keeps the bank's 35 ms", near(inside.upshiftLen, 0.035, 1e-9));
   bank.dispose();
 }
 

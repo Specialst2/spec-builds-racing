@@ -48,7 +48,7 @@
       "Click a driver on a lap board to open their profile, with their best laps, board positions and rating across every circuit. The title screen's Up next sheet shows your personal best, the circuit browser shows your board position next to each personal best, and my own driver names now carry a Creator badge.",
       "Added optional car damage in practice and time trials, under Settings > Driving > Practice damage: Off (the default), Reduced or Full, shown on the HUD. A wrecked car restarts its flying lap, repaired.",
       "Added two HUD layouts, GT-Like and F1-Like, and redrew the Grand Prix layout's halo as one glass band. You can now move and resize the HUD's panels over the live game under Settings > Display > HUD > Edit layout, kept separately for each layout, and after a standing start the HUD shows your reaction time to the lights going out. Both are by adamikoo.",
-      "The kerb roar now rises in pitch and volume with your speed, the sun's glare on dry asphalt is softer, and RISE Motordrome's road no longer shows stripes when you drive into a low sun."
+      "The kerb roar now rises in pitch and volume with your speed, the sun's glare on dry asphalt is softer."
     ],
     "commits": 218,
     "lastSha": "85bd16db4170797a4b65b614b05af7fc56a71e0a"
@@ -95,10 +95,9 @@
   },
   {
     "date": "2026-11-17",
-    "title": "Pfalzdriver's M1 Procar and Scirocco, race rules, manual starts and qualifying, and RISE Motordrome's Assetto Corsa look",
+    "title": "Pfalzdriver's M1 Procar and Scirocco, race rules, manual starts and qualifying",
     "items": [
       "Added the BMW M1 Procar and the Volkswagen Scirocco GTX 16V by Pfalzdriver, each with its own sounds and liveries.",
-      "RISE Motordrome now has the scenery and look of my Assetto Corsa release on OverTake, with Tecpro barriers in six places, and its lap times stay on the boards.",
       "Every Source panel now starts with the modder's support page, the Credits open with Support the modders, About lists the modders with their donate buttons, and the loading screen, the pause menu and a note after each drive name who made the circuit and the car.",
       "You can now report a bug from the pause menu, and the report carries the game's details, a screenshot and where the car was.",
       "AI races now run in the simulation worker, AI cars plan their lines over several frames, and busy circuits check the ground faster, which cuts the stutter in races.",
@@ -190,7 +189,7 @@
     "title": "Home hub launch, Istanbul Park, and full LC26 clean-room architecture",
     "items": [
       "Launched the LibreCorsa home hub at the root URL with circuit lap maps, car cards, and Sim grade vs 3D model badges, moving the simulator into /play.",
-      "Added Istanbul Park, rebuilt RISE Motordrome with FIA-style 3D kerb blocks and scanned asphalt and gravel textures, and completed the clean-room 6-DOF LC26 chassis, active aero, hybrid powertrain, and 3-layer Pirelli C1-C5 tyre physics.",
+      "Added Istanbul Park, and completed the clean-room 6-DOF LC26 chassis, active aero, hybrid powertrain, and 3-layer Pirelli C1-C5 tyre physics.",
       "Added official race results with podium grid shots, automatic post-race AI cool-down laps, yellow and green multiplayer race flags, and time-trial rules for the Weekly challenge.",
       "Added automatic personal-best posting to online leaderboards, a privacy page explaining local and online storage, and real-time tyre smoke and skid marks tied to tread slip and lock-ups."
     ],
@@ -199,9 +198,9 @@
   },
   {
     "date": "2026-11-10",
-    "title": "RISE Motordrome, scheduled online races, and brush tyre physics",
+    "title": "Scheduled online races, and brush tyre physics",
     "items": [
-      "Added RISE Motordrome (Grand Prix and Short layouts) as the default circuit, alongside scheduled online races, a Weekly challenge rotation, and shared multiplayer room pairing.",
+      "Added scheduled online races, a Weekly challenge rotation, and shared multiplayer room pairing.",
       "Moved all cars onto brush-model tyres with load-dependent wear curves, carcass thermal grip, graining and blistering, and temperature-dependent brake pad friction.",
       "Added car-specific downshift throttle blips, dog-box shift cut timing, altitude torque loss, brake-operated diff lock, and fixed-rate 250 Hz controller polling.",
       "Updated the online lap boards so every circuit and car tracks its own clean board with automatic submissions and opt-out controls."
@@ -214,7 +213,7 @@
     "title": "MTRacing 496R prototype, volumetric clouds, and contact-patch tyre drape",
     "items": [
       "Added the MTRacing 496R prototype class with its own physics, sound bank, live wheel screen, and ported livery choices, and renamed the Top Gear test track to Dunsfold Aerodrome.",
-      "Enabled physically based sky lighting and volumetric clouds by default on Medium and High graphics, plus wind-driven lake waves and sun glitter in Rwanda.",
+      "Enabled physically based sky lighting and volumetric clouds by default on Medium and High graphics, plus wind-driven lake waves and sun glitter.",
       "Added 3D tyre contact-patch deformation and tread subdivision so sidewalls shear and drape visibly over kerbs, paired with per-tyre contact shadows.",
       "Added a press kit and coverage page, setup overwrite undo in the Engineer's Garage, and circuit and car thumbnails across the menu browsers."
     ],
@@ -283,10 +282,9 @@
   },
   {
     "date": "2026-11-03",
-    "title": "Sepang and Daytona, banked oval physics, and Rwanda trackside scenery",
+    "title": "Sepang, Daytona and banked oval physics",
     "items": [
       "Added Sepang International Circuit and Daytona (oval and road course), updating vehicle placement and AI corner speed planning to handle steep banking up to 34 degrees.",
-      "Generated open-licensed grandstands, media centres, barriers, fences, trackside props, and level-of-detail instanced trees for Rwanda.",
       "Updated the AI autopilot to drive through each car's own TC and 4-channel ABS and steer clear of road-edge collider lips."
     ],
     "commits": 40,

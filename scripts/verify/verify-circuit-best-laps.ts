@@ -23,7 +23,7 @@ function check(name: string, fn: () => void) {
   console.log(`  ok  ${name}`);
 }
 
-const trackA = "rwanda_official_short";
+const trackA = "kuwait_motor_town";
 const trackB = "le_mans_82";
 const curLc26 = lapPhysicsVersion("lc26", trackA);
 const curGt3 = lapPhysicsVersion("amg-gt3", trackA);
