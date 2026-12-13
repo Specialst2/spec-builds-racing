@@ -1,5 +1,6 @@
 <!--
     Copyright 2019 Google Inc. All Rights Reserved.
+    Modified by Spec Builds Racing in December 2026 for its Android package and site.
 
      Licensed under the Apache License, Version 2.0 (the "License");
      you may not use this file except in compliance with the License.
@@ -20,7 +21,7 @@
      application, the package attribute will need to reflect the correct path in order to use
      the abbreviated format. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.librecorsa.app">
+    package="dev.uptimelabs.specbuildsracing">
 
     
 

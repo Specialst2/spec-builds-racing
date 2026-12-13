@@ -126,7 +126,7 @@ You can append query parameters to `https://librecorsa.org/play` (or `http://loc
 | Parameter | Values / example | Effect |
 | :-- | :-- | :-- |
 | `car` | `?car=amg-gt3` | Loads directly into the specified car ID |
-| `track` | `?track=rwanda_official` | Loads directly onto the specified circuit ID (also opens `"unlisted": true` circuits) |
+| `track` | `?track=kuwait_motor_town` | Loads directly onto the specified circuit ID (also opens `"unlisted": true` circuits) |
 | `room` | `?room=ABCDEF` | Joins a private multiplayer room code automatically once loaded |
 | `lang` | `?lang=tr`, `?lang=en-XA` | Overrides UI language (`en-XA` enables bracketed pseudo-localization for translation checks) |
 | `perf` | `?perf=1` | Enables the 10-second session **Performance report** recorder in Pause > Session |

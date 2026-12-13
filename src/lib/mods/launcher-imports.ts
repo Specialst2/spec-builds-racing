@@ -139,7 +139,7 @@ async function askLauncher(): Promise<LauncherPresence> {
     const res = await fetch("/__launcher", { cache: "no-store" });
     if (!res.ok) return "none";
     const id = (await res.json()) as { app?: string; imports?: boolean; session?: boolean };
-    if (id.app !== "librecorsa-launcher" || id.imports !== true) return "none";
+    if (id.app !== "spec-builds-racing-launcher" || id.imports !== true) return "none";
     return id.session === true ? "session" : "no-session";
   } catch {
     return "none";

@@ -1,7 +1,5 @@
 /**
- * Circuits the simulator offers, as listed in public/tracks/index.json: RISE Motordrome (built for LibreCorsa,
- * scripts/tracks/rwanda-official), hand-built sim circuits (scripts/tracks/port_ac_track.py) and community scans
- * (scripts/tracks/build_track.py), each written to public/tracks/<id>/. The default circuit ships inside the bundle
+ * Circuits listed in public/tracks/index.json, each written to public/tracks/<id>/. The default circuit ships inside the bundle
  * (track-data.ts imports its JSON); the others' track data is fetched when the player picks one.
  */
 import trackIndex from "../../public/tracks/index.json";
@@ -29,7 +27,7 @@ export interface TrackCredit {
 
 /**
  * Where a circuit's model comes from, which sets how far its surfaces can be trusted:
- * - "original": built for LibreCorsa (RISE Motordrome)
+ * - "original": independently modelled for the simulator
  * - "sim": a hand-built sim circuit (an Assetto Corsa track) with its own road, kerb and barrier meshes
  * - "sketchfab": a community 3D model converted automatically, its road, kerbs and barriers traced from the mesh
  * - "mod": a circuit from a mod package the player installed (src/lib/mods), nothing the game itself has checked
@@ -138,7 +136,6 @@ export type CircuitRegion = "Africa" | "Americas" | "Asia" | "Europe" | "Middle 
 export const CIRCUIT_REGIONS: readonly CircuitRegion[] = ["Africa", "Americas", "Asia", "Europe", "Middle East", "Oceania", "Other"];
 
 const COUNTRY_REGION: Record<string, CircuitRegion> = {
-  Rwanda: "Africa",
   "South Africa": "Africa",
   Morocco: "Africa",
   Kenya: "Africa",
@@ -310,7 +307,7 @@ export function loadStoredTrackId(): string {
   } catch {
     // Storage unavailable
   }
-  return "kuwait_motor_town";
+  return DEFAULT_TRACK_ID;
 }
 
 function storeTrackId(id: string): void {

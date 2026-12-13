@@ -5,7 +5,7 @@
  *
  *   npx tsx scripts/verify/verify-ai-pit-stops.ts [--track id[,id]] [--laps 4] [--cars 5] [--car amg-gt3] [--verbose]
  *
- * A circuit whose files are not in this checkout (a clone has only the RISE layouts) is skipped.
+ * A circuit whose files are not in this checkout (hosted-only layout) is skipped.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { getActiveTrackData, setActiveTrack, type RawTrackJson } from "../../src/lib/track-data";
@@ -22,7 +22,7 @@ const opt = (name: string, fallback: string) => {
   return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : fallback;
 };
 const verbose = argv.includes("--verbose");
-const tracks = opt("track", "rwanda_official_short,chang,vir").split(",");
+const tracks = opt("track", "kuwait_motor_town,chang,vir").split(",");
 const laps = Number(opt("laps", "4"));
 const nCars = Number(opt("cars", "5"));
 const carKind = opt("car", "amg-gt3") as VehicleModelId;

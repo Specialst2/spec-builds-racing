@@ -1,7 +1,7 @@
 /**
  * Scenery detail (src/lib/render/scenery-detail.ts): the shader patches land on three's current shader source, the
- * right materials are patched (and nothing else) and the rough-diffuse conversion's defines survive; then RISE
- * Motordrome's instanced trees (levels of detail, leaf cards) and how the game draws them.
+ * right materials are patched (and nothing else) and the rough-diffuse conversion's defines survive. Also checks
+ * how the game draws instanced trees (levels of detail, leaf cards) and grandstands.
  *
  *   npx tsx scripts/verify/verify-scenery.ts
  */
@@ -14,10 +14,6 @@ import {
   setSceneryQuality,
   VERTEX_PATCHES,
 } from '../../src/lib/render/scenery-detail';
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { NodeIO } from '@gltf-transform/core';
-import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { SCENERY_CREDITS, type SceneryCredit } from '../../src/lib/render/scenery-credits';
 import { attachSceneryInstances, resetSceneryInstances, setSceneryDensity } from '../../src/lib/render/scenery-instances';
 import { DETAIL_LAYER, SHADOW_PROXY_LAYER } from '../../src/lib/render/layers';
 
@@ -94,119 +90,7 @@ console.log('Patching');
 console.log('Tree bake');
 check('a non-tree mesh is refused', !prepareTreeGeometry(new THREE.PlaneGeometry(10, 10, 1, 1), 'canopy'));
 
-console.log('Instanced foliage (public/tracks/rwanda_official/scenery/foliage.glb)');
 void (async () => {
-  const FOLIAGE = 'public/tracks/rwanda_official/scenery/foliage.glb';
-  check('foliage GLB is there', existsSync(FOLIAGE));
-  const bytes = statSync(FOLIAGE).size;
-  check('foliage GLB stays small', bytes < 3e6, `${(bytes / 1e6).toFixed(2)} MB`);
-  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
-  const doc = await io.read(FOLIAGE);
-  const rootNode = doc.getRoot().listScenes()[0]?.listChildren()[0];
-  const extras = (rootNode?.getExtras() ?? {}) as { replaces?: string[]; credits?: SceneryCredit[]; counts?: Record<string, number> };
-  check('it hides nothing of the circuit', JSON.stringify(extras.replaces) === '[]');
-  const ownCredits = (credits: SceneryCredit[] | undefined) => JSON.stringify(credits) === JSON.stringify(SCENERY_CREDITS.filter((c) => credits?.some((x) => x.id === c.id)));
-  check('its credits match the in-app credits', ownCredits(extras.credits) && (extras.credits?.length ?? 0) === 2);
-  const creditsMd = readFileSync('CREDITS.md', 'utf8');
-  check('CREDITS.md names every model and its source', SCENERY_CREDITS.every((c) => creditsMd.includes(c.url) && creditsMd.includes(c.author)));
-  check('every model is openly licensed (CC0 or CC BY)', SCENERY_CREDITS.every((c) => /^CC (0|BY 4\.0)$/.test(c.license)));
-
-  // Instances: count them per model and collect their base points (each tile's level 0; the other levels share them)
-  const perModel: Record<string, number> = {};
-  let tiles = 0;
-  type LevelExtras = { tile?: string; level?: number; from?: number; until?: number; shadow?: boolean; shadowFrom?: number };
-  const tileLevels = new Map<string, { level: number; extras: LevelExtras; mesh: string; translation: unknown }[]>();
-  for (const node of doc.getRoot().listNodes()) {
-    const inst = node.getExtension('EXT_mesh_gpu_instancing') as { getAttribute(n: string): { getCount(): number; getElement(i: number, out: number[]): number[] } | null } | null;
-    if (!inst) continue;
-    const ex = node.getExtras() as LevelExtras;
-    if (typeof ex.tile === 'string') {
-      if (!tileLevels.has(ex.tile)) tileLevels.set(ex.tile, []);
-      tileLevels.get(ex.tile)!.push({ level: ex.level ?? -1, extras: ex, mesh: node.getMesh()!.getName(), translation: inst.getAttribute('TRANSLATION') });
-    }
-    if ((ex.level ?? 0) > 0) continue;
-    tiles++;
-    const t = inst.getAttribute('TRANSLATION')!;
-    const model = node.getMesh()!.getName();
-    perModel[model] = (perModel[model] ?? 0) + t.getCount();
-  }
-  check('instances split into tiles (so they cull)', tiles > 20, `${tiles} tiles`);
-  check('instance counts match the file\'s own record', perModel.Acacia === extras.counts?.acacia && perModel.Shrub === extras.counts?.shrub, JSON.stringify(perModel));
-  // Levels of detail: every tile has its lighter levels, sharing its instances; each lighter, with the same leaf area
-  const levelsOk = [...tileLevels.entries()].every(([tile, list]) => {
-    const want = tile.startsWith('acacia') ? [0, 1, 2, 3] : [0, 1];
-    const got = list.map((l) => l.level).sort();
-    // The acacias' furthest level stands in for 60 % of a tile's trees with its own, slightly larger instances
-    const shared = list.filter((l) => l.level < 3);
-    return JSON.stringify(got) === JSON.stringify(want) && shared.every((l) => l.translation === shared[0].translation);
-  });
-  check('every tile has its levels of detail, the nearer ones sharing its instances', tileLevels.size === tiles && levelsOk, `${tileLevels.size} tiles`);
-  const countOf = (l: { translation: unknown }) => (l.translation as { getCount(): number }).getCount();
-  const farShare = [...tileLevels.entries()]
-    .filter(([tile]) => tile.startsWith('acacia'))
-    .map(([, list]) => countOf(list.find((l) => l.level === 3)!) / countOf(list.find((l) => l.level === 0)!));
-  check('the furthest acacia level draws about 60 % of a tile\'s trees, never none', farShare.every((r) => r > 0 && r <= 1) && Math.abs(farShare.reduce((x, y) => x + y, 0) / farShare.length - 0.6) < 0.08, `mean ${(farShare.reduce((x, y) => x + y, 0) / farShare.length).toFixed(2)}`);
-  const byMesh = Object.fromEntries(doc.getRoot().listMeshes().map((m) => [m.getName(), m]));
-  const tris = (name: string) => byMesh[name].listPrimitives().reduce((sum, p) => sum + p.getIndices()!.getCount() / 3, 0);
-  const leafArea = (name: string) => {
-    let area = 0;
-    for (const p of byMesh[name].listPrimitives()) {
-      if (p.getMaterial()?.getAlphaMode() !== 'MASK') continue;
-      const pos = p.getAttribute('POSITION')!;
-      const idx = p.getIndices()!;
-      const a = [0, 0, 0];
-      const b = [0, 0, 0];
-      const c = [0, 0, 0];
-      for (let t = 0; t < idx.getCount(); t += 3) {
-        pos.getElement(idx.getScalar(t), a);
-        pos.getElement(idx.getScalar(t + 1), b);
-        pos.getElement(idx.getScalar(t + 2), c);
-        const e1 = b.map((x, k) => x - a[k]);
-        const e2 = c.map((x, k) => x - a[k]);
-        area += 0.5 * Math.hypot(e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]);
-      }
-    }
-    return area;
-  };
-  check('acacia level 1 is at most 35 % of its triangles, level 2 at most 12 %', tris('Acacia_LOD1') <= 0.35 * tris('Acacia') && tris('Acacia_LOD2') <= 0.12 * tris('Acacia'), `${tris('Acacia')} / ${tris('Acacia_LOD1')} / ${tris('Acacia_LOD2')}`);
-  check('shrub level 1 is at most 41 % of its triangles', tris('Shrub_LOD1') <= 0.41 * tris('Shrub'), `${tris('Shrub')} / ${tris('Shrub_LOD1')}`);
-  const areaRatio = ['Acacia_LOD1', 'Acacia_LOD2', 'Shrub_LOD1'].map((m) => leafArea(m) / leafArea(m.replace(/_LOD\d$/, '')));
-  check('the lighter levels keep the crowns\' leaf area (±25 %)', areaRatio.every((r) => r > 0.75 && r < 1.25), areaRatio.map((r) => r.toFixed(2)).join(', '));
-  // Each lighter level takes over further out; the shrubs stop being drawn at all
-  const ascending = [...tileLevels.values()].every((list) => {
-    const from = [...list].sort((a, b) => a.level - b.level).map((l) => l.extras.from ?? NaN);
-    return from[0] === 0 && from.every((f, i) => i === 0 || f > from[i - 1]);
-  });
-  check('each lighter level takes over further out', ascending);
-  const shrubEnds = [...tileLevels.entries()].filter(([tile]) => tile.startsWith('shrub')).every(([, list]) => (list.find((l) => l.level === 1)?.extras.until ?? 0) > 0);
-  check('shrubs stop being drawn beyond their last level', shrubEnds);
-
-  // Leaf cards: alpha-masked, and their normals baked to face out of the crown (shaded as one volume)
-  const leafPrims = doc
-    .getRoot()
-    .listMeshes()
-    .filter((m) => !/_LOD\d$/.test(m.getName()))
-    .flatMap((m) => m.listPrimitives())
-    .filter((p) => p.getMaterial()?.getAlphaMode() === 'MASK');
-  check('both models have alpha-masked leaves', leafPrims.length === 2, `${leafPrims.length}`);
-  for (const prim of leafPrims) {
-    const pos = prim.getAttribute('POSITION')!;
-    const nor = prim.getAttribute('NORMAL')!;
-    const lo = pos.getMin([0, 0, 0]);
-    const hi = pos.getMax([0, 0, 0]);
-    const c = lo.map((l, k) => (l + hi[k]) / 2);
-    const p = [0, 0, 0];
-    const n = [0, 0, 0];
-    let out = 0;
-    for (let i = 0; i < pos.getCount(); i++) {
-      pos.getElement(i, p);
-      nor.getElement(i, n);
-      if (n[0] * (p[0] - c[0]) + n[1] * (p[1] - c[1]) + n[2] * (p[2] - c[2]) > 0) out++;
-    }
-    const share = out / pos.getCount();
-    check(`${prim.getMaterial()!.getName()}: leaf normals face out of the crown`, share > 0.97, `${(share * 100).toFixed(1)} %`);
-  }
-
   console.log('Instanced foliage at runtime (scenery-instances.ts)');
   {
     const trackRoot = new THREE.Group();

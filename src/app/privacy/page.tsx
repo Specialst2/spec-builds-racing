@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LEAD, READ, SiteIntro, SitePage, SiteSection, TEXT_LINK } from "@/components/home/SitePage";
-import { CONTACT_EMAIL, REPO_URL, SITE_NAME } from "@/lib/site";
+import { SITE_NAME, SITE_URL, UPSTREAM_REPO_URL } from "@/lib/site";
 
 // What the site keeps about the people who play it. Every statement here follows from the code: the browser's own
 // storage, cloudflare/api (boards, races, rooms, usage, accounts), the connection servers in multiplayer-sync.ts and
 // the desktop app's own requests (launcher/update.go, launcher/toolchain.go).
 // Change this page in the same commit as anything that changes what is stored or sent.
-const DESCRIPTION = "What LibreCorsa keeps in your browser, what it sends online and when, and how to have it removed.";
+const DESCRIPTION = "Privacy information for Spec Builds Racing and the original LibreCorsa services.";
 const UPDATED = "30 November 2026";
 
 export const metadata: Metadata = {
@@ -25,6 +25,13 @@ export default function PrivacyPage() {
   return (
     <SitePage>
       <SiteIntro title="Privacy">
+        <p className={LEAD}>
+          {SITE_NAME} is an independent non-commercial fork of{" "}
+          <a href="https://librecorsa.org" className={TEXT_LINK}>LibreCorsa</a> by Alp Yalay and contributors.
+          See the <a href={SITE_URL + "/privacy"} className={TEXT_LINK}>Spec Builds Racing privacy notice</a> for the live game and its private rooms.
+        </p>
+        <h2 className="lc-h2">Upstream LibreCorsa services</h2>
+        <p className={READ}>The following describes the original game and its optional online services.</p>
         <p className={LEAD}>
           LibreCorsa has no ads and no third-party trackers. Accounts are optional, and the only cookies are the ones
           that sign you in to one. You can play without an account and without giving a name. This page says what the
@@ -79,7 +86,7 @@ export default function PrivacyPage() {
             added together, on the press page; the circuits and cars driven most over the last 30 days, as an order
             with no numbers, in the menus (a circuit or car takes a place in that order only after at least 50
             sessions); and anonymous 30-day totals and shares on the{" "}
-            <Link href="/stats" className={TEXT_LINK}>
+            <Link href="https://librecorsa.org/stats" className={TEXT_LINK}>
               stats page
             </Link>{" "}
             (each category on its own, with at least 10 sessions before a circuit, car or country is listed).
@@ -139,7 +146,7 @@ export default function PrivacyPage() {
         </p>
         <p className={READ}>
           To delete an account, open Settings, then Profile and data, then Account, or sign in at{" "}
-          <Link href="/account" className={TEXT_LINK}>
+          <Link href="https://librecorsa.org/account" className={TEXT_LINK}>
             librecorsa.org/account
           </Link>
           , and choose Delete. The account, its sign-ins, passkeys, devices and synced save are deleted at once. Its
@@ -218,21 +225,13 @@ export default function PrivacyPage() {
       <SiteSection id="choices" title="Your choices">
         <p className={READ}>
           You can play without a name or an account, switch off posting laps, delete your account, and clear the
-          browser’s storage at any time. To see
-          what is stored under your driver name, or to have your name, laps and race results deleted, email me at{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className={TEXT_LINK}>
-            {CONTACT_EMAIL}
-          </a>{" "}
-          or open an issue on{" "}
-          <a href={`${REPO_URL}/issues`} className={TEXT_LINK}>
-            GitHub
-          </a>
-          . Tell me the driver name; I will ask you to confirm it is yours.
+          browser’s storage at any time. For requests about the upstream service, see the{" "}
+          <a href="https://librecorsa.org/privacy" className={TEXT_LINK}>LibreCorsa privacy policy</a>.
         </p>
         <p className={READ}>
           LibreCorsa is made and run by Alp Yalay. The code that does everything described here is open: the game and
           its online side are in the same{" "}
-          <a href={REPO_URL} className={TEXT_LINK}>
+          <a href={UPSTREAM_REPO_URL} className={TEXT_LINK}>
             repository
           </a>
           . This page changes whenever what the site keeps changes.

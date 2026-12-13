@@ -55,7 +55,7 @@ async function main() {
   let nowMs = NOON;
   const deps: UsageDeps = { db, now: () => nowMs };
   const rows = async () => (await db.prepare('SELECT * FROM usage_daily ORDER BY day, track_id, vehicle, mode, country').all<Row>()).results;
-  const good = { trackId: 'rwanda_official_short', vehicle: 'lc26', mode: 'practice', minutes: 12.34 };
+  const good = { trackId: 'kuwait_motor_town', vehicle: 'lc26', mode: 'practice', minutes: 12.34 };
 
   {
     const res = await recordUsage(deps, report(good, 'RW'));
@@ -90,7 +90,7 @@ async function main() {
   {
     const before = (await rows()).length;
     const refused: [string, unknown][] = [
-      ['not JSON', 'circuit=rwanda'],
+      ['not JSON', 'circuit=kuwait'],
       ['not an object', '42'],
       ['a circuit id with a slash', { ...good, trackId: '../etc' }],
       ['a circuit id too long', { ...good, trackId: 'x'.repeat(65) }],
@@ -211,10 +211,10 @@ async function main() {
     // 'a' claimed long ago and seen in the range (returning), 'b' long ago and not seen, 'c' new in the range
     await db.prepare("INSERT INTO drivers (name_key, key_hash, claimed_at, last_seen) VALUES ('a', 'x', 0, ?), ('b', 'y', 0, 0), ('c', 'z', ?, ?)").bind(NOON, NOON, NOON).run();
     const lap = "INSERT INTO laps (id, track_id, vehicle, physics, event, assists, realism, surface, compound, name_key, driver_name, driver_code, lap_time_ms, s1_ms, s2_ms, s3_ms, recorded_at, created_at) VALUES (?, ?, 'lc26', 3, '', 'pro', 'full', 'dry', 'soft', 'a', 'A', 'AAA', 90000, 30000, 30000, 30000, 0, ?)";
-    await db.prepare(lap).bind('l1', 'rwanda_official_short', NOON).run();
-    await db.prepare(lap).bind('l2', 'rwanda_official', NOON - 200 * DAY_MS).run();
+    await db.prepare(lap).bind('l1', 'kuwait_motor_town', NOON).run();
+    await db.prepare(lap).bind('l2', 'sb_chang', NOON - 200 * DAY_MS).run();
     // Usage before the range, for the comparison with the days before it
-    await db.prepare("INSERT INTO usage_daily (day, track_id, vehicle, mode, country, sessions, minutes) VALUES ('2026-11-04', 'rwanda_official', 'lc26', 'practice', 'RW', 3, 30)").run();
+    await db.prepare("INSERT INTO usage_daily (day, track_id, vehicle, mode, country, sessions, minutes) VALUES ('2026-11-04', 'sb_chang', 'lc26', 'practice', 'RW', 3, 30)").run();
 
     // Through the API on the real clock; the numbers themselves on this test's clock
     const res = await stats(env, KEY, '?days=7');
@@ -229,9 +229,9 @@ async function main() {
     const minutes = all.reduce((n, r) => n + r.minutes, 0);
     check('admin: the totals are every session and minute in the range', body.totals.sessions === sessions && Math.abs(body.totals.minutes - minutes) < 0.05, JSON.stringify(body.totals));
     check('admin: one row per day, in order', body.perDay.map((d) => d.day).join() === '2026-11-11,2026-11-12,2026-11-13' && body.perDay.reduce((n, d) => n + d.sessions, 0) === sessions);
-    check('admin: by circuit, car, mode and country, most minutes first', body.byCircuit[0]?.id === 'rwanda_official_short' && body.byCar.some((c) => c.id === 'amg-gt3') && body.byMode.map((m) => m.id).includes('time_trial') && body.byCountry.map((c) => c.id).includes('XX') && body.byCountry.every((c, i, a) => i === 0 || a[i - 1].minutes >= c.minutes));
+    check('admin: by circuit, car, mode and country, most minutes first', body.byCircuit[0]?.id === 'kuwait_motor_town' && body.byCar.some((c) => c.id === 'amg-gt3') && body.byMode.map((m) => m.id).includes('time_trial') && body.byCountry.map((c) => c.id).includes('XX') && body.byCountry.every((c, i, a) => i === 0 || a[i - 1].minutes >= c.minutes));
     check('admin: the days before the range are its comparison', body.previous.sessions === 3 && body.previous.minutes === 30, JSON.stringify(body.previous));
-    check('admin: circuits split by mode', body.circuitModes.some((c) => c.trackId === 'rwanda_official_short' && c.mode === 'time_trial') && body.circuitModes.every((c, i, a) => i === 0 || a[i - 1].minutes >= c.minutes));
+    check('admin: circuits split by mode', body.circuitModes.some((c) => c.trackId === 'kuwait_motor_town' && c.mode === 'time_trial') && body.circuitModes.every((c, i, a) => i === 0 || a[i - 1].minutes >= c.minutes));
     check('admin: the extras, each on its own', body.extras?.input.map((g) => g.id).sort().join() === 'touch,wheel' && body.extras.weather[0]?.id === 'wet' && body.extras.weather[0]?.sessions === 2 && body.extras.build[0]?.id === 'abc1234', JSON.stringify(body.extras));
     check('admin: board counts (names, active names, laps, laps in range)', body.board.drivers === 3 && body.board.driversActive === 2 && body.board.laps === 2 && body.board.lapsInRange === 1, JSON.stringify({ ...body.board, boards: undefined }));
     check('admin: new names and returning ones', body.board.driversNew === 1 && body.board.driversReturning === 1 && body.board.namesPerDay.map((d) => `${d.id}:${d.n}`).join() === '2026-11-11:1', JSON.stringify(body.board.namesPerDay));
@@ -253,7 +253,7 @@ async function main() {
 
     // With the race results stored (migration 0002_race_results.sql): finished races in the range, by kind
     for (const statement of sql('0002_race_results.sql').replace(/--.*$/gm, '').split(';').filter((q) => q.trim())) await db.prepare(statement).run();
-    const race = "INSERT INTO races (id, week, kind, track_id, vehicle, laps, finished_ms) VALUES (?, '2026-W46', ?, 'rwanda_official_short', 'lc26', 5, ?)";
+    const race = "INSERT INTO races (id, week, kind, track_id, vehicle, laps, finished_ms) VALUES (?, '2026-W46', ?, 'kuwait_motor_town', 'lc26', 5, ?)";
     await db.prepare(race).bind('r1', 'open', NOON).run();
     await db.prepare(race).bind('r2', 'room', NOON + DAY_MS).run();
     await db.prepare(race).bind('r3', 'open', NOON - 100 * DAY_MS).run();
@@ -275,7 +275,7 @@ async function main() {
     let t = 0;
     const sent: UsageLine[] = [];
     const clock = new UsageClock((line) => sent.push(line), () => t);
-    const at = { trackId: 'rwanda_official_short', vehicle: 'lc26' as const, mode: 'practice' as const };
+    const at = { trackId: 'kuwait_motor_town', vehicle: 'lc26' as const, mode: 'practice' as const };
     const MIN = 60_000;
     clock.set(at, true);
     t += 20_000;

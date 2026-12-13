@@ -80,7 +80,24 @@ const recordChain = new Map();
 
 self.addEventListener("install", () => self.skipWaiting());
 
-self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+// Only the packaged edition knows its complete catalogue. Leave mods and player data alone.
+async function pruneRetiredAssets() {
+  if (!self.releaseAssets) return;
+  const current = new Set(self.releaseAssets);
+  const files = await caches.open(FILES);
+  const used = await caches.open(USED);
+  for (const req of await files.keys()) {
+    const url = new URL(req.url);
+    if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE)) continue;
+    const path = url.pathname.slice(BASE.length);
+    if (/^(tracks|spec-builds\/compact|lc26\/thumbs|cars\/lc25\/thumbs)\//.test(path) && !current.has(path)) {
+      await Promise.all([files.delete(req), used.delete(req)]);
+    }
+  }
+}
+self.addEventListener("activate", (event) => {
+  event.waitUntil(Promise.all([self.clients.claim(), pruneRetiredAssets().catch(() => {})]));
+});
 
 // A page asks for the shell to be brought up to its build (src/lib/service-worker.ts), once per load
 self.addEventListener("message", (event) => {

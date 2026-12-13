@@ -83,8 +83,11 @@ export function isPermanentChallengeId(id: string): boolean {
  * (`quality: "sketchfab"` in public/tracks/index.json), and no hill climb (a week's races need a lap).
  */
 const LAP_S = {
-  rwanda_official_short: 91,
-  rwanda_official: 105,
+  kuwait_motor_town: 96,
+  sb_chang: 76,
+  sb_istanbul_park: 95,
+  sb_jeddah: 90,
+  sb_grobnik: 64,
   spielberg: 69,
   spielberg_south: 45,
   chang: 76,
@@ -104,7 +107,7 @@ const LAP_S = {
 } as const;
 type Circuit = keyof typeof LAP_S;
 /** Dunsfold is for time trials only: that week's races are here, in the 2026 prototype */
-const HOME: Circuit = "rwanda_official";
+const HOME: Circuit = "kuwait_motor_town";
 /** The cars, with their lap time as a multiple of the prototype's */
 const PACE = {
   lc26: 1,
@@ -131,7 +134,7 @@ const weekRules = (week: number): Pick<ChallengeRules, "assists" | "realism"> =>
  * circuit falls in one of these weeks, that week is on it in the nearest car. The dates only hold for this first time
  * round: write the next list before this one starts again.
  *
- * Dunsfold is not raced on, so in its weeks the races are at RISE Motordrome's Grand Prix layout in the prototype.
+ * Dunsfold is not raced on, so in its weeks the races are at Kuwait Motor Town in the prototype.
  */
 const WEEKS: readonly (readonly [circuit: Circuit | "dunsfold", vehicle: Car, car?: string])[] = [
   ["dunsfold", "liana"], // 9 Nov 2026
@@ -139,11 +142,11 @@ const WEEKS: readonly (readonly [circuit: Circuit | "dunsfold", vehicle: Car, ca
   ["spielberg", "amg-gt3"], // 23 Nov
   ["chang", "mtr-496r"], // 30 Nov
   ["monaco", "liana"], // 7 Dec
-  ["rwanda_official", "amg-gt3", "bmw-m4-gt3"], // 14 Dec
+  ["sb_chang", "amg-gt3"], // 14 Dec
   ["okayama", "nissan-r32-jtcc"], // 21 Dec
   ["grobnik", "lc26"], // 28 Dec
   ["oschersleben", "nissan-r33-jgtc"], // 4 Jan 2027
-  ["rwanda_official_short", "lc26"], // 11 Jan
+  ["kuwait_motor_town", "lc26"], // 11 Jan
   ["vir", "lc-lmdh"], // 18 Jan
   ["sachsenring", "mtr-496r"], // 25 Jan
   ["okayama_piper", "liana"], // 1 Feb
@@ -153,7 +156,7 @@ const WEEKS: readonly (readonly [circuit: Circuit | "dunsfold", vehicle: Car, ca
   ["chang", "lc26"], // 1 Mar
   ["norisring", "nissan-r33-jgtc"], // 8 Mar
   ["spielberg_south", "liana"], // 15 Mar
-  ["rwanda_official", "mtr-496r"], // 22 Mar
+  ["sb_istanbul_park", "amg-gt3"], // 22 Mar
   ["okayama", "nissan-r33-jgtc"], // 29 Mar: the GT season opens here on 3-4 Apr
   ["istanbul_park", "lc-lmdh"], // 5 Apr
   ["dunsfold", "liana"], // 12 Apr
@@ -171,13 +174,13 @@ const WEEKS: readonly (readonly [circuit: Circuit | "dunsfold", vehicle: Car, ca
   ["spielberg", "lc26"], // 5 Jul: the grand prix, 9-11 Jul
   ["okayama_piper", "nissan-r32-jtcc"], // 12 Jul
   ["chang", "nissan-r33-jgtc"], // 19 Jul
-  ["rwanda_official", "lc-lmdh"], // 26 Jul
+  ["sb_jeddah", "lc-lmdh"], // 26 Jul
   ["okayama", "amg-gt3"], // 2 Aug: GT3 race weekend, 7-8 Aug
   ["grobnik", "mtr-496r"], // 9 Aug
   ["vir", "amg-gt3"], // 16 Aug: GT race weekend, 20-22 Aug
   ["spielberg_south", "nissan-r32-jtcc"], // 23 Aug
   ["oschersleben", "mtr-496r"], // 30 Aug
-  ["rwanda_official_short", "amg-gt3"], // 6 Sep
+  ["sb_grobnik", "amg-gt3"], // 6 Sep
   ["watkins_glen_short", "nissan-r33-jgtc"], // 13 Sep: NASCAR's Cup race on the short course, 17-19 Sep
   ["sachsenring", "amg-gt3"], // 20 Sep: GT3 race weekend, 24-26 Sep
   ["istanbul_park", "lc26"], // 27 Sep: the grand prix, 1-3 Oct

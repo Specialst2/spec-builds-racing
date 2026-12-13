@@ -193,7 +193,7 @@ const kinds: Array<[string, boolean, string | null]> = [
   ["Building_Glass", false, null],
   ["Lake_Water", false, null],
   ["Light_Lamp", false, null],
-  ["Banner_Kigali", false, "generic"],
+  ["Banner_Kuwait", false, "generic"],
   ["Material #31", true, "auto"],
   ["02 - Default_buildings", true, "auto"],
 ];

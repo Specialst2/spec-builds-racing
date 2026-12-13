@@ -23,7 +23,6 @@ import { LeaderboardPanel } from "@/components/hud/LeaderboardPanel";
 import { buildHudMap } from "@/components/hud/styles/hud-style-parts";
 import { ACTIVE_TRACK_ID, getActivePointToPoint, getTrackData } from "@/lib/track-data";
 import { getTrackInfo, DEFAULT_TRACK_ID, LISTED_TRACKS, type TrackInfo } from "@/lib/track-registry";
-import { SCENERY_CREDITS } from "@/lib/render/scenery-credits";
 import { isLikelyWheel, padDisplayName } from "@/lib/input/device-input";
 import { isTouchDevice } from "@/lib/input/touch-input";
 import type { SpeedUnit } from "@/lib/settings/player-settings";
@@ -63,11 +62,6 @@ import { LibreCorsaLogo } from "@/components/ui/LibreCorsaLogo";
 import { AI_SKILL_DEFAULT, aiSkillLabel } from "@/lib/sim/ai-tuning";
 import { SPEC_BUILDS_RELEASE } from "@/lib/hosted-content";
 import { DOCS_URL, REPO_URL, TAKEDOWN_URL } from "@/lib/site";
-import { HOSTED_CONTENT } from "@/lib/hosted-content";
-import { useStoreBuild } from "@/lib/use-store-build";
-import { moddersList } from "@/lib/modders";
-import type { PromptItem } from "@/lib/support-prompt";
-import { SupportButton } from "@/components/SupportButton";
 import { cx } from "@/components/ui/styles";
 import { withBasePath } from "@/lib/base-path";
 import { InstallAppButton } from "./InstallAppButton";
@@ -129,11 +123,6 @@ export interface TitleMenuProps extends PauseMenuProps {
   onOpenCareer?: () => void;
   /** The career under way, for the menu entry's line: its series and next round (null round: pre-season) */
   careerStatus?: { seriesId: string; round: number | null; rounds: number } | null;
-  /** The note after a drive (support-prompt.ts): the circuit and car just driven whose makers take donations */
-  supportNote?: PromptItem[] | null;
-  onCloseSupportNote?: () => void;
-  /** A maker's donate button was pressed in the note */
-  onSupportThanked?: (maker: string) => void;
   /**
    * The car rule of the room or scheduled race the player is in. A scheduled race's lobby is not passed as `lobby`
    * (it shows on the Races card, not as a room), so the car browser takes its rule from here
@@ -172,139 +161,18 @@ const CreditRow: React.FC<{ title: string; lead?: React.ReactNode; note?: React.
   </div>
 );
 
-/** sagatron918's PayPal donation link: left out in the Android store build (Google Play payment rules) */
-const SagatronDonateLink: React.FC = () =>
-  useStoreBuild() ? null : (
-    <>
-      {" "}
-      (
-      <a href="https://www.paypal.me/SagarNaikB" target="_blank" rel="noreferrer" className={linkClass}>
-        paypal.me/SagarNaikB
-      </a>
-      )
-    </>
-  );
-
-/** "Monaco, Red Bull Ring, Chang and 7 more" */
-const worksLine = (works: readonly string[], more: (works: string, count: number) => string) =>
-  works.length > 3 ? more(works.slice(0, 3).join(", "), works.length - 3) : works.join(", ");
-
-/**
- * The modders who take donations, first in the Credits: their name, what of theirs is in the game, and their
- * support link. Not in the Android app, which leaves payment links out.
- */
-const ModderSupport: React.FC = () => {
-  const store = useStoreBuild();
-  const tx = useTranslations("menu.credits");
-  const modders = useMemo(() => moddersList().filter((m) => m.support), []);
-  if (store || !modders.length) return null;
-  return (
-    <section aria-labelledby="support-modders" className="flex flex-col gap-1.5 border-t border-lc-line py-4">
-      <h3 id="support-modders" className="lc-row-label m-0">
-        {tx("supportModders")}
-      </h3>
-      <p className="lc-body m-0 max-w-[70ch]">{tx("supportModdersBody")}</p>
-      {/* The buttons share one width from sm up, so their left edges line up down each column (the labels differ:
-          "Donate via PayPal", "Support on Streamlabs"); a column is wide enough for a name beside the widest. On a
-          narrow phone each button goes under its name, at the left */}
-      <ul className="m-0 mt-2 grid list-none grid-cols-[repeat(auto-fill,minmax(min(380px,100%),1fr))] gap-x-6 p-0">
-        {modders.map((m) => (
-          <li
-            key={m.name}
-            className="flex min-w-0 flex-col items-start gap-2 border-t border-white/5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
-          >
-            <span className="flex max-w-full min-w-0 flex-col">
-              <a href={m.url} target="_blank" rel="noreferrer" className={cx(linkClass, "self-start font-semibold")}>
-                {m.name}
-              </a>
-              <span className="lc-hint truncate" title={m.works.join(", ")}>
-                {worksLine(m.works, (works, count) => tx("moreWorks", { works, count }))}
-              </span>
-            </span>
-            <SupportButton support={m.support} maker={m.name} variant="secondary" className="shrink-0 sm:min-w-60" />
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-};
-
-/**
- * The note after a drive, beside Up next on the main menu: who made the circuit and car just driven, with their
- * donation links, and for regular players now and then my own line under them, which opens the support page
- * (support-prompt.ts). It never takes the cursor (Drive keeps it) and goes with Close, a donation, or the next drive.
- */
-const SupportNote: React.FC<{ items: PromptItem[]; onClose?: () => void; onThanked?: (maker: string) => void }> = ({
-  items,
-  onClose,
-  onThanked,
-}) => {
-  const tx = useTranslations("menu.supportNote");
-  const circuit = items.find((i) => i.kind === "circuit");
-  const car = items.find((i) => i.kind === "car");
-  const own = items.find((i) => i.kind === "game");
-  const modders = items.filter((i) => i.kind !== "game");
-  // "Circuit de Monaco by Mitja Bonca", "the Suzuki Liana 1.6, physics by alekabul": in the credit's own words
-  const values = {
-    circuit: circuit?.title ?? "",
-    circuitMaker: circuit?.maker ?? "",
-    car: car?.title ?? "",
-    carMaker: car?.maker ?? "",
-    role: car?.role.toLowerCase() ?? "",
-    maker: (chunks: React.ReactNode) => <span className="font-semibold text-lc-chalk">{chunks}</span>,
-  };
-  const role = car?.role === "Model" ? "" : car?.role === "Physics" ? "Physics" : "Role";
-  const drove = circuit
-    ? car
-      ? tx.rich(`both${role}` as const, values)
-      : tx.rich("circuit", values)
-    : car
-      ? tx.rich(role ? (`car${role}` as const) : "car", values)
-      : null;
-  const ownLine = own ? <p className="lc-body m-0 text-[15px] leading-snug text-lc-fog">{tx("own")}</p> : null;
-  const ownButton = own ? (
-    <Button
-      href={own.support.url}
-      target="_blank"
-      rel="noopener"
-      size="sm"
-      variant="secondary"
-      icon={<Icon name="support" />}
-      onClick={() => onThanked?.(own.maker)}
-      className="self-start"
-    >
-      {tx("ownButton")}
-    </Button>
-  ) : null;
-  return (
-    <Sheet role="region" aria-label={tx("region")} className="flex w-full flex-col gap-3">
-      <div className="flex items-start justify-between gap-3">
-        {drove ? <p className="lc-body m-0 text-[15px] leading-snug text-lc-fog">{drove}</p> : ownLine}
-        {onClose ? <IconButton size="sm" variant="ghost" icon={<Icon name="close" />} aria-label={tx("close")} onClick={onClose} className="-mt-1 -me-1 shrink-0" /> : null}
-      </div>
-      {modders.length ? (
-        <>
-          <p className="lc-hint m-0">{tx("thanks")}</p>
-          <div className="flex flex-wrap gap-2">
-            {modders.map((i) => (
-              <SupportButton key={i.key} support={i.support} maker={i.maker} named variant="secondary" onOpen={() => onThanked?.(i.maker)} />
-            ))}
-          </div>
-        </>
-      ) : null}
-      {own && drove ? <div className="flex flex-col gap-2 border-t border-lc-line pt-3">{ownLine}{ownButton}</div> : ownButton}
-    </Sheet>
-  );
-};
-
 const Credits: React.FC = () => {
   const tx = useTranslations("menu.credits");
   return (
     <div className="flex flex-col gap-4.5">
-      <p className="m-0 max-w-[760px] text-[18px] leading-snug font-semibold text-lc-chalk sm:text-[20px]">{SPEC_BUILDS_RELEASE ? "Drive Kuwait Motor Town and both RISE layouts in the LC26, LC25, Mercedes-AMG GT3 Evo or LC-LMDH. Spec Builds Racing is based on LibreCorsa by Alp Yalay and contributors." : tx("intro")}</p>
-      {SPEC_BUILDS_RELEASE && <a href={withBasePath("/credits")} target="_blank" rel="noreferrer" className={linkClass}>Release credits and source code</a>}
-
-      <ModderSupport />
+      <p className="m-0 max-w-[760px] text-[18px] leading-snug font-semibold text-lc-chalk sm:text-[20px]">
+        Spec Builds Racing is a strictly non-commercial fork of{" "}
+        <a href="https://librecorsa.org" target="_blank" rel="noreferrer" className={linkClass}>LibreCorsa</a>{" "}
+        by Alp Yalay and contributors.
+      </p>
+      <a href={SPEC_BUILDS_RELEASE ? withBasePath("/credits") : REPO_URL + "/blob/main/CREDITS.md"} target="_blank" rel="noreferrer" className={linkClass}>
+        Credits, asset licences and source code
+      </a>
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-x-8">
         <div>
@@ -358,7 +226,7 @@ const Credits: React.FC = () => {
               skfb.ly/pKNCK
             </a>
             ) ·{" "}
-            <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className={licenceClass}>
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className={licenceClass}>
               CC BY 4.0
             </a>
             <br />
@@ -372,7 +240,7 @@ const Credits: React.FC = () => {
               sketchfab.com
             </a>
             ) by shunqi, steering wheel from DeX&apos;s AM26 ·{" "}
-            <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className={licenceClass}>
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className={licenceClass}>
               CC BY 4.0
             </a>
             <br />
@@ -390,37 +258,20 @@ const Credits: React.FC = () => {
               Vecarz
             </a>
             , Red Bull Racing livery from toddeppe&apos;s and VTX&apos;s versions ·{" "}
-            <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer" className={licenceClass}>
+            <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer" className={licenceClass}>
               CC BY-NC-SA 4.0
             </a>
             <br />
-            &ldquo;2025 BMW M4 GT3 EVO G82&rdquo; (
-            <a
-              href="https://sketchfab.com/3d-models/2025-bmw-m4-gt3-evo-g82-113f83dd87064697a5ec2511d280b9d5"
-              target="_blank"
-              rel="noreferrer"
-              className={linkClass}
-            >
-              sketchfab.com
-            </a>
-            ) by Ddiaz Design ·{" "}
-            <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer" className={licenceClass}>
-              CC BY-NC-SA 4.0
+            LC-LMDH: Porsche 963 by kilianhoffmann13 ·{" "}
+            <a href={withBasePath("/cars/lc-lmdh/model/NOTICE.txt")} target="_blank" rel="noreferrer" className={licenceClass}>CC BY 4.0</a>
+            <br />
+            Speed Dreams factory conversions ·{" "}
+            <a href={SPEC_BUILDS_RELEASE ? withBasePath("/notices/CAR_ROSTER.txt") : REPO_URL + "/blob/main/docs/car-roster.md"} target="_blank" rel="noreferrer" className={linkClass}>
+              Authors, licences and editable sources
             </a>
           </CreditRow>
           <CreditRow title={tx("tyresTitle")}>
-            &ldquo;2025 Pirelli tyres&rdquo; by{" "}
-            <a href="https://www.overtake.gg/members/purple-sector.3636642/" target="_blank" rel="noreferrer" className={linkClass}>
-              Purple Sector
-            </a>{" "}
-            (
-            <a href="https://www.patreon.com/cw/PurpleSector" target="_blank" rel="noreferrer" className={linkClass}>
-              patreon.com/cw/PurpleSector
-            </a>
-            ) · the F1 cars&apos; tyres · used with permission
-            <br />
-            Full-wet tread and the LC25&apos;s rain-tyre ratios by Nuzzi · used with permission
-            <br />
+            LC25 rain-tyre ratios by Nuzzi. Temperature and wear data adapted from{" "}
             &ldquo;2026 Pirelli Tire Pack&rdquo; (
             <a
               href="https://www.overtake.gg/downloads/pirelli-tire-pack-for-formula-hybrid-x-2026.81209/"
@@ -435,96 +286,12 @@ const Credits: React.FC = () => {
               Cxjovich
             </a>{" "}
             ·{" "}
-            <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer" className={licenceClass}>
+            <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer" className={licenceClass}>
               CC BY-NC-SA 4.0
             </a>{" "}
-            · used with permission
-            <br />
-            &ldquo;GT-M Tyre Extension Packs&rdquo; (Pirelli, Michelin, Goodyear, Bridgestone, Yokohama, Falken) by
-            sagatron918
-            <SagatronDonateLink /> · GT, prototype and classic racing tyres · used with permission
-          </CreditRow>
-          {HOSTED_CONTENT ? (
-            <CreditRow title="LC25 Prototype">
-              Engine sound: &ldquo;Red Bull RB21 (Honda RBPT)&rdquo; by{" "}
-              <a href="https://www.overtake.gg/members/hahmad.2388716/" target="_blank" rel="noreferrer" className={linkClass}>
-                hahmad
-              </a>{" "}
-              (
-              <a href="https://www.overtake.gg/members/hahmad.2388716/" target="_blank" rel="noreferrer" className={linkClass}>
-                overtake.gg/members/hahmad.2388716
-              </a>
-              ) · used with permission · all rights reserved (not under AGPL-3.0)
-            </CreditRow>
-          ) : null}
-          <CreditRow title="MTRacing 496R">
-            Model, sound and physics from &ldquo;MTRacing 496R&rdquo; by{" "}
-            <a href="https://www.overtake.gg/members/munyuturbo.1202939/" target="_blank" rel="noreferrer" className={linkClass}>
-              munyuturbo
-            </a>{" "}
-            (
-            <a href="https://www.patreon.com/cw/MTRacing651" target="_blank" rel="noreferrer" className={linkClass}>
-              Patreon
-            </a>
-            ) · used with permission
-          </CreditRow>
-          <CreditRow title={tx("nissansTitle")}>
-            Models, liveries, sound and physics of the Skyline GT-R R33 JGTC and Skyline GT-R R32 JTCC by{" "}
-            <a href="https://www.gtplanet.net/forum/members/greg_st.314907/" target="_blank" rel="noreferrer" className={linkClass}>
-              gregsediting
-            </a>{" "}
-            (
-            <a href="https://www.patreon.com/cw/gregsediting" target="_blank" rel="noreferrer" className={linkClass}>
-              Patreon
-            </a>
-            ) · used with permission. R32 liveries also by Shin956 (UNISIA, Castrol), TOHIRA official (OTX, WISE SPORTS) and
-            tomo 427 S/C (427 Motorsports, Tamiya); R32 sound by Neko Taisen
-          </CreditRow>
-          <CreditRow title={tx("pfalzdriverTitle")}>
-            Models, liveries, sound and physics of the BMW M1 Procar, the Volkswagen Scirocco GTX 16V and the Porsche 934 Turbo
-            RSR by{" "}
-            <a href="https://www.gtplanet.net/forum/members/pfalzdriver.315633/" target="_blank" rel="noreferrer" className={linkClass}>
-              Pfalzdriver
-            </a>{" "}
-            · used with permission. M1 Procar with DaWallace, its liveries by Johnny23, its sound by Ama FMOD
-          </CreditRow>
-          <CreditRow title="Chaparral 2D">
-            Models, liveries, sound and physics of the 1966 and 1967 Chaparral 2D by{" "}
-            <a href="https://www.overtake.gg/members/npanic.761347/" target="_blank" rel="noreferrer" className={linkClass}>
-              NPanic
-            </a>{" "}
-            (
-            <a href="https://www.paypal.com/paypalme/williampasta" target="_blank" rel="noreferrer" className={linkClass}>
-              the team&rsquo;s PayPal
-            </a>
-            ) · used with permission. 3D model by Nugget &amp; NPanic, LoDs by Dodge33, skins by Pasta, physics by Bazza,
-            config by Valentin K, sound by Felix789
-          </CreditRow>
-          <CreditRow title="F1 2007">
-            Models, liveries, sound and physics of the eleven 2007 Formula 1 cars by{" "}
-            <a href="https://www.gtplanet.net/forum/members/kakauiyt.314068/" target="_blank" rel="noreferrer" className={linkClass}>
-              Cimmerian Iter
-            </a>{" "}
-            · used with permission
-          </CreditRow>
-          <CreditRow title="Suzuki Liana">
-            Physics from &ldquo;Physics reworked for Top Gear Liana 1.6 GLX&rdquo; (
-            <a
-              href="https://www.overtake.gg/downloads/physics-reworked-for-top-gear-liana-1-6-glx.28636/"
-              target="_blank"
-              rel="noreferrer"
-              className={linkClass}
-            >
-              overtake.gg
-            </a>
-            ) by{" "}
-            <a href="https://www.overtake.gg/members/alekabul.294399/" target="_blank" rel="noreferrer" className={linkClass}>
-              alekabul
-            </a>{" "}
-            · used with permission
           </CreditRow>
           {LISTED_TRACKS.some((t) => t.credit) ? (
-            <CreditRow title={tx("circuitsTitle")} note={tx("circuitsConverted")}>
+            <CreditRow title={tx("circuitsTitle")}>
               {/* One line per source: a venue's layouts share one, and a mod circuit with no link of its own is its own line */}
               {LISTED_TRACKS.filter((t, i, arr) => t.credit && arr.findIndex((o) => creditKey(o) === creditKey(t)) === i).map((t) => (
                 <React.Fragment key={t.id}>
@@ -559,21 +326,6 @@ const Credits: React.FC = () => {
               ))}
             </CreditRow>
           ) : null}
-          <CreditRow title={tx("sceneryTitle")} note={tx("sceneryNote")}>
-            {SCENERY_CREDITS.map((c) => (
-              <React.Fragment key={c.id}>
-                &ldquo;{c.title}&rdquo; (
-                <a href={c.url} target="_blank" rel="noreferrer" className={linkClass}>
-                  sketchfab.com
-                </a>
-                ) by {c.author} ·{" "}
-                <a href={c.licenseUrl} target="_blank" rel="noreferrer" className={licenceClass}>
-                  {c.license}
-                </a>
-                <br />
-              </React.Fragment>
-            ))}
-          </CreditRow>
         </div>
       </div>
 
@@ -587,7 +339,7 @@ const Credits: React.FC = () => {
         </Button>
       </div>
 
-      <p className="lc-hint m-0 max-w-[620px] border-t border-lc-line pt-3.5">{tx("builtWith")}</p>
+      <p className="lc-hint m-0 max-w-[620px] border-t border-lc-line pt-3.5">Simulator code licensed under the GNU AGPL-3.0-or-later. Each asset retains its own licence.</p>
     </div>
   );
 };
@@ -694,7 +446,6 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
   const th = useTranslations("home.hub");
   const tcommon = useTranslations("common");
   const tstate = useTranslations("common.state");
-  const storeBuild = useStoreBuild();
   // The home page's patch notes, loaded once the menu is up; a chip on the entry while they hold something unread
   const whatsNew = useWhatsNewNotes();
   // The panel the circuit, car or conditions panel was opened from (the race setup's Event card, the room's Circuit
@@ -934,10 +685,6 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
       panel: "request",
       run: () => openPanel("request"),
     },
-    // The support page (src/app/support), in a new tab; not in the Android app (store-mode.ts)
-    ...(storeBuild || SPEC_BUILDS_RELEASE
-      ? []
-      : [{ id: "support", label: t("support"), icon: "support" as const, href: withBasePath("/support") }]),
     {
       id: "whatsNew",
       label: th("tabs.whatsNew"),
@@ -1145,7 +892,7 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
               <div aria-hidden className="h-3" />
               {byId(["circuit", "car", "conditions", "garage", "leaderboard", "settings"]).map((item) => row(item, "md", true))}
               <div aria-hidden className="h-3" />
-              {byId(["credits", "mods", "request", "support", "whatsNew"]).map((item) => row(item, "md", true))}
+              {byId(["credits", "mods", "request", "whatsNew"]).map((item) => row(item, "md", true))}
             </nav>
 
             <section ref={panelRef} className="min-h-0 min-w-0 scroll-mt-4" data-nav-zone="panel" aria-label={panelTitle}>
@@ -1269,15 +1016,12 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
                   {byId(["circuit", "car", "conditions", "garage", "leaderboard", "settings"]).map((item) => row(item, "md"))}
                 </div>
                 <div className="flex flex-wrap items-center gap-x-0.5 gap-y-0.5 border-t border-lc-line pt-2.5 short:pt-1.5">
-                  {byId(["credits", "mods", "request", "support", "whatsNew"]).map((item) => row(item, "sm"))}
+                  {byId(["credits", "mods", "request", "whatsNew"]).map((item) => row(item, "sm"))}
                 </div>
               </div>
             </nav>
 
             <div className="flex w-full max-w-[380px] flex-col gap-3">
-            {props.supportNote?.length ? (
-              <SupportNote items={props.supportNote} onClose={props.onCloseSupportNote} onThanked={props.onSupportThanked} />
-            ) : null}
             <Sheet role="region" aria-label={tn("region")} className="flex w-full flex-col gap-4 short:hidden">
               <div className="flex items-center gap-4">
                 {map ? <TrackOutline map={map} thin className="h-[84px] w-[104px] shrink-0" /> : null}

@@ -25,7 +25,7 @@ For each circuit of scripts/tracks/port_ac_track.py's AC_TRACKS (read with ast, 
     used; where a circuit's dummies float (median more than BOX_Y_TOL_M over or under the lane: AC drops the car),
     all its boxes take the lane's height. A box that projects outside the speed-limit zone is dropped;
   - entryS / exitS / widthM stay as they were.
-Layouts with no pit lane (NO_PIT_LANE) get {"none": true}. Qiddiya and the RISE layouts (EXTRA) keep their stored lane
+Layouts with no pit lane (NO_PIT_LANE) get {"none": true}. Qiddiya (EXTRA) keeps its stored lane
 and take the boxes of their AC build, if those sit beside it. A circuit with no source on disk is skipped (no file).
 
 A mod folder (AC_TRACKS `folder`) is found by the first of: --sources FILE or scripts/tracks/sources.local.json
@@ -59,9 +59,6 @@ EXTRA = {
     # Maxim555's AC mod, the lane the game's was taken from (5.6 m apart at most); its ui_track.json counts 50 boxes,
     # the whole paddock: the circuit's 22 are AC_PIT_0..21
     'qiddiya': {'folder': 'qiddiya_2028', 'layout_dir': 'gp', 'pitboxes': 22},
-    # The RISE Motordrome's own AC export (scripts/rwanda-official/bl_ac.py): its AC_PIT dummies were laid along this lane
-    'rwanda_official': {'folder': 'rwanda_official', 'layout_dir': 'gp'},
-    'rwanda_official_short': {'folder': 'rwanda_official', 'layout_dir': 'short'},
 }
 # Exits that run along the road edge before they merge: lap position (m) of the real merge. There the lane leaves the
 # road a second time (the pit exit road past the corner) and rejoins at about this s

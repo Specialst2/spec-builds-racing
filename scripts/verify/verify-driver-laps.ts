@@ -1,5 +1,5 @@
 /**
- * Player-style laps on the Rwanda circuit for both cars (LC26 and f12026-car) in every assist preset.
+ * Player-style laps on the Kuwait circuit for both cars (LC26 and f12026-car) in every assist preset.
  *
  * The driver is deliberately not the game AI: no knowledge of tyre loads or ABS internals, only what a player
  * feels. It steers by pursuit on the racing line with an integral trim, countersteers body slip, eases the lock
@@ -20,7 +20,7 @@ import type { DriverAssistPreset } from '../../src/types/f1';
 import { loadGlbGeometry } from '../lib/glb-geometry';
 
 const track = getActiveTrackData(1200);
-const root = loadGlbGeometry('public/tracks/rwanda_official/rwanda_official.glb');
+const root = loadGlbGeometry('public/tracks/kuwait_motor_town/kuwait_motor_town.glb');
 const L = track.totalLengthM;
 const wrap = (s: number) => ((s % L) + L) % L;
 const DT = 1 / 120;
@@ -94,7 +94,7 @@ function driveLap(car: 'lc26' | 'lc26-rigid' | 'f12026', preset: DriverAssistPre
     if (rearSpin > 0.12) thr = Math.max(0, thr - 6 * DT);
     // feels the lock-up and comes off the pedal, then squeezes back on. Modulating, not letting go: without ABS a
     // player keeps about a quarter of the pedal on while a saturated inside front chirps, rather than dropping to
-    // nothing (at 10 % the car could not slow for T13 and ran wide with the pedal pinned at the floor)
+    // nothing
     brakeCap = THREE.MathUtils.clamp(brakeCap + (lock < -0.14 ? -8 : 4) * DT, 0.25, 1);
     const brake = e < 0 ? Math.min(brakeCap, THREE.MathUtils.clamp(-e * 0.25, 0, 1)) : 0;
     c.step(DT, e >= 0 ? { throttle: thr, analogSteer: steer } : { brake, analogSteer: steer });

@@ -33,7 +33,7 @@ import {
 import { F12026CarSim } from '../../src/lib/sim/f12026-car/F12026CarSim';
 import { LC26_SIM_PROFILE } from '../../src/lib/sim/f12026-car/Lc26Sim';
 import { LC26_TUNED_CONFIG } from '../../src/lib/sim/f12026-car/Lc26Tune';
-import { getActiveTrackData, RWANDA_DRS_ZONES, setActiveTrack, type RawTrackJson } from '../../src/lib/track-data';
+import { getActiveTrackData, TRACK_DRS_ZONES, setActiveTrack, type RawTrackJson } from '../../src/lib/track-data';
 import { f1EnergyCircuit, inStretch } from '../../src/lib/sim/f1-energy-circuits';
 import { straightModeWindows } from '../../src/lib/sim/straight-mode-zones';
 import { lowGripCall, recommendedCompound } from '../../src/lib/sim/wet-tyres';
@@ -325,7 +325,7 @@ console.log('\n== Each circuit\'s rules (the FIA\'s 2026 Power Unit Information,
     if (!existsSync(path)) return null;
     setActiveTrack(id, JSON.parse(readFileSync(path, 'utf8')) as RawTrackJson);
     const track = getActiveTrackData(1200);
-    return { track, rules: f1EnergyCircuit(id, track.samples, track.totalLengthM, straightModeWindows(track), RWANDA_DRS_ZONES) };
+    return { track, rules: f1EnergyCircuit(id, track.samples, track.totalLengthM, straightModeWindows(track), TRACK_DRS_ZONES) };
   };
   const rb = load('spielberg');
   if (!rb) console.log('SKIP  the Red Bull Ring (not in this checkout)');
@@ -337,7 +337,7 @@ console.log('\n== Each circuit\'s rules (the FIA\'s 2026 Power Unit Information,
     check('... its 250 kW sectors T4–T7 and T9–T10 on this lap', c.alt1.length === 2 && Math.abs(a.fromM - 2018) < 40 && Math.abs(a.toM - 2747) < 40 && Math.abs(b.fromM - 3512) < 40 && Math.abs(b.toM - 3750) < 40, JSON.stringify(c.alt1));
     check('... Overtake judged in the braking for T10, active after it', c.detectionM !== null && c.activationM !== null && Math.abs(c.detectionM - 3766) < 40 && Math.abs(c.activationM - 3922) < 40, `${c.detectionM} / ${c.activationM} m`);
     // The derived rule, on the same circuit: within a braking zone of the FIA's own sectors
-    const d = f1EnergyCircuit('spielberg:derived', rb.track.samples, rb.track.totalLengthM, straightModeWindows(rb.track), RWANDA_DRS_ZONES);
+    const d = f1EnergyCircuit('spielberg:derived', rb.track.samples, rb.track.totalLengthM, straightModeWindows(rb.track), TRACK_DRS_ZONES);
     const near = d.alt1.length === 2 && d.alt1.every((w, i) => Math.abs(w.fromM - c.alt1[i].fromM) < 80 && Math.abs(w.toM - c.alt1[i].toM) < 80);
     check('The rule for other circuits puts the Red Bull Ring\'s 250 kW sectors where the FIA did', near, JSON.stringify(d.alt1));
     check('... and its recharge in the same class (qualifying 6.0–6.5)', d.recharge.race === 8e6 && d.recharge.timeTrial >= 6e6 && d.recharge.timeTrial <= 6.5e6 && d.recharge.practice === 8.5e6);

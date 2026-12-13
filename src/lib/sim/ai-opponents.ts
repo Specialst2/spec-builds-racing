@@ -320,13 +320,13 @@ export interface RacecraftParams {
   /**
    * The racecraft below is for a car on a drive plan that tracks plans its own way (plan-tracking.ts: the road, classic
    * and prototype cars, with 8-20 m/s² of grip to the F1 cars' 21-34): the field's rates and marks were set on the F1
-   * cars and the GT3, and on them the Liana field at RISE short spun 92 times and left the road 79 times in 15 races on
+   * cars and the GT3, and on them the Liana field on the reference layout spun 92 times and left the road 79 times in 15 races on
    * its plans (its own driver: 0 and 0). With all of them, 6 incidents in 25 races (own driver 0) and 0 in 15 held-out
    * races (1), none on lap 1, no car into the player's, 7.8 s a lap quicker (190.0 → 182.2 s).
    *
    * The traffic bias moves the car across with no more lateral acceleration than this share of its plan's lateral limit,
    * and no more than the limit leaves beside what its path takes there, at least `planBiasFloorMs2` (plan-bias.ts): a pass
-   * or a give-room move started or reversed in RISE short's 150 km/h kink, where the plan already takes ~6.3 of the
+   * or a give-room move started or reversed in the reference layout's 150 km/h kink, where the plan already takes ~6.3 of the
    * Liana's 7.8 m/s², spun it. 0: the plain rate limit, the move starting and stopping at once
    */
   planBiasShare: number;
@@ -338,7 +338,7 @@ export interface RacecraftParams {
   planOffLinePace: number;
   /**
    * The same cars race lap 1 on their own driver and take their plan from lap 2 (1), or race it from the grid (0). With
-   * the rest and plans from the grid, the Liana field still spun 16 times on lap 1 in 15 races at RISE short (grid lanes
+   * the rest and plans from the grid, the Liana field still spun 16 times on lap 1 in 15 races on the reference layout (grid lanes
    * through the kink), none on its own driver
    */
   planLap1Own: number;
@@ -346,7 +346,7 @@ export interface RacecraftParams {
    * The same cars judge corners by their own grip: a stretch where their plan's path takes this share of their lateral
    * limit counts as a corner (0.006 1/m of centreline curvature, the field's mark, at this share; twice it, 0.012), and
    * a corner's speed for a pass is their plan's, not the circuit's (the fastest car's). 0: the centreline's curvature
-   * and the circuit's speed, as for every car. At RISE short: 24 incidents in 25 races without it, 4 at 0.5 (0.6: 8,
+   * and the circuit's speed, as for every car. On the reference layout: 24 incidents in 25 races without it, 4 at 0.5 (0.6: 8,
    * 0.8: 19)
    */
   planCornerShare: number;
@@ -359,7 +359,7 @@ export interface RacecraftParams {
   /**
    * The same cars keep this much more room to the player's car than `playerMarginM` (m): on its own plan's braking
    * point a road car has no braking in hand for a player who brakes early or moves across into its path, as its own
-   * driver (braking at 85 %) has. Without the last two, 1 car in 40 races at RISE short hit a weaving player, own driver 0
+   * driver (braking at 85 %) has. Without the last two, 1 car in 40 races on the reference layout hit a weaving player, own driver 0
    */
   planPlayerMarginM: number;
   /**
@@ -372,9 +372,9 @@ export interface RacecraftParams {
    * attacker's line cut across to the apex. On their own driver the same cars make the same move, but the attacker
    * follows them in and both brake at one point. At 0.5 m a plan car defending all but keeps its line.
    * 24 career-grid races of 4 laps (Liana at Grobnik, Sachsenring and VIR North, R32 at Grobnik, R33 at Sachsenring,
-   * LMDh at RISE), the same seeds, no limit -> 2 m -> 0.5 m (own driver): AI v AI contacts 194 -> 65 -> 39 (57),
+   * LMDh on the reference layout), the same seeds, no limit -> 2 m -> 0.5 m (own driver): AI v AI contacts 194 -> 65 -> 39 (57),
    * passes 203 -> 68 -> 65 (68), spins, offs and wall hits 30 -> 3 -> 1 (3), the leader's mean lap 116.7 -> 115.1 ->
-   * 114.9 s (119.8). 8 races of 10-12 laps (two seeds: Liana and R32 at Grobnik, R33 at Sachsenring, LMDh at RISE):
+   * 114.9 s (119.8). 8 races of 10-12 laps (two seeds: Liana and R32 at Grobnik, R33 at Sachsenring, LMDh on the reference layout):
    * contacts 146 -> 63 -> 26 (26), spins, offs and wall hits 24 -> 4 -> 5 (0)
    */
   planDefendReachM: number;
@@ -1374,7 +1374,7 @@ export class AiOpponentField implements AiRace {
     // On a wet road or on rain tyres the weather's pace counts only the water: the tyres' own state takes more (cold
     // slicks the wet rubber's grip, rain tyres past their window their temperature grip), taken to the same 0.65 power
     // (`aiTyreGrip`, in 0.01 steps so a degree of tyre temperature is no new plan). Planned on the water alone, the
-    // GT3 on 0.1-0.4 mm left RISE's esses every lap on either tyre, as often alone as in a field
+    // GT3 on 0.1-0.4 mm left the reference esses every lap on either tyre, as often alone as in a field
     const tyreShare = weather < 0.999 ? Math.round(clamp(sim.aiTyreGrip?.() ?? 1, 0.5, 1) * 100) / 100 : 1;
     const tyres = Math.pow(tyreShare, 0.65);
     // A damaged car (a broken wing, bent suspension) has less grip to plan with, and a puncture leaves its tyre under
@@ -2941,7 +2941,7 @@ export class AiOpponentField implements AiRace {
     // The path check the AI cars run (`pathCheck`): where its line takes it over the next moments against where each
     // car near it will be. A car its line closes onto is followed, one beside it would squeeze is given room (or, with
     // none, a lift to drop in behind). Looking only down its own lane, it came down the outside into a pack braking for
-    // a hairpin at racing speed and turned in across the car beside it (GT3s at RISE short's Turn 3, on lap 1)
+    // a hairpin at racing speed and turned in across the car beside it (GT3s on the reference layout's Turn 3, on lap 1)
     let check: { capMs: number; biasM: number | null; rateMs: number | null } | null = null;
     if (this.phase === 'racing' && !this.rollingFormation && me.startLaneM === null && this.rc.predictS > 0) {
       this.predictShare = this.rc.predictAiLatWet > 0 || this.environment.weatherPaceScale(sim) >= 0.999 ? 1 : 0;

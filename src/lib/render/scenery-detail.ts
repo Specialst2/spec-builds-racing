@@ -3,7 +3,7 @@ import { sharedWetUniforms, WORLD_NOISE_GLSL } from "@/lib/render/asphalt-sheen"
 import { patchShader, type ShaderPatch } from "@/lib/render/shader-patch";
 
 /**
- * Surface detail for trackside scenery that ships as flat-colour, UV-less geometry (Rwanda's trees, grandstand
+ * Surface detail for trackside scenery that ships as flat-colour, UV-less geometry (trees, grandstand
  * roofs, spire, lake, paint and sausage kerbs). The lake gets wind waves, gusts, rain rings and sun glitter. Nothing is added to the GLB: the variation is world-space value
  * noise in the shader, and the trees get rounded normals, a per-tree tint and an occlusion term baked into their
  * geometry once at load.

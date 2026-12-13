@@ -1,15 +1,12 @@
 # Kuwait GP driving report
 
-Local tests on 30 November 2026 used an Apple M5 MacBook with 24 GiB unified memory, macOS 27.2.1 and Node.js 26.13.0. The browser tests loaded the production static export over loopback. External requests were blocked. The eight screenshots below are captures of the running simulator.
+Local tests on 30 November 2026 used an Apple M5 MacBook with 24 GiB unified memory, macOS 27.2.1 and Node.js 26.13.0. The browser tests loaded the production static export over loopback. External requests were blocked. The five screenshots below are historical captures of the running simulator. They show the LC26 by Qvist Designs with a steering wheel by DeX, adapted for [LibreCorsa](https://librecorsa.org) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [model sources and credits](../../CREDITS.md).
 
 ## Driving gallery
 
 | Capture | What to look for |
 | --- | --- |
 | <a href="screenshots/01-pit-straight.png"><img src="screenshots/01-pit-straight.png" width="280" alt="Pit straight from the LC26" /></a><br>Pit straight from the LC26 | At 191 km/h the LC26 approaches the green start lights, with the garage fronts and overhanging grandstand on the right. |
-| <a href="screenshots/02-north-complex.png"><img src="screenshots/02-north-complex.png" width="280" alt="Northern complex" /></a><br>Northern complex | Turn 2 braking, a raised kerb, stepped guardrail and catch fence, with the first split recorded. |
-| <a href="screenshots/03-four-apex.png"><img src="screenshots/03-four-apex.png" width="280" alt="Four-apex sequence" /></a><br>Four-apex sequence | A live broadcast camera follows the car through turn 12. Its last position fix before the exposure was 3,529 m into the lap. |
-| <a href="screenshots/04-replay.png"><img src="screenshots/04-replay.png" width="280" alt="Replay" /></a><br>Replay | The recorded lap viewed through a trackside camera with seek, speed and pause controls visible. |
 | <a href="screenshots/05-sunset.png"><img src="screenshots/05-sunset.png" width="280" alt="Sunset on the pit straight" /></a><br>Sunset on the pit straight | Low sun and the track-facing grandstand at the venue's dusk preset. |
 | <a href="screenshots/06-floodlit-rain.png"><img src="screenshots/06-floodlit-rain.png" width="280" alt="Floodlit wet session" /></a><br>Floodlit wet session | Pit straight under floodlights, with the night and light-rain conditions active. |
 | <a href="screenshots/07-private-grid.png"><img src="screenshots/07-private-grid.png" width="280" alt="Two-driver private grid" /></a><br>Two-driver private grid | The guest's cockpit before lights out in the two-tab race. |
@@ -31,7 +28,7 @@ The organizer’s aerial shows the canopy over the garages, the lane parallel to
 | Replay and weather | Instant replay displayed the recorded car under the trackside camera timeline. Afternoon, dusk, floodlit night and light rain were exercised through the session menu. Both live time and surface wetness changed. |
 | Local multiplayer | Two independent tabs joined the private BroadcastChannel lobby, synchronized the same two-slot grid and entered a five-lap race. Both peers received both moving cars. Their transmitted speeds reached 280 and 278 km/h under keyboard throttle. |
 | Browser engines | Chromium 158 ran a full lap, replay, a six-car field and both local multiplayer clients. Playwright WebKit 27.2 loaded the same circuit, entered its time trial and produced a moving car and live HUD at 1280 × 720. No page exceptions were observed during either single-browser drive. |
-| Existing content | Both RISE layout suites passed, 58 checks for GP and 55 for Short. Race control passed 233 checks, including corner cuts and kerb hops. Race sessions, start lights, replay/flashback, surface behavior, physical sky, weather and netcode suites passed. TypeScript, the static export and the offline manifest also built. |
+| Existing content | Race control passed 233 checks, including corner cuts and kerb hops. Race sessions, start lights, replay/flashback, surface behavior, physical sky, weather and netcode suites passed. TypeScript, the static export and the offline manifest also built. |
 
 ### Performance
 
@@ -50,6 +47,6 @@ The 1,122-sample track description is about 487 KiB. Browser startup also loads 
 
 ## Limits of validation
 
-Windows GPU drivers and an Internet or cross-machine WebRTC race still need hardware testing. The private two-tab test covers same-browser transport. The hosted GT3 artwork is outside this checkout. The headless GT3 drive uses the shipped vehicle physics. All lap times are simulation results. The reference data supports the original plan and broad relief. Surveyed road edges, pavement roughness, drainage, banking, kerb profiles, precise timing lines and as-built building elevations remain unavailable.
+Windows GPU drivers and an Internet or cross-machine WebRTC race still need hardware testing. The private two-tab test covers same-browser transport. The original test checkout lacked the hosted GT3 artwork. The headless GT3 drive used the shipped vehicle physics. All lap times are simulation results. The reference data supports the original plan and broad relief. Surveyed road edges, pavement roughness, drainage, banking, kerb profiles, precise timing lines and as-built building elevations remain unavailable.
 
 [Reconstruction method, launch instructions and asset permissions](README.md)

@@ -29,6 +29,8 @@ import { F12007_SOUND } from "../../src/lib/sim/f1-2007/F12007Sim";
 import { VW_SCIROCCO_SOUND } from "../../src/lib/sim/road/VwSciroccoSim";
 import { lerpTable, type Lc26AudioManifest } from "../../src/lib/sim/lc26-audio";
 import { noteSkip, REPO_CAR_IDS } from "../lib/hosted-files";
+import { expansionCars } from "../../src/lib/spec-builds/gt-cars";
+import { isExpansionCar } from "../../src/lib/spec-builds/expansion";
 import { HOSTED_CONTENT } from "../../src/lib/hosted-content";
 
 let passed = 0;
@@ -54,6 +56,7 @@ interface ExpectedSound {
 }
 
 const EXPECTED_SOUNDS: Record<CarId, ExpectedSound> = {
+  ...Object.fromEntries(expansionCars.map((car) => [car.id, { sound: car.sound, maxIdleRpm: 2400 }])),
   lc26: { sound: F1_2026_SOUND, maxIdleRpm: 4200 },
   lc25: { sound: LC25_SOUND, maxIdleRpm: 4200 },
   "amg-gt3": { sound: AMG_GT3_SOUND, maxIdleRpm: 1600 },
@@ -75,10 +78,11 @@ const EXPECTED_SOUNDS: Record<CarId, ExpectedSound> = {
 
 const MAX_BANK_BYTES = Math.round(3.4 * 1024 * 1024);
 
-console.log("1. Registry CarSoundSource wiring & legacy LC26 preservation");
+console.log("1. Registry CarSoundSource wiring and synthesised F1 bank");
 check(
-  "Legacy public/lc26/audio/manifest.json remains in place",
-  existsSync(join("public", "lc26", "audio", "manifest.json")) && LC26_SOUND.assetDir === "/lc26/audio/"
+  "Both 2026 voices use the packaged V6",
+  LC26_SOUND.assetDir === "/cars/lc25/audio/" && F1_2026_SOUND.assetDir === LC26_SOUND.assetDir &&
+    existsSync(join("public", LC26_SOUND.assetDir, "manifest.json"))
 );
 
 for (const car of CARS) {
@@ -165,6 +169,8 @@ for (const [bankId, { sound, maxIdleRpm, authorLevels }] of seenBanks) {
       // recording at two anchors: two copies of one loop at the same pitch comb-filter into a doubled engine
       const sources = layerEntries.map((e) => (e as { fsbName?: string }).fsbName).filter((n): n is string => !!n);
       const pitchToLimiter = sound.limiterRpm / Math.max(1, maxRpm);
+      // The expansion banks use 100 rpm steps (e.g. 7200 for the Boxer's 7250 rpm limiter).
+      const reachesLimiter = maxRpm >= sound.limiterRpm - (isExpansionCar(bankId) ? 50 : 0);
       const gains = layerEntries.map((e) => e.gain);
       if (gains.length > 0 && gains.every((g) => g && g.length > 0)) {
         // Loops that all sound at once, each at its own gain over rpm (a bank in its source's own mix): keyed by the rpm
@@ -186,7 +192,7 @@ for (const [bankId, { sound, maxIdleRpm, authorLevels }] of seenBanks) {
           layerEntries.length >= 2 &&
             strictlyIncreasing &&
             minRpm <= maxIdleRpm &&
-            (layerEntries.length >= 4 ? maxRpm >= sound.limiterRpm : pitchToLimiter <= 2.2) &&
+            (layerEntries.length >= 4 ? reachesLimiter : pitchToLimiter <= 2.2) &&
             new Set(sources).size === sources.length,
           `anchors=[${rpms.join(", ")}]${sources.length ? `, ${new Set(sources).size} recordings` : ""}`
         );
@@ -235,6 +241,8 @@ for (const [bankId, { sound, maxIdleRpm, authorLevels }] of seenBanks) {
     }
   }
 
+  const engineOnly = isExpansionCar(bankId);
+  // Speed Dreams conversions have a single engine sample and limiter, without separate gearbox recordings.
   // Turbo & transmission
   for (const t of m.turbo ?? []) {
     referencedFiles.add(t.file);
@@ -250,7 +258,7 @@ for (const [bankId, { sound, maxIdleRpm, authorLevels }] of seenBanks) {
   const ownTransmission = !!m.transmissionMix && transOn.length >= 1 && transOn.every((t) => (t.gain?.length ?? 0) > 1);
   check(
     `${bankId} transmission: ${ownTransmission ? "its event's recording, with gain and throttle curves" : "has on and off layers"}`,
-    transOn.length >= 1 && (transOff.length >= 1 || ownTransmission),
+    engineOnly ? m.transmission.length === 0 : transOn.length >= 1 && (transOff.length >= 1 || ownTransmission),
     `on=${transOn.length}, off=${transOff.length}`
   );
   for (const t of m.transmission ?? []) {
@@ -294,7 +302,7 @@ for (const [bankId, { sound, maxIdleRpm, authorLevels }] of seenBanks) {
   check(`${bankId} no one-shot is cut from the missed-gear grind`, grind.length === 0, grind.map((o) => o.role).join(", "));
   // A bank ported from its FMOD events has a gear one-shot per view (`gear_up_int` ...), and nothing for an event
   // its source leaves silent (`silentEvents`: a muted limiter)
-  const requiredRoles = ["gear_up", "gear_down", "backfire_int", "backfire_ext"];
+  const requiredRoles = engineOnly ? [] : ["gear_up", "gear_down", "backfire_int", "backfire_ext"];
   if (!m.silentEvents?.includes("limiter")) requiredRoles.push("limiter");
   if ((m.turbo ?? []).length > 0) requiredRoles.push("blowoff");
   const hasRole = (r: string) => roles.has(r) || (roles.has(`${r}_int`) && roles.has(`${r}_ext`));
@@ -329,7 +337,7 @@ for (const [bankId, { sound, maxIdleRpm, authorLevels }] of seenBanks) {
 console.log("\n3. CREDITS.md Car sounds section check");
 const credits = readFileSync("CREDITS.md", "utf8");
 check("CREDITS.md has 'Car sounds' section", /###\s+Car sounds/i.test(credits));
-for (const dirId of ["f12026", "lc25", "bmw-m4-gt3"]) {
+for (const dirId of ["lc25", "bmw-m4-gt3"]) {
   check(
     `CREDITS.md documents public/cars/${dirId}/audio/`,
     credits.includes(`public/cars/${dirId}/audio/`),

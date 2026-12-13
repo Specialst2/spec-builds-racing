@@ -5,7 +5,7 @@
  *     and its lap position only goes forward, crossing the line at most once;
  *   - a car running wide on either side of the lap, 1 to 6 m past the road edge, is never in the lane except where the
  *     lane leaves that side of the road (the entry).
- * Circuits are read from public/tracks/<id>/track_data.json; a clone has only the RISE layouts, the rest SKIP.
+ * Circuits are read from public/tracks/<id>/track_data.json; hosted-only layouts are skipped.
  *
  *   npx tsx scripts/verify/verify-pit-lanes.ts [id ...] [--verbose] [--dir <folder of <id>/track_data.json>]
  */

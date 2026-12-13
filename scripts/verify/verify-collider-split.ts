@@ -39,7 +39,7 @@ function rng(seed: number): () => number {
   };
 }
 
-const tracks = process.argv.slice(2).length ? process.argv.slice(2) : ['spielberg', 'monaco', 'rwanda_official'];
+const tracks = process.argv.slice(2).length ? process.argv.slice(2) : ['spielberg', 'monaco', 'sb_istanbul_park', 'kuwait_motor_town'];
 for (const id of tracks) {
   const dataPath = `public/tracks/${id}/track_data.json`;
   if (!existsSync(dataPath)) {
@@ -60,12 +60,14 @@ for (const id of tracks) {
   const cells = wb.nx * wb.nz;
   const dense: number[] = [];
   let densest = 0;
+  let missed = 0;
   for (let c = 0; c < cells; c++) {
     const n = wb.cellStart[c + 1] - wb.cellStart[c];
     densest = Math.max(densest, n);
     if (sb.cellSplit[c] >= 0) dense.push(c);
+    if (n > 64 && sb.cellSplit[c] < 0) missed++;
   }
-  check(`${id}: the crowded cells are split`, dense.length > 0 || densest <= 48, `${dense.length} of ${cells} cells split, the most crowded held ${densest} triangles`);
+  check(`${id}: the crowded cells are split`, missed === 0 && (id !== 'sb_istanbul_park' || dense.length > 0), `${dense.length} of ${cells} cells split, the most crowded held ${densest} triangles`);
 
   // Points: round the lap across the road and off it, and in every split cell on a lattice through the edges of its
   // finer cells (and the cell's own), with a jitter of a few microns either side of each edge

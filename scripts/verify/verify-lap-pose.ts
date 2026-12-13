@@ -5,7 +5,7 @@
  * recorded from it, a lap at speed jumped metres between samples and the online board refused it ("Positions imply a
  * speed above 420 km/h").
  *
- * The LC26 drives a lap of RISE Motordrome on autopilot; each step is sent through the worker proxy's view
+ * The LC26 drives a lap of Kuwait Motor Town on autopilot; each step is sent through the worker proxy's view
  * (`CarStateView`) as the worker sends it, and each frame carries the drawn pose by a lead of up to 50 ms either way.
  *
  *   npx tsx scripts/verify/verify-lap-pose.ts
@@ -23,7 +23,7 @@ const check = (name: string, ok: boolean, detail = '') => {
   if (!ok) failures.push(name);
 };
 
-const TRACK = 'rwanda_official_short';
+const TRACK = 'kuwait_motor_town';
 const track = getActiveTrackData();
 const car = new F1Physics2026(track);
 car.aiAutopilot = true;

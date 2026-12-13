@@ -688,7 +688,7 @@ async function startLoaded(banks: string[], wavs = false): Promise<Run> {
   return run;
 }
 
-const LC26_DIR = "/lc26/audio/";
+const LC26_DIR = "/cars/lc25/audio/";
 const BMW_DIR = BMW_M4_GT3_SOUND.assetDir;
 const gearTel = (gear: number, throttle: number, rpm: number) => telemetry({ gear, throttle, rpm });
 

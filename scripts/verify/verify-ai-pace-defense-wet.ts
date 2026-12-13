@@ -49,16 +49,16 @@ console.log('\n== Skill levels');
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-console.log('\n== Alien 100 pace (rwanda_official_short, 3 laps)');
+console.log('\n== Alien 100 pace (kuwait_motor_town, 3 laps)');
 {
-  const { track, root } = loadTrack('rwanda_official_short');
+  const { track, root } = loadTrack('kuwait_motor_town');
   for (const carId of ['lc26', 'f12026-car'] as const) {
     const run = (skill: number) => {
-      const field = new AiOpponentField(track, vehicleModelSpec(carId).createSim(track, root), [{ code: 'KIG', teamColorHex: '#fff', pace: 0.975 }], undefined, {
+      const field = new AiOpponentField(track, vehicleModelSpec(carId).createSim(track, root), [{ code: 'KIG', teamColorHex: '#fff', pace: 0.96 }], undefined, {
         skill,
         seed: 1,
         spectate: true,
-        trackId: 'rwanda_official_short',
+        trackId: 'kuwait_motor_town',
         learning: false,
       });
       field.raceLaps = 3;
@@ -91,8 +91,8 @@ console.log('\n== Defensive line');
   check('canStartDefenseMove: no move with a car alongside', !canStartDefenseMove({ ...ok, anyAlongside: true }));
   check('canStartDefenseMove: no move across a car about to arrive', !canStartDefenseMove({ ...ok, attackerGapM: 3, attackerClosingMs: 8 }));
 
-  // Full physics: a quicker attacker 22 m behind the defender 260 m before Turn 1 of the short circuit
-  const { track, root } = loadTrack('rwanda_official_short');
+  // Full physics: a quicker attacker 22 m behind the defender 260 m before Turn 1 at KMT
+  const { track, root } = loadTrack('kuwait_motor_town');
   const L = track.totalLengthM;
   let t1S = 0;
   for (let s = 100; s < 1000; s += 5) {
@@ -152,10 +152,10 @@ console.log('\n== Defensive line');
 console.log('\n== Heavy-rain race starts');
 {
   const cases: [string, VehicleModelId, number, boolean][] = [
-    ['rwanda_official_short', 'lc26', 10, true],
-    ['rwanda_official_short', 'amg-gt3', 10, true],
-    ['rwanda_official_short', 'lc26', 10, false],
-    ['rwanda_official', 'lc26', 10, true],
+    ['kuwait_motor_town', 'lc26', 10, true],
+    ['kuwait_motor_town', 'amg-gt3', 10, true],
+    ['kuwait_motor_town', 'lc26', 10, false],
+    ['sb_chang', 'lc26', 10, true],
   ];
   if (existsSync(trackFile('spielberg'))) {
     cases.push(['spielberg', 'lc26', 10, true], ['spielberg', 'lc26', 10, false]);

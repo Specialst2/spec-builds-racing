@@ -9,7 +9,7 @@ import { leafShading } from "./leaf-shading";
  * Trackside scenery that replaces some of a circuit's own (public/tracks/<id>/scenery/*.glb). Each file's root
  * lists in `extras.replaces` the circuit nodes it stands in for; those are hidden once it is in, so if it fails to
  * load the circuit keeps its own.
- *  - Instanced foliage (scripts/tracks/rwanda-official/foliage.mjs): openly licensed trees and shrubs, one EXT_mesh_gpu_instancing
+ *  - Instanced foliage: openly licensed trees and shrubs, one EXT_mesh_gpu_instancing
  *    node per 250 m tile, model and level of detail. Each tile's levels go under a THREE.LOD at the tile's centre,
  *    which the renderer switches per camera (main view and mirrors; the shadow pass reuses the main view's pick).
  *    Instances inside a tile are stored in hash order, so drawing the first N of each tile thins it out evenly: that
@@ -126,7 +126,7 @@ export function attachSceneryInstances(trackRoot: THREE.Object3D, scenery: THREE
   trackRoot.add(scenery);
 }
 
-/** One level of a foliage tile, with its node extras from scripts/tracks/rwanda-official/foliage.mjs */
+/** One level of a foliage tile, with its node extras */
 interface TileLevel {
   obj: THREE.Object3D;
   extras: { tile: string; level: number; from: number; until?: number; shadow: boolean; shadowFrom?: number };
@@ -142,7 +142,7 @@ interface FarBatchSlot {
 }
 
 /**
- * Pools one non-shadow far LOD level shared across many foliage tiles (e.g. RISE's 175 Acacia_LOD3 tiles -> 2 draws,
+ * Pools one non-shadow far LOD level shared across many foliage tiles (e.g. 175 Acacia_LOD3 tiles -> 2 draws,
  * 143 Shrub_LOD1 tiles -> 1 draw) into a single InstancedMesh repacked only when a tile crosses its LOD boundary or
  * graphics density changes. Starts at `count = 0` so pre-frame TV occlusion rays (`SegmentOccluder`) never double-count it.
  */

@@ -1,6 +1,6 @@
 /**
- * Tyre temperature and tread-condition checks for the rigid-body cars (`VehiclePhysics`), over autopilot stints of the
- * Rwanda circuit: what a driver sees on the tyre widget after a few laps.
+ * Tyre temperature and tread-condition checks for the rigid-body cars (`VehiclePhysics`), over autopilot stints at
+ * Spielberg and Chang: what a driver sees on the tyre widget after a few laps.
  *
  *   npx tsx scripts/verify/verify-tyre-thermal.ts
  *
@@ -9,7 +9,8 @@
  * slicks, the Liana's street tyre) grains and blisters slowly, by the work done outside its grip curve's peak. The inner, middle and outer bands of the tread keep their own temperatures: negative camber
  * loads the inner shoulder, so it runs hottest.
  */
-import { getActiveTrackData } from '../../src/lib/track-data';
+import { readFileSync } from 'node:fs';
+import { getActiveTrackData, setActiveTrack } from '../../src/lib/track-data';
 import { FlatGroundQuery } from '../../src/lib/sim/f12026-car/TrackColliderQuery';
 import { tyreGrainThresholdsC, VehiclePhysics } from '../../src/lib/sim/f12026-car/VehiclePhysics';
 import { F12026CarSim } from '../../src/lib/sim/f12026-car/F12026CarSim';
@@ -122,11 +123,12 @@ console.log('\n== Contact strips');
     `FL=${tb[0].join('/')} FR=${tb[1].join('/')} RL=${tb[2].join('/')} RR=${tb[3].join('/')}`);
 }
 
-console.log('\n== Stints round Rwanda (autopilot)');
+console.log('\n== Stints round Spielberg (autopilot)');
 {
+  setActiveTrack('sb_spielberg', JSON.parse(readFileSync('public/tracks/sb_spielberg/track_data.json', 'utf8')));
   const track = getActiveTrackData();
   const gt3 = stint(createAmgGt3Sim(track), 5);
-  // Unblanketed, its rears settle a degree or two over the soft's 85 °C peak at the autopilot's pace in Rwanda's heat:
+  // Unblanketed, its rears settle a degree or two over the soft's 85 °C peak at full pace:
   // a trace of blistering (≈ 0.1 % of grip) is allowed, as a trace of graining is
   check('GT3: no graining, blistering under 1 % over 5 laps', Math.max(...gt3.grainByLap.flat()) < 0.1 && gt3.blister < 0.01,
     `grain ${quad(gt3.grainByLap[gt3.grainByLap.length - 1])}, blister ${gt3.blister.toFixed(4)}, core ${quad(gt3.coreC, 0)} °C`);
@@ -143,7 +145,8 @@ console.log('\n== Stints round Rwanda (autopilot)');
     `grain ${quad(proto.grainByLap[proto.grainByLap.length - 1])}, core ${quad(proto.coreC, 0)} °C`);
   check('496R: carcasses within 3 °C of the 70–85 °C window, pressures within 1.5 psi of 35', within(proto.lapCoreC, [70, 85], [70, 85], 3) && within(proto.lapPsi, [35, 35], [35, 35], 1.5),
     `core ${quad(proto.lapCoreC, 0)} °C, ${quad(proto.lapPsi, 1)} psi over lap 5`);
-  const f1 = stint(new F12026CarSim(track), 4);
+  setActiveTrack('sb_chang', JSON.parse(readFileSync('public/tracks/sb_chang/track_data.json', 'utf8')));
+  const f1 = stint(new F12026CarSim(getActiveTrackData()), 4);
   check('F1: no graining or blistering over 4 laps', Math.max(...f1.grainByLap.flat()) < 0.1 && f1.blister === 0,
     `grain ${quad(f1.grainByLap[f1.grainByLap.length - 1])}, core ${quad(f1.coreC, 0)} °C`);
   check('F1: carcasses within 5 °C of the 95–115 °C window, pressures within 1.5 psi of 25 / 24', within(f1.lapCoreC, [95, 115], [95, 115], 5) && within(f1.lapPsi, [25, 25], [24, 24], 1.5),

@@ -37,7 +37,7 @@ import {
   straightModeWindows,
 } from '../../src/lib/sim/straight-mode-zones';
 import type { SimulatorCar } from '../../src/lib/sim/simulator-car';
-import { type BuiltTrackData, getActiveTrackData, type RawTrackJson, RWANDA_DRS_ZONES, setActiveTrack } from '../../src/lib/track-data';
+import { type BuiltTrackData, getActiveTrackData, type RawTrackJson, TRACK_DRS_ZONES, setActiveTrack } from '../../src/lib/track-data';
 import type { CarTelemetry, F12026Channels } from '../../src/types/f1';
 import { hasFile, noteSkip } from '../lib/hosted-files';
 
@@ -314,7 +314,7 @@ interface LapReport {
 /** A lap of `track` pressing the button whenever the HUD says a straight is coming; where the flaps opened */
 function lapPressingAtNotice(drive: (inputs: { toggleXMode?: boolean }) => SimulatorCar, track: BuiltTrackData, frames: number): LapReport {
   const L = track.totalLengthM;
-  const stretches = straightModeStretches(track, RWANDA_DRS_ZONES);
+  const stretches = straightModeStretches(track, TRACK_DRS_ZONES);
   const told = new Set<number>();
   const opened = new Set<number>();
   const late: string[] = [];
@@ -371,7 +371,7 @@ function lapPressingAtNotice(drive: (inputs: { toggleXMode?: boolean }) => Simul
 
 function circuitChecks(name: string, track: BuiltTrackData) {
   const L = track.totalLengthM;
-  const text = straightModeStretches(track, RWANDA_DRS_ZONES).map((w) => `${m(w.start, L)}-${m(w.end, L)}`).join(', ');
+  const text = straightModeStretches(track, TRACK_DRS_ZONES).map((w) => `${m(w.start, L)}-${m(w.end, L)}`).join(', ');
   // Stepped directly
   const sim = createLc26Sim(track, null);
   sim.setOvertakingRules('straight-mode-2026');
@@ -428,8 +428,8 @@ function circuitChecks(name: string, track: BuiltTrackData) {
   setLc26OnRigidBody(false);
 }
 
-console.log('\n== The game\'s car on the bundled circuit (RISE Motordrome, short)');
-circuitChecks('RISE short', getActiveTrackData());
+console.log('\n== The game\'s car on Chang (three detection zones)');
+circuitChecks('Chang', loadCircuit('sb_chang'));
 
 // ---------------------------------------------------------------------------
 console.log('\n== Zone corrections (drs-zone-fixes.ts)');
@@ -451,12 +451,12 @@ function loadCircuit(id: string): BuiltTrackData {
   return getActiveTrackData();
 }
 const stretchText = (track: BuiltTrackData) =>
-  straightModeStretches(track, RWANDA_DRS_ZONES).map((w) => `${m(w.start, track.totalLengthM)}-${m(w.end, track.totalLengthM)}`).join(', ');
+  straightModeStretches(track, TRACK_DRS_ZONES).map((w) => `${m(w.start, track.totalLengthM)}-${m(w.end, track.totalLengthM)}`).join(', ');
 /** One stretch runs from `fromM` to `toM` (m, over the line when `toM` < `fromM`) without a break */
 const covers = (track: BuiltTrackData, fromM: number, toM: number) => {
   const L = track.totalLengthM;
   const span = (((toM - fromM) % L) + L) % L;
-  return straightModeStretches(track, RWANDA_DRS_ZONES).some((w) => {
+  return straightModeStretches(track, TRACK_DRS_ZONES).some((w) => {
     for (let d = 0; d <= span; d += 5) if (!inLapWindow(((fromM + d) % L) / L, w.start, w.end)) return false;
     return inLapWindow(toM / L, w.start, w.end);
   });
@@ -479,7 +479,7 @@ if (hasFile('public/tracks/spielberg/track_data.json')) {
   // The 2026 FIA zones: the start/finish straight, Turn 1 to Turn 3, Turn 3 to Turn 4, Turn 8 to Turn 9 (as reported)
   check('Red Bull Ring: Turn 1 to Turn 3 open from 410 m to the braking for Remus (1095 m)', covers(track, 410, 1100), text);
   check('Red Bull Ring: the other three 2026 zones', covers(track, 4020, 260) && covers(track, 1380, 1900) && covers(track, 3210, 3550), text);
-  check('Red Bull Ring: four stretches, no more', straightModeStretches(track, RWANDA_DRS_ZONES).length === 4, text);
+  check('Red Bull Ring: four stretches, no more', straightModeStretches(track, TRACK_DRS_ZONES).length === 4, text);
   // The older LC26 engine and its AI field (ai-mpc.ts) read the zones from the track's samples
   check('Red Bull Ring: the older engine and its AI get the corrected zone too', track.getSampleAtDistance(1100).drsZone && !track.getSampleAtDistance(1250).drsZone);
   circuitChecks('Red Bull Ring', track);
@@ -487,7 +487,7 @@ if (hasFile('public/tracks/spielberg/track_data.json')) {
 
 if (hasFile('public/tracks/norisring/track_data.json')) {
   const track = loadCircuit('norisring');
-  const z = RWANDA_DRS_ZONES[0];
+  const z = TRACK_DRS_ZONES[0];
   check('Norisring: the main straight starts out of the last corner (1830 m), not before its apex (1746 m)', m(z.start, track.totalLengthM) >= 1820 && !covers(track, 1746, 1746), stretchText(track));
 } else noteSkip('Norisring', 'public/tracks/norisring/track_data.json');
 
@@ -508,7 +508,7 @@ const ZONE_CORNER_RADIUS_M = 120;
     const track = loadCircuit(id);
     seen++;
     const L = track.totalLengthM;
-    for (const z of RWANDA_DRS_ZONES) {
+    for (const z of TRACK_DRS_ZONES) {
       const len = ((((z.end - z.start) % 1) + 1) % 1) * L;
       for (let d = 0; d < len - 150; d += 2) {
         const k = Math.abs(track.getSampleAtDistance((z.start * L + d) % L).curvature);

@@ -23,6 +23,7 @@ import { TrackEnvironment } from '../../src/lib/sim/track-environment';
 import { DEFAULT_SESSION_CONDITIONS, WEATHER_PRESETS, type WeatherPresetId } from '../../src/lib/sim/weather';
 import { getActiveTrackData, getActiveTrackMetadata, setActiveTrack, type RawTrackJson } from '../../src/lib/track-data';
 import type { VehicleModelId } from '../../src/types/f1';
+import { withCheckedPlan } from './checked-plan-fixture';
 import { loadGlbGeometry } from '../lib/glb-geometry';
 
 const failures: string[] = [];
@@ -31,7 +32,7 @@ const check = (name: string, ok: boolean, detail = '') => {
   if (!ok) failures.push(name);
 };
 
-const trackId = process.argv[2] ?? 'rwanda_official_short';
+const trackId = process.argv[2] ?? 'kuwait_motor_town';
 const vehicle = (process.argv[3] ?? 'amg-gt3') as VehicleModelId;
 const weather = (process.argv[4] ?? 'clear') as WeatherPresetId;
 if (!WEATHER_PRESETS.includes(weather)) throw new Error(`unknown weather ${weather}`);
@@ -47,7 +48,8 @@ if (!existsSync(dataPath)) {
   console.log(`SKIP  ${trackId}: no track data here (a hosted circuit not downloaded)`);
   process.exit(0);
 }
-setActiveTrack(trackId, JSON.parse(readFileSync(dataPath, 'utf8')) as RawTrackJson);
+const raw = JSON.parse(readFileSync(dataPath, 'utf8')) as RawTrackJson;
+setActiveTrack(trackId, withCheckedPlan(raw, vehicle, 115));
 const track = getActiveTrackData(1200);
 const root = loadGlbGeometry(`public${track.meshUrl}`);
 

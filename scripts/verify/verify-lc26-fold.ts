@@ -2,14 +2,15 @@
  * The LC26's data on the rigid-body engine (`LC26_DATA_SIM_PROFILE`, `Lc26Config`) against the engine it ships on
  * (`F1Physics2026`): the same car data must give the same car. The car a driver gets on the rigid-body engine is that
  * data tuned (`Lc26Tune.ts`), held by `verify-lc26-tuned.ts`. Flat-ground measures from `scripts/lib/lc26-measure.ts`, then autopilot
- * laps of Rwanda on both.
+ * laps of Grobnik on both.
  *
  *   npx tsx scripts/verify/verify-lc26-fold.ts
  *
  * The bands are what two models of one car may differ by (a planar chassis against a rigid body on its suspension):
  * a few per cent on times, speeds and g, and no worse behaved past the limit.
  */
-import { getActiveTrackData } from '../../src/lib/track-data';
+import { readFileSync } from 'node:fs';
+import { getActiveTrackData, setActiveTrack } from '../../src/lib/track-data';
 import { F1Physics2026 } from '../../src/lib/f1-physics-2026';
 import { createLc26Sim, LC26_DATA_SIM_PROFILE } from '../../src/lib/sim/f12026-car/Lc26Sim';
 import type { SimulatorCar } from '../../src/lib/sim/simulator-car';
@@ -50,8 +51,9 @@ console.log('== Flat ground');
     `${rigid.liftOffSlipDeg.toFixed(1)}° vs ${old.liftOffSlipDeg.toFixed(1)}°`);
 }
 
-console.log('\n== Autopilot laps of Rwanda');
+console.log('\n== Autopilot laps of Grobnik');
 {
+  setActiveTrack('sb_grobnik', JSON.parse(readFileSync('public/tracks/sb_grobnik/track_data.json', 'utf8')));
   const track = getActiveTrackData();
   const laps = (make: () => SimulatorCar) => {
     const sim = make();
@@ -76,8 +78,6 @@ console.log('\n== Autopilot laps of Rwanda');
   };
   const old = laps(() => new F1Physics2026(track));
   const rigid = laps(() => createLc26Sim(track, null, LC26_DATA_SIM_PROFILE));
-  // 2 % (was 1.5 %): on the short lap's driven line the rigid car's autopilot laps 0.17 s slower than on the optimised
-  // one, the other engine the same to 0.03 s, which puts the two 1.51 % apart
   check('Flying lap within 2 % of the other engine', rigid.done && within(rigid.lapS, old.lapS, 2), `${rigid.lapS.toFixed(2)} s vs ${old.lapS.toFixed(2)} s (${sign(pct(rigid.lapS, old.lapS))})`);
   check('... on the road, under 8° of body slip', rigid.pastEdgeM < 0.2 && rigid.maxSlipDeg < 8, `CG ${Math.max(0, rigid.pastEdgeM).toFixed(2)} m past the edge, ${rigid.maxSlipDeg.toFixed(1)}° of slip`);
 }
@@ -116,6 +116,7 @@ console.log('\n== Flat out from rest, by driver-aid preset');
 
 console.log('\n== A saved setup means the same on both engines');
 {
+  setActiveTrack('sb_grobnik', JSON.parse(readFileSync('public/tracks/sb_grobnik/track_data.json', 'utf8')));
   const track = getActiveTrackData();
   const old = new F1Physics2026(track);
   const rigid = createLc26Sim(track);

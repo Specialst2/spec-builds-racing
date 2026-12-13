@@ -3344,7 +3344,7 @@ def sync_track_configs(built_tracks):
     for tid, (cfg, data) in built_tracks.items():
         idx = [e for e in idx if e['id'] != tid] + [index_entry(tid, cfg, data)]
     order = list(cfgs.keys())
-    # Circuits this script does not know (RISE Motordrome, built by scripts/tracks/rwanda-official) keep their place on top
+    # Circuits this script does not know keep their place on top
     idx.sort(key=lambda e: order.index(e['id']) if e['id'] in order else -1)
     with open(idx_path, 'w', encoding='utf-8') as f:
         json.dump(idx, f, indent=2, ensure_ascii=False)
@@ -4927,7 +4927,7 @@ def mod_entry(tid, args):
     listed = {e['id'] for e in json.load(open(idx_path, encoding='utf-8'))} if os.path.exists(idx_path) else set()
     tjson_path = os.path.join(HERE, 'tracks.json')
     built = json.load(open(tjson_path, encoding='utf-8')) if os.path.exists(tjson_path) else {}
-    if tid.startswith('rwanda_official') or (tid in listed and built.get(tid, {}).get('folder') != cfg['folder']):
+    if tid == 'kuwait_motor_town' or tid.startswith('sb_') or (tid in listed and built.get(tid, {}).get('folder') != cfg['folder']):
         raise SystemExit(f'{tid} is taken by a circuit the game already has: pick another id')
     # The game's own circuit from this layout of the mod, whose entry holds the permission it is hosted with
     hosted = next((h for h, c in AC_TRACKS.items()

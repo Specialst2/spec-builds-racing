@@ -46,7 +46,7 @@ def build(key, out):
     scene = Scene()
     # One small colour scan gives the tarmac grain under any lighting tier.
     # The converter reads standard PNG and embeds a mipmapped WebP in the final GLB.
-    scan = ROOT / "scripts/tracks/rwanda-official/assets/textures/scan-asphalt-track.webp"
+    scan = ROOT / "scripts/tracks/surfaces/scan-asphalt-track.webp"
     with Image.open(scan) as image:
         asphalt = image.convert("RGB").resize((256, 256), Image.Resampling.LANCZOS)
     scene.material("asphalt", "ffffff", texture=scene.texture("Asphalt Track", asphalt, png=True))

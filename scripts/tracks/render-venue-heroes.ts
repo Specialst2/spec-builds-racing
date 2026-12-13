@@ -8,8 +8,7 @@
  * - `public/tracks/<venueId>/hero-1600.webp` (1600 x 900)
  * - `public/tracks/<venueId>/hero-960.webp`  (960 x 540)
  *
- * RISE Motordrome (`rwanda_official_short`) is committed to the repository; hosted circuits are gitignored and
- * uploaded to R2 via `npm run upload-hosted`.
+ * The Spec Builds tracks include their own previews.
  */
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";

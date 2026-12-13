@@ -25,7 +25,7 @@
  * - the sizes are fitted to a budget: the output files may be `--file-budget` (1.1) times the WebP files. Every image
  *   starts at MIN; while the budget lasts, normal maps go UASTC (else HIGH), then images go to LOW and then to HIGH:
  *   the surfaces seen close to the car first (track data `mesh.roadMaterials`, ground and kerbs by material name,
- *   RISE's surface nodes, ground-detail layers; the ones MIN damages most first), then the other images MIN damages,
+ *   authored surface nodes, ground-detail layers; the ones MIN damages most first), then the other images MIN damages,
  *   worst first, then the rest. UASTC for other
  *   images costs 3-7 times the WebP bytes even with strong RDO, so it never fits;
  * - images keep their size (ETC2 and ASTC take any size; the game uses KTX2 on phones only), mipmaps come from basisu
@@ -57,7 +57,7 @@ const COMMON_ARGS = ["-ktx2", "-mipmap", "-mip_filter", "box"];
 const MIN_OK = { psnrY: 36, psnrC: 36 };
 /** Material names of ground seen close to the car (scan-materials.ts GROUND, plus the scans' spellings) */
 const GROUND = /asph|apsh|road|tarmac|grass|gras|terrain|ground|curb|kerb|cord|rmbl|rumble|gravel|sand|concrete|runoff|pitlane|pit_lane/i;
-/** RISE Motordrome's surface nodes (scene-builder.ts naming contract) */
+/** authored surface nodes (scene-builder.ts naming contract) */
 const SURFACE_NODES = /^(Track_Asphalt_Road|Track_Pitlane|Track_Kerbs?|Track_Kerb_Blocks|Track_Runoff_Paint|Terrain)$/;
 const VENUE = "LC_venue_shared";
 
@@ -118,7 +118,7 @@ if (!venueId && path.resolve(args[0]) === path.resolve(args[1])) {
 }
 const roadMaterials = new Set(trackDataPaths.flatMap((p) => JSON.parse(readFileSync(p, "utf8")).metadata?.mesh?.roadMaterials ?? []));
 
-/** Materials on RISE's surface nodes (by node name, through their children) */
+/** Materials on authored surface nodes (by node name, through their children) */
 function surfaceMaterials(json) {
   const out = new Set();
   const visit = (n, inSurface) => {

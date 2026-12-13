@@ -34,19 +34,19 @@ func TestXDGDocumentsDir(t *testing.T) {
 
 func TestAppBundle(t *testing.T) {
 	cases := map[string]string{
-		"/Applications/LibreCorsa.app/Contents/MacOS":   "/Applications/LibreCorsa.app",
-		"/Users/p/Apps/LibreCorsa 2.app/Contents/MacOS": "/Users/p/Apps/LibreCorsa 2.app",
-		"/Users/p/LibreCorsa":                           "",
-		"/Users/p/Contents/MacOS":                       "",
-		"/x/LibreCorsa.app/Contents/Resources":          "",
-		"":                                              "",
+		"/Applications/SpecBuildsRacing.app/Contents/MacOS":   "/Applications/SpecBuildsRacing.app",
+		"/Users/p/Apps/SpecBuildsRacing 2.app/Contents/MacOS": "/Users/p/Apps/SpecBuildsRacing 2.app",
+		"/Users/p/SpecBuildsRacing":                           "",
+		"/Users/p/Contents/MacOS":                             "",
+		"/x/SpecBuildsRacing.app/Contents/Resources":          "",
+		"": "",
 	}
 	for in, want := range cases {
 		if got := filepath.ToSlash(appBundleOf(filepath.FromSlash(in))); got != want {
 			t.Errorf("appBundleOf(%q) = %q, want %q", in, got, want)
 		}
 	}
-	if got := resourcesFor("/opt/LibreCorsa"); got != "/opt/LibreCorsa" {
+	if got := resourcesFor("/opt/SpecBuildsRacing"); got != "/opt/SpecBuildsRacing" {
 		t.Errorf("resourcesFor outside an app: %s", got)
 	}
 }
@@ -61,13 +61,13 @@ func TestPlayerFolders(t *testing.T) {
 		t.Errorf("a clone: %s", got)
 	}
 	got, _ = playerFolder("", "import", "import", false)
-	if filepath.Base(got) != "import" || filepath.Base(filepath.Dir(got)) != "LibreCorsa" {
+	if filepath.Base(got) != "import" || filepath.Base(filepath.Dir(got)) != "SpecBuildsRacing" {
 		t.Errorf("a release: %s", got)
 	}
 }
 
 func TestMakeModsDir(t *testing.T) {
-	dir := filepath.Join(t.TempDir(), "Documents", "LibreCorsa", "mods")
+	dir := filepath.Join(t.TempDir(), "Documents", "SpecBuildsRacing", "mods")
 	if err := makeModsDir(dir); err != nil {
 		t.Fatal(err)
 	}
@@ -120,8 +120,8 @@ func TestMirrorConverter(t *testing.T) {
 }
 
 func TestDropFinderArgs(t *testing.T) {
-	got := dropFinderArgs([]string{"/Applications/LibreCorsa.app/Contents/MacOS/librecorsa", "-psn_0_12345", "--port", "1"})
-	if strings.Join(got, " ") != "/Applications/LibreCorsa.app/Contents/MacOS/librecorsa --port 1" {
+	got := dropFinderArgs([]string{"/Applications/SpecBuildsRacing.app/Contents/MacOS/librecorsa", "-psn_0_12345", "--port", "1"})
+	if strings.Join(got, " ") != "/Applications/SpecBuildsRacing.app/Contents/MacOS/librecorsa --port 1" {
 		t.Errorf("%v", got)
 	}
 }

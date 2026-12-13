@@ -39,7 +39,7 @@ const BRAKE_SHARE = C.chassis.totalMassKg / (C.chassis.totalMassKg + rotatingKg)
  * + downforce (1.0 g slow, 1.12 at 306 km/h), under the car everywhere. It brakes at 1.34 g at 54 km/h (in first, the
  * engine's inertia through the 12:1 gearing slowing with it) to 1.77 g at 306 with the AI's ABS: the fronts' grip on a
  * 66 % front bias sets the stop, a little short of the 2700 Nm of torque; the plan brakes on μ 1.3 or the brakes'
- * force, ≈ 92 % of the measured stop, so it never brakes later than the car can stop. Its aero at ρ 1.07, Rwanda's air,
+ * force, ≈ 92 % of the measured stop, so it never brakes later than the car can stop. Its aero at ρ 1.07, thin air at altitude,
  * as the GT3's and the 496R's plans are: downforce 0.185 v² (CL·A 0.345 m², verify-bmw-m1-procar.ts), drag 0.273 v²
  * (CD·A 0.51 m²), 51.5 % of the downforce on the rear axle; brake force and power at the wheels from the car's data.
  */

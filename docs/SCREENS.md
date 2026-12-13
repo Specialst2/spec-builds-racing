@@ -36,7 +36,7 @@ The chase, TV and other outside cameras keep their own field of view on the cent
 
 ## Performance
 
-Three screens draw the scene three times each frame, each with its own shadows and sky. On Bugesera that is about 1,900 draw calls a frame against about 870 for one wide view of the same size, so expect a lower frame rate than with one screen.
+Three screens draw the scene three times each frame, each with its own shadows and sky. An earlier benchmark recorded about 1,900 draw calls a frame against about 870 for one wide view of the same size, so expect a lower frame rate than with one screen.
 
 - **Side screen resolution:** render the side screens at `75%` or `50%`. Your eyes take in less detail at the edges, and the frame rate goes up.
 - **Automatic quality** and **Render resolution** apply to all three screens (see [Performance and troubleshooting](PERFORMANCE.md)).

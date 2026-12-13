@@ -7,7 +7,8 @@ if (!["127.0.0.1", "localhost", "[::1]"].includes(new URL(base).hostname))
   throw new Error("Choose a local simulator.");
 await mkdir(out, { recursive: true });
 const index = JSON.parse(await readFile("public/tracks/index.json", "utf8"));
-const ids = selected.length ? selected : ["rwanda_official", "rwanda_official_short", "kuwait_motor_town"];
+const expansion = JSON.parse(await readFile("src/lib/spec-builds/expansion.json", "utf8"));
+const ids = selected.length ? selected : ["kuwait_motor_town", ...expansion.tracks];
 const browser = await chromium.launch({
   channel: "chrome",
   headless: true,
@@ -66,8 +67,7 @@ try {
         },
         { id, length },
       );
-      const force = id === "rwanda_official" ? "&ktx2=on" : "";
-      await page.goto(new URL("/play?track=" + id + "&car=lc26" + force, base).href, {
+      await page.goto(new URL("/play?track=" + id + "&car=lc26", base).href, {
         waitUntil: "domcontentloaded",
       });
       await page.waitForFunction(() => document.body.innerText.includes("Ready. Press any key"), undefined, {
@@ -98,17 +98,13 @@ try {
       const urls = [...assets];
       const path="/tracks/"+id+"/track_data.json", fetched=urls.some(u=>new URL(u).pathname===path);
       if(!fetched){
-        // The default Short layout is imported into the application bundle.
-        assert.equal(id,"rwanda_official_short");
+        // The default Kuwait layout is imported into the application bundle.
+        assert.equal(id,"kuwait_motor_town");
         const res=await page.request.get(new URL(path,base).href);assert.ok(res.ok());
         const data=await res.json();assert.equal(data.turns.length,index.find(t=>t.id===id).turns);
       }
       assert.ok(urls.every((u) => new URL(u).origin === new URL(base).origin));
-      if (force)
-        assert.ok(
-          urls.some((u) => u.endsWith(".ktx2.de092d00.glb")),
-          "RISE KTX2 request",
-        );
+
       assert.deepEqual(errors, []);
       report.push({ id, ...lap, metadataDelivery:fetched?"HTTP":"embedded; HTTP copy verified", urls, errors });
       await writeFile(out + "/laps.json", JSON.stringify(report, null, 2));

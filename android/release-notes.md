@@ -1,7 +1,5 @@
-LibreCorsa for Android: a fullscreen app that opens the live site at https://librecorsa.org/play, so it stays as current as the site. Built by GitHub Actions from this tag's source (`.github/workflows/release-android.yml`). The desktop app for Windows, macOS and Linux has its own releases: https://librecorsa.org/download.
+Spec Builds Racing for Android opens [the simulator](https://corsa.uptimelabs.dev/play) in Chrome on Android 7 or later. The app is an independent, non-commercial fork based on [LibreCorsa](https://librecorsa.org).
 
-## Download
-- **Android (APK):** `LibreCorsa-*-android.apk` (Android 7+, Chrome required for fullscreen)
+Use the signed `SpecBuildsRacing-*-android.apk` from this release. Android installs it separately from the upstream app. Chrome may display an address bar until the site verifies the signing certificate through Digital Asset Links.
 
-## Installing
-Signed APK: allow installing from your browser when prompted. It verifies against `librecorsa.org/.well-known/assetlinks.json` and opens fullscreen with no URL bar. A newer APK installs over the one you have.
+[Source and notices](https://corsa.uptimelabs.dev/credits)

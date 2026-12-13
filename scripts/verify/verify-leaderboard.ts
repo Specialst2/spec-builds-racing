@@ -61,7 +61,7 @@ import { activeChallenges, CHALLENGE_ROTATION, challengeAt, challengeCompound, c
 import { challengeOf } from '../../src/lib/net/board-queue';
 
 /** The circuit of the real lap */
-const TRACK = 'rwanda_official_short';
+const TRACK = 'kuwait_motor_town';
 /** The revision the laps here are driven under: the board of the car they are driven in (the LC26's own) */
 const CURRENT = lapPhysicsVersion('lc26', TRACK);
 /** Circuits' own board restarts, open for the checks that put one in (and take it out again) */
@@ -73,14 +73,14 @@ const check = (name: string, ok: boolean, detail = '') => {
   if (!ok) failures.push(name);
 };
 
-// A real lap: the LC26 on autopilot round RISE Motordrome, recorded as the game records it (the second lap, a flying one)
+// A real lap: the LC26 on autopilot round Kuwait Motor Town, recorded as the game records it (the second lap, a flying one)
 const track = getActiveTrackData();
 const car = new F1Physics2026(track);
 car.aiAutopilot = true;
 const recorder = new LapRecorder({
   trackLengthM: track.totalLengthM,
   turns: [],
-  trackId: 'rwanda_official_short',
+  trackId: 'kuwait_motor_town',
   vehicle: 'lc26',
   driverName: 'Test Driver',
   driverCode: 'TST',
@@ -303,7 +303,7 @@ check('board class', real.conditions !== undefined && lapBoardClass(real.conditi
   delete g.localStorage;
   check(
     'a board with no lap from this browser takes the next one; each board keeps its own best, never a slower one',
-    key === `rwanda_official_short|lc26|${lapBoardClass(real.conditions!)}` && boardKeyOf({ ...real, conditions: undefined }) === null && before === null && after === 90_000 && elsewhere === null && faster === 88_000,
+    key === `kuwait_motor_town|lc26|${lapBoardClass(real.conditions!)}` && boardKeyOf({ ...real, conditions: undefined }) === null && before === null && after === 90_000 && elsewhere === null && faster === 88_000,
     `${before} → ${after} → ${faster}`
   );
 }
@@ -473,9 +473,11 @@ check('the server refuses a lap gaining speed past its car\'s cap', (() => {
 // 3. The board API -----------------------------------------------------------------------------------------------------
 const schema = ['0001_lap_boards.sql', '0007_lap_input.sql', '0009_lap_setup.sql'].map((f) => readFileSync(join(__dirname, '../../cloudflare/migrations', f), 'utf8')).join('\n');
 const ghosts = fakeR2();
-// A Wednesday noon in a week whose challenge is the test lap's circuit and car (RISE Motordrome's short lap, the 2026 prototype)
+// A Wednesday noon in a week whose challenge is the test lap's circuit and car (Kuwait Motor Town, the 2026 prototype)
 let nowMs = Date.UTC(2026, 10, 11, 12);
-while (challengeAt(nowMs).trackId !== 'rwanda_official_short' || challengeAt(nowMs).vehicle !== 'lc26') nowMs += 7 * 86_400_000;
+const offset = CHALLENGE_ROTATION.findIndex((c) => c.trackId === TRACK && c.vehicle === 'lc26');
+if (offset < 0) throw new Error('No challenge for the test circuit and car');
+nowMs += offset * 7 * 86_400_000;
 const week = challengeAt(nowMs);
 const deps: BoardDeps = { db: fakeD1(schema), ghosts, eventRule: challengeProblem, now: () => nowMs };
 const KEY_A = 'a'.repeat(43);
@@ -497,12 +499,12 @@ const post = async (rec: unknown, driverKey: string | null = KEY_A, extra: Recor
 type Row = { id: string; name: string; lapTimeMs: number; conditions: { assists: string; realism: string; surface: string; physicsVersion: number; input?: string } };
 type ListAnswer = { laps: Row[]; total: number; physics: number[]; me: { rank: number; lap: Row; aboveMs: number | null } | null };
 const list = async (query = '', physics = CURRENT) => {
-  const res = await listLaps(deps, new URL(`https://librecorsa.test/api/laps?track=rwanda_official_short&vehicle=lc26&physics=${physics}${query}`));
+  const res = await listLaps(deps, new URL(`https://librecorsa.test/api/laps?track=kuwait_motor_town&vehicle=lc26&physics=${physics}${query}`));
   return { status: res.status, body: res.body as ListAnswer };
 };
 /** The real lap driven by someone else, a little slower or faster, under other conditions */
 const variant = (k: number, driverName: string, conditions: Partial<NonNullable<LapRecording['conditions']>> = {}): LapRecording => ({
-  ...scaled(k),
+  ...slowed(k),
   driverName,
   driverCode: driverName.slice(0, 3).toUpperCase(),
   conditions: { ...real.conditions!, ...conditions },
@@ -559,7 +561,7 @@ async function main(): Promise<void> {
     check('board: their place says the time of the place above', body.me?.aboveMs === body.laps[0].lapTimeMs, String(body.me?.aboveMs));
     const top = (await list('&name=Quick%20Rival')).body;
     check('board: at the top there is no place above', top.me?.rank === 1 && top.me.aboveMs === null);
-    const parse = (me: unknown) => parseRemoteBoard({ ...body, me }, 'rwanda_official_short', 'lc26', CURRENT, {});
+    const parse = (me: unknown) => parseRemoteBoard({ ...body, me }, 'kuwait_motor_town', 'lc26', CURRENT, {});
     check(
       'board: the game reads the place above, and only a time faster than the player\'s own',
       parse(body.me)?.me?.aboveMs === body.laps[0].lapTimeMs &&
@@ -574,7 +576,7 @@ async function main(): Promise<void> {
       second.bestMs === body.me!.lap.lapTimeMs && second.leaderMs === body.laps[0].lapTimeMs && challengePlaceLabel(second) === `P2 · ${gap} to P1`,
       challengePlaceLabel(second)
     );
-    const first = challengeTarget(parseRemoteBoard(top, 'rwanda_official_short', 'lc26', CURRENT, {})!);
+    const first = challengeTarget(parseRemoteBoard(top, 'kuwait_motor_town', 'lc26', CURRENT, {})!);
     const none = challengeTarget({ ...parse(null)!, me: null });
     check(
       'time trial: at the top it says so, and before a lap only the fastest shows',
@@ -610,7 +612,7 @@ async function main(): Promise<void> {
       check('challenge: no week is on a circuit converted from a Sketchfab model', offTrial.length === 0, offTrial.map((c) => c.trackId).join(', '));
       check('challenge: no week\'s races are on such a circuit, or at Dunsfold', offRace.length === 0, offRace.map((c) => c.race.trackId).join(', '));
       const first = challengeAt(monday);
-      check('challenge: the rotation starts the week of 9 November 2026 with the Liana at Dunsfold, a time trial only', first.trackId === 'dunsfold' && first.vehicle === 'liana' && first.race.trackId === 'rwanda_official' && first.race.vehicle === 'lc26' && challengeAt(monday - 1).trackId === CHALLENGE_ROTATION[CHALLENGE_ROTATION.length - 1].trackId);
+      check('challenge: the rotation starts the week of 9 November 2026 with the Liana at Dunsfold, a time trial only', first.trackId === 'dunsfold' && first.vehicle === 'liana' && first.race.trackId === 'kuwait_motor_town' && first.race.vehicle === 'lc26' && challengeAt(monday - 1).trackId === CHALLENGE_ROTATION[CHALLENGE_ROTATION.length - 1].trackId);
       const elsewhere = CHALLENGE_ROTATION.filter((c) => c.race.trackId !== c.trackId || c.race.vehicle !== c.vehicle);
       check('challenge: only the Dunsfold weeks race on another circuit and car', elsewhere.length > 0 && elsewhere.every((c) => c.trackId === 'dunsfold'));
       type Kind = { id: string; type?: string };
@@ -620,8 +622,8 @@ async function main(): Promise<void> {
       const on = (y: number, m: number, d: number) => challengeAt(Date.UTC(y, m - 1, d));
       const is = (c: { trackId: string; vehicle: string }, trackId: string, vehicle: string) => c.trackId === trackId && c.vehicle === vehicle;
       check(
-        'challenge: 16 Nov the LMDh at Le Mans, 23 Nov the GT3 at the Red Bull Ring, 30 Nov the 496R at Chang (no assists), 7 Dec the Liana at Monaco, 14 Dec the GT3 at RISE',
-        is(on(2026, 11, 16), 'le_mans_82', 'lc-lmdh') && is(on(2026, 11, 23), 'spielberg', 'amg-gt3') && is(on(2026, 11, 30), 'chang', 'mtr-496r') && on(2026, 11, 30).assists === 'pro' && is(on(2026, 12, 7), 'monaco', 'liana') && is(on(2026, 12, 14), 'rwanda_official', 'amg-gt3')
+        'challenge: 16 Nov the LMDh at Le Mans, 23 Nov the GT3 at the Red Bull Ring, 30 Nov the 496R at Chang (no assists), 7 Dec the Liana at Monaco, 14 Dec the GT3 at Chang',
+        is(on(2026, 11, 16), 'le_mans_82', 'lc-lmdh') && is(on(2026, 11, 23), 'spielberg', 'amg-gt3') && is(on(2026, 11, 30), 'chang', 'mtr-496r') && on(2026, 11, 30).assists === 'pro' && is(on(2026, 12, 7), 'monaco', 'liana') && is(on(2026, 12, 14), 'sb_chang', 'amg-gt3')
       );
       check(
         'challenge: the weeks of the 2027 races at Monaco, Le Mans, the Red Bull Ring and Istanbul are on those circuits',
@@ -629,7 +631,7 @@ async function main(): Promise<void> {
       );
       check('challenge: every fourth week has no assists, also when the list starts again', CHALLENGE_ROTATION.length % 4 === 0 && CHALLENGE_ROTATION.every((c, i) => (c.assists === 'pro') === (i % 4 === 3)), String(CHALLENGE_ROTATION.length));
       // A venue's layouts share the start of their id ("okayama", "okayama_piper")
-      const venue = (id: string) => id.split('_')[0];
+      const venue = (id: string) => id.replace(/^sb_/, '').split('_')[0];
       const twice = CHALLENGE_ROTATION.filter((c, i) => venue(c.trackId) === venue(CHALLENGE_ROTATION[(i + 1) % CHALLENGE_ROTATION.length].trackId));
       check('challenge: no venue two weeks running', twice.length === 0, twice.map((c) => c.trackId).join(', '));
       // A week may name one car of its vehicle (the GT3 has two); its races are in the same one
@@ -638,7 +640,7 @@ async function main(): Promise<void> {
         const car = anyCarById(c.car as CarId);
         return !car || car.id !== c.car || car.physics !== c.vehicle || c.race.car !== c.car;
       });
-      check('challenge: a week that names its car names one of its vehicle, 14 Dec the BMW', wrongCar.length === 0 && on(2026, 12, 14).car === 'bmw-m4-gt3' && on(2026, 11, 23).car === undefined, wrongCar.map((c) => c.car).join(', '));
+      check('challenge: a week that names its car names one of its vehicle, 26 Apr the BMW', wrongCar.length === 0 && on(2027, 4, 26).car === 'bmw-m4-gt3' && on(2026, 11, 23).car === undefined, wrongCar.map((c) => c.car).join(', '));
       const dunsfold = CHALLENGE_ROTATION.filter((c) => c.trackId === 'dunsfold');
       check('challenge: a Dunsfold week\'s races name no car', dunsfold.every((c) => c.race.car === undefined));
       const cars = new Set(CHALLENGE_ROTATION.map((c) => c.vehicle));
@@ -833,13 +835,13 @@ async function main(): Promise<void> {
       const url = new URL(`https://librecorsa.org${path}`);
       return handleApi(new Request(url), e, url);
     };
-    const listed = await api(`/api/laps?track=rwanda_official_short&vehicle=lc26&physics=${CURRENT}&name=Test%20Driver`, env);
+    const listed = await api(`/api/laps?track=kuwait_motor_town&vehicle=lc26&physics=${CURRENT}&name=Test%20Driver`, env);
     const rows = ((await listed.json()) as ListAnswer).laps;
     check('api: GET /api/laps lists the board, never cached with a name', listed.status === 200 && rows.length === 3 && listed.headers.get('Cache-Control') === 'no-store');
     const ghost = await api(`/api/laps/${rows[0].id}`, env);
     check('api: GET /api/laps/<id> returns the ghost', ghost.status === 200 && validateLapRecording(await ghost.json()) !== null);
     check('api: an unknown lap is 404', (await api('/api/laps/00000000-0000-4000-8000-000000000000', env)).status === 404);
-    check('api: the board switched off answers 404', (await api('/api/laps?track=rwanda_official_short&vehicle=lc26&physics=2', { ...env, ONLINE_BOARD: 'off' })).status === 404);
+    check('api: the board switched off answers 404', (await api('/api/laps?track=kuwait_motor_town&vehicle=lc26&physics=2', { ...env, ONLINE_BOARD: 'off' })).status === 404);
     check('api: no database bound: off', boardDeps({} as Env, () => null) === null);
   }
 
@@ -873,7 +875,7 @@ async function main(): Promise<void> {
     const mira = await db.prepare("SELECT key_hash FROM drivers WHERE name_key = 'mira tanaka'").first<{ key_hash: string }>();
     check('migration: a name keeps the hash of its key', mira?.key_hash === hash('a'));
     const migrated: BoardDeps = { db, ghosts: fakeR2(), eventRule: challengeProblem, now: () => nowMs };
-    const listed = (await listLaps(migrated, new URL(`https://librecorsa.test/api/laps?track=rwanda_official_short&vehicle=lc26&physics=${CURRENT}&name=Mira%20Tanaka`))).body as ListAnswer;
+    const listed = (await listLaps(migrated, new URL(`https://librecorsa.test/api/laps?track=kuwait_motor_town&vehicle=lc26&physics=${CURRENT}&name=Mira%20Tanaka`))).body as ListAnswer;
     check('migration: the carried-over laps show on the new board', listed.total === 2 && listed.laps[0].name === 'Mira Tanaka' && listed.me?.rank === 1);
 
     // Later: the driver went faster on the old board from a browser still on the old game; someone else took a name here
@@ -928,12 +930,12 @@ async function main(): Promise<void> {
       moved.body.ok === true && moved.body.moved === 3 && after.every((l) => l.name === 'Mira Tanaka' && l.k === 'mira tanaka' && l.code === 'MIR') && race?.name === 'Mira Tanaka' && race.code === 'MIR' && race.name_key === 'mira tanaka' && oldClaim === null,
       `${moved.body.error ?? `${moved.body.moved} moved`}: ${after.map((l) => l.name).join(', ')}`
     );
-    const list = (await listLaps(r, new URL(`https://librecorsa.test/api/laps?track=rwanda_official_short&vehicle=lc26&physics=${CURRENT}&name=Mira%20Tanaka`))).body as ListAnswer;
+    const list = (await listLaps(r, new URL(`https://librecorsa.test/api/laps?track=kuwait_motor_town&vehicle=lc26&physics=${CURRENT}&name=Mira%20Tanaka`))).body as ListAnswer;
     check('names: the board lists the driver once, under the new name', list.total === 1 && list.laps[0].name === 'Mira Tanaka' && list.me?.rank === 1);
 
     const freed = await upload(fit(1.04, 'Apex Falcon 27'), KEY_B);
     const theirs = (await rows()).filter((l) => l.k === 'apex falcon 27');
-    check('names: the freed name can be taken by someone else, with none of the old laps', freed.body.ok === true && theirs.length === 2 && theirs.every((l) => l.t > after[0].t), `${theirs.length} rows`);
+    check('names: the freed name can be taken by someone else, with none of the old laps', freed.body.ok === true && theirs.length === 2 && theirs.every((l) => l.t > after[0].t), `${theirs.length} rows, ${freed.body.error ?? freed.body.eventError ?? "ok"}`);
 
     const taken = await rename('Mira Tanaka', 'apex  FALCON 27');
     check('names: a name someone else holds is refused, and nothing moves', taken.status === 409 && taken.body.taken === true && (await rows()).filter((l) => l.k === 'mira tanaka').length === 3, taken.body.error);
@@ -976,7 +978,7 @@ async function main(): Promise<void> {
     const send = async (rec: LapRecording, key: string) =>
       (await submitLap(own, new Request('https://librecorsa.test/api/laps', { method: 'POST', body: JSON.stringify({ rec, driverKey: key }), headers: { 'CF-Connecting-IP': `10.9.0.${ipCounter++ % 250}` } }))).body as PostAnswer;
     const rows = async () =>
-      ((await listLaps(own, new URL(`https://librecorsa.test/api/laps?track=rwanda_official_short&vehicle=lc26&physics=${CURRENT}`))).body as ListAnswer).laps;
+      ((await listLaps(own, new URL(`https://librecorsa.test/api/laps?track=kuwait_motor_town&vehicle=lc26&physics=${CURRENT}`))).body as ListAnswer).laps;
     const wheel = await send(variant(1.02, 'Wheel Driver', { input: 'wheel' }), KEY_A);
     const bare = await send(variant(1.03, 'Old Build', { input: undefined }), KEY_B);
     let laps = await rows();
@@ -1009,7 +1011,7 @@ async function main(): Promise<void> {
       },
     };
     const posted = await post(withSetup, KEY_A);
-    const listRes = (await listLaps(own, new URL(`https://librecorsa.test/api/laps?track=rwanda_official_short&vehicle=lc26&physics=${CURRENT}`))).body as { laps: Array<{ id: string; name: string; hasSetup?: boolean }> };
+    const listRes = (await listLaps(own, new URL(`https://librecorsa.test/api/laps?track=kuwait_motor_town&vehicle=lc26&physics=${CURRENT}`))).body as { laps: Array<{ id: string; name: string; hasSetup?: boolean }> };
     const row = listRes.laps.find((l) => l.name === 'Setup Sharer');
     const storedText = row ? await (await own.ghosts.get(`laps/${row.id}.json`))?.text() : null;
     const storedLap = storedText ? validateLapRecording(JSON.parse(storedText)) : null;
@@ -1287,7 +1289,7 @@ async function main(): Promise<void> {
       return { status: a.status, body: a.body as PostAnswer };
     };
     const names = async () =>
-      ((await listLaps(b, new URL(`https://librecorsa.test/api/laps?track=rwanda_official_short&vehicle=lc26&physics=${CURRENT}`))).body as ListAnswer).laps.map((l) => l.name);
+      ((await listLaps(b, new URL(`https://librecorsa.test/api/laps?track=kuwait_motor_town&vehicle=lc26&physics=${CURRENT}`))).body as ListAnswer).laps.map((l) => l.name);
     const KEY_C = 'c'.repeat(43);
     const KEY_D = 'd'.repeat(43);
     const KEY_E = 'e'.repeat(43);

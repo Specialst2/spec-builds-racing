@@ -1,6 +1,6 @@
 # Friends edition performance and verification
 
-The release build now passes the LC26 body through LibreCorsa’s meshoptimizer conversion. The authored file remains available to the car tools. The download shrank from 6,393,876 to 2,039,876 bytes, saving 4,354,000 bytes per cold load. The model retains 48 mesh definitions, 57 triangle primitives, 177,190 triangles and its two textures. The existing compression suite checks metre-scale positions, node transforms and tyre dimensions.
+This historical extract covers the Kuwait Motor Town tests from 30 November 2026. The release build used [LibreCorsa](https://librecorsa.org)’s meshoptimizer conversion for the LC26 body. The authored file remains available to the car tools. The download shrank from 6,393,876 to 2,039,876 bytes, saving 4,354,000 bytes per cold load. The model retains 48 mesh definitions, 57 triangle primitives, 177,190 triangles and its two textures. The existing compression suite checks metre-scale positions, node transforms and tyre dimensions.
 
 ## M5 benchmark
 
@@ -33,10 +33,8 @@ Chrome DevTools supplied renderer task time. WebGL disjoint timer queries sample
 | Asset | File bytes | Meshes | Triangle primitives | Triangles | Embedded images |
 |---|---:|---:|---:|---:|---:|
 | Kuwait main model | 2,798,208 | 134 | 134 | 264,566 | 14 |
-| RISE main model, desktop | 17,171,884 | 166 | 227 | 921,710 | 67 |
-| RISE main model, KTX2 | 18,601,336 | 166 | 227 | 921,710 | 67 |
 
-The counts above are stored mesh primitives. Instanced grandstand seating and foliage have separate assets. The RISE KTX2 file uses more transfer bytes than the desktop WebP file and offers a substantial texture-memory saving on compatible hardware. Summing its 67 images’ actual dimensions and mip levels gives **120,804,852 bytes** at RGBA8 versus **30,204,144 bytes** at ASTC 4×4. These are calculated texture-storage costs. The driver controls actual GPU allocation. The browser selected and loaded both local versions during the lap tests.
+The counts cover stored mesh primitives. The instanced grandstand seating is a separate asset.
 
 Kuwait retains its existing batched meshes and instanced seats. Existing camera culling, opponent LOD, shadow proxies, desktop and touch defaults, asynchronous shader preparation and staggered reflection-probe updates handle visibility and render quality. The measured change affects the car download. Handling, physics frequency, high-preset shadows and reflections use the original implementation. The existing **Automatic quality** setting responds to sustained slow frames on the client. Its adjustments affect rendering.
 
@@ -44,10 +42,10 @@ Kuwait retains its existing batched meshes and instanced seats. Existing camera 
 
 The livery studio loads on demand, redraws the preview in response to edits and rotation, and releases its WebGL renderer when closed. A pixel comparison of two primary colours confirmed real bodywork repainting on all four cars. Changed preview area ranged from 3.69% to 4.81% in Chrome and 3.48% to 4.71% in WebKit. The test excludes minor pixel differences.
 
-Garage edits subscribe to the livery store, and the simulation applies paint changes directly to the car rig. The studio lives outside the high-frequency telemetry render path. The six-car run retained 88 compiled WebGL programs in each build. The two-car headless physics races ran at 64.9× real time on RISE GP, 62.1× on RISE Short and 38.7× in the AMG at Kuwait. [Headless race timing](evidence/headless-races.txt)
+Garage edits subscribe to the livery store, and the simulation applies paint changes directly to the car rig. The studio lives outside the high-frequency telemetry render path. The six-car run retained 88 compiled WebGL programs in each build. The two-car headless AMG race at Kuwait ran at 38.7× real time. [Headless race timing](evidence/headless-races.txt)
 
 After the first preview and six additional open/close cycles, Chrome recorded eight WebGL contexts created and seven released, leaving the driving context. Collected JS heap at the six checkpoints ranged from 39.6 MB to 41.2 MB. A longer soak would be needed to establish a heap ceiling. [Chrome measurements](evidence/garage-chrome.json) · [WebKit measurements](evidence/garage-webkit.json)
 
 Room appearances travel once per change or when introducing a driver. The existing 60 Hz WebRTC pose format carries movement. A normalized image is capped at 15 KiB, with a base64 representation of at most 20 KiB plus recipe fields. The private-room test exchanged an uploaded image, edited and removed designs, reconnected the two drivers and verified incoming paint control messages. The game’s separate same-browser transport stayed silent during the private session. [Private-room evidence](evidence/private-room.json)
 
-Across 263.9 seconds of lobby, practice, qualifying and racing, the guest sent 1,432,097 bytes of binary state and 24,545 bytes of reliable control payloads. That averages 5.30 KiB/s of car state plus 93 bytes/s of control traffic. Browser instrumentation measured application payloads before WebRTC encryption and transport headers. The host finished 32.568 seconds ahead, returned to the room and continued classifying the guest from the lobby. [Host-first race and transport measurements](evidence/host-first.json) · [Guest’s final results](screenshots/05-guest-results.png)
+Across 263.9 seconds of lobby, practice, qualifying and racing, the guest sent 1,432,097 bytes of binary state and 24,545 bytes of reliable control payloads. That averages 5.30 KiB/s of car state plus 93 bytes/s of control traffic. Browser instrumentation measured application payloads before WebRTC encryption and transport headers. The host finished 32.568 seconds ahead, returned to the room and continued classifying the guest from the lobby. [Host-first race and transport measurements](evidence/host-first.json) · [Guest’s final results from the AMG](screenshots/05-guest-results.png) · [AMG screenshot credits and licence](README.md#screenshot-gallery) (Vecarz, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/))

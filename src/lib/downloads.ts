@@ -2,12 +2,8 @@ import { text as t } from "@/lib/text";
 import { DOCS_URL, UPSTREAM_REPO_URL } from "./site";
 
 /**
- * The apps' downloads, each app from its own GitHub release:
- * - the desktop app for Windows, macOS and Linux (launcher/): a launcher-v* release, made by
- *   .github/workflows/release-launcher.yml with the files launcher/build.mjs names. It is the repository's latest
- *   release, which installed copies update themselves from.
- * - the Android app (android/): an android-v* release, made by .github/workflows/release-android.yml and never marked
- *   latest.
+ * Archived upstream LibreCorsa downloads. The fork has separate package identities and releases.
+ * These filenames and version numbers describe the original project's releases on GitHub.
  *
  * A link only ever goes to a file that is there. Until a release is out (`published: false`) the page shows "Coming
  * soon" with no button (the releases page would hand out an older app), though `artifactHref` still answers with the
@@ -82,7 +78,7 @@ export const RELEASE_LINKS = {
   appGuideUrl: `${DOCS_URL}/playing/downloads/`,
 } as const;
 
-/** A desktop file's name, as launcher/build.mjs makes it: LibreCorsa-<version>-<platform>.<format> */
+/** A desktop file's name in the upstream archives, LibreCorsa-<version>-<platform>.<format> */
 const desktopFile = (platform: string): string => `LibreCorsa-${DESKTOP_RELEASE.version}-${platform}`;
 
 export const PLATFORM_DOWNLOADS: readonly PlatformDownload[] = [

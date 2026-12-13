@@ -93,6 +93,10 @@ const strays = Object.keys(MODDER_SUPPORT).filter((name) => !credited.has(name))
 check("Every donation link matches a credited modder", !HOSTED_CONTENT || strays.length === 0, HOSTED_CONTENT ? strays.join(", ") : "skipped without hosted content");
 const list = moddersList();
 check("The modders list puts those with a link first", list.findIndex((m) => !m.support) === -1 || list.slice(list.findIndex((m) => !m.support)).every((m) => !m.support));
+if (!HOSTED_CONTENT) {
+  check("Only the bundled models are credited, with no payment links", list.every((m) => !m.support));
+  check("Hosted tyre artwork is excluded", CARS.every((car) => !car.tyreCredit));
+}
 const sagatron = list.find((m) => m.name === "sagatron918");
 check(
   "sagatron918 is in the modders list with PayPal support and GT/proto/classic tyre credits",

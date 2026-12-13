@@ -938,9 +938,9 @@ async function main(): Promise<void> {
     assert.equal(lianaAtlas.ok, false, "liana must not accept atlas skins");
   });
 
-  await check("generated livery templates, overlays, and doc previews exist with exact dimensions for all 5 cars", async () => {
+  await check("generated livery templates, overlays, and doc previews exist with exact dimensions for the four packaged template sets", async () => {
     const root = process.cwd();
-    for (const carId of ["lc26", "lc25", "amg-gt3", "bmw-m4-gt3", "lc-lmdh"] as const) {
+    for (const carId of ["lc26", "lc25", "amg-gt3", "lc-lmdh"] as const) {
       const dir = join(root, "docs/livery-templates", carId);
       const templatePath = join(dir, `${carId}-template.png`);
       const overlayPath = join(dir, `${carId}-overlay.png`);
@@ -1033,10 +1033,10 @@ async function main(): Promise<void> {
     }
     assert.ok(glbChecked >= 2, `expected at least lc26 and lc25 GLBs locally, checked ${glbChecked}`);
 
-    // 2. Pixel check across all 5 committed template PNGs: find every filled dark pill (#0f172a box) and verify the
+    // 2. Pixel check across all four committed template PNGs: find every filled dark pill (#0f172a box) and verify the
     //    perimeter 4 px outside its white border sits in unpainted background (#cbd5e1), never on painted bodywork
     //    fill (#f4f7fb / #e2e8f0, which has r in [222..250] and cool blue tint b - r >= 4).
-    for (const carId of ["lc26", "lc25", "amg-gt3", "bmw-m4-gt3", "lc-lmdh"] as const) {
+    for (const carId of ["lc26", "lc25", "amg-gt3", "lc-lmdh"] as const) {
       const templatePath = join(root, "docs/livery-templates", carId, `${carId}-template.png`);
       const { data, info } = await sharp(readFileSync(templatePath)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
       const w = info.width;

@@ -17,11 +17,10 @@ import { CURSOR_TILE, cx, MOTION } from "@/components/ui/styles";
 import { withBasePath } from "@/lib/base-path";
 import { useSavedInterfaceSettings, useUnits } from "@/lib/settings/ui-prefs";
 import { DISTANCE_LABEL, distanceIn, SPEED_LABEL, speedIn } from "@/lib/settings/units";
-import { AUTHOR_LINKS, DOCS_CONTROLS_URL, DOCS_FAQ_URL, DOCS_URL, REPO_URL, SITE_DESCRIPTION } from "@/lib/site";
+import { DOCS_CONTROLS_URL, DOCS_FAQ_URL, DOCS_URL, REPO_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
 import { UPSTREAM_REPO_URL } from "@/lib/site";
 import { CODE_CONTRIBUTORS } from "@/lib/contributors";
 import { useStoreBuild } from "@/lib/use-store-build";
-import { FeaturedBadges } from "./FeaturedBadges";
 import { SupportButton } from "@/components/SupportButton";
 import { day, GAME_FACTS, type HomeCar, type HomeData, type HomeLayout, type HomeQualityTexts, type HomeVenue } from "./home-data";
 import { useLocalizedHome } from "./home-labels";
@@ -357,7 +356,7 @@ export const HomeHub: React.FC<{ data: HomeData }> = ({ data: built }) => {
       </div>
       <div ref={rootRef} className="flex h-dvh flex-col bg-lc-void text-lc-chalk">
         {/* Read by screen readers and search engines */}
-        <h1 className="sr-only">{tx("heading")}</h1>
+        <h1 className="sr-only">{SITE_NAME}</h1>
         <p className="sr-only">{SITE_DESCRIPTION}</p>
 
         <header className={`flex shrink-0 flex-wrap items-center gap-x-3 gap-y-3 pt-[max(1rem,env(safe-area-inset-top))] pb-4 sm:gap-x-6 ${GUTTER}`}>
@@ -438,7 +437,7 @@ export const HomeHub: React.FC<{ data: HomeData }> = ({ data: built }) => {
                   className={`${TILE} flex min-h-[230px] cursor-pointer p-6 lg:col-span-5`}
                 >
                   <span className="relative z-10 flex max-w-[52%] flex-col items-start gap-2">
-                    {/* A long word ("MOTORDROME", "INTERNATIONAL") steps down with the window on the grid layout, so it stays clear of the map */}
+                    {/* A long word ("INTERNATIONAL") steps down with the window on the grid layout, so it stays clear of the map */}
                     <span className={cx("lc-h2", longestWord(venue.name) >= 10 && "lg:text-[clamp(24px,2.4vw,34px)]")}>{venue.name}</span>
                     <span className="lc-body">{layout.layout}</span>
                     {/* The badge shares the distance's line, so a two-line name still leaves room on a short screen */}
@@ -499,8 +498,6 @@ export const HomeHub: React.FC<{ data: HomeData }> = ({ data: built }) => {
                   </span>
                 </button>
 
-                {/* Press & media over Donate: the press card gives up about a quarter of its height to the support page's tile
-                    (not in the Android app, which leaves payment links out) */}
                 <div className="flex min-h-0 flex-col gap-3 lg:col-span-2">
                 {/* The whole card opens /press: a link stretched under the words is the cursor's one stop, and the card
                     wears its cursor. A piece posted on several platforms is one row with a link to each, which Tab
@@ -549,20 +546,6 @@ export const HomeHub: React.FC<{ data: HomeData }> = ({ data: built }) => {
                     <Icon name="next" />
                   </span>
                 </div>
-                {storeBuild ? null : (
-                  <a
-                    href={data.supportUrl}
-                    onPointerEnter={focusOnHover}
-                    aria-label={tx("donateTile.label")}
-                    className={cx(TILE, "flex shrink-0 flex-col justify-center gap-1.5 p-5 lg:basis-[26%]")}
-                  >
-                    <span className="flex items-center gap-2">
-                      <Icon name="support" className="shrink-0 text-lc-volt" />
-                      <span className={TILE_TITLE}>{tx("donateTile.title")}</span>
-                    </span>
-                    <span className="lc-hint text-[13px] leading-snug">{tx("donateTile.hint")}</span>
-                  </a>
-                )}
                 </div>
               </div>
             ) : null}
@@ -904,7 +887,8 @@ export const HomeHub: React.FC<{ data: HomeData }> = ({ data: built }) => {
               <div className="grid gap-x-16 gap-y-12 pt-4 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
                 <div className="flex min-w-0 flex-col gap-8">
                   <p className="m-0 max-w-[34ch] text-[clamp(22px,1.5vw,30px)] leading-[1.4] font-medium text-lc-chalk">
-                    {tx("about.lead")}
+                    {tx("about.lead")}{" "}
+                    <a className={TEXT_LINK} href="https://librecorsa.org">LibreCorsa</a> by Alp Yalay and contributors · non-commercial fork by Spec Builds.
                   </p>
                   <dl className="m-0 flex flex-col">
                     {GAME_FACTS.map((fact) => (
@@ -919,14 +903,7 @@ export const HomeHub: React.FC<{ data: HomeData }> = ({ data: built }) => {
                       {tx("about.addMod")}
                     </h2>
                     <p className="lc-body m-0 max-w-[60ch] text-[16px] leading-[1.6]">
-                      {tx.rich("about.addModText", {
-                        email: data.contactEmail,
-                        mail: (chunks) => (
-                          <a href={`mailto:${data.contactEmail}`} translate="no" className={TEXT_LINK}>
-                            {chunks}
-                          </a>
-                        ),
-                      })}
+                      <a href={data.repoUrl + "/issues"} className={TEXT_LINK}>Spec Builds Racing · GitHub</a>
                     </p>
                   </section>
                   {/* Who made the circuits and cars, those who take donations first, each with their link */}
@@ -1026,16 +1003,12 @@ export const HomeHub: React.FC<{ data: HomeData }> = ({ data: built }) => {
                       [tx("about.links.faq"), DOCS_FAQ_URL],
                       [tx("about.links.privacy"), withBasePath("/privacy")],
                       ["GitHub", data.repoUrl],
-                      // Not in the Android app (store-mode.ts)
-                      ...(storeBuild ? [] : [[tx("about.links.support"), data.supportUrl]]),
-                      ...AUTHOR_LINKS.map(({ label, href }) => [label, href]),
                     ].map(([label, href]) => (
                       <a key={href} href={href} onPointerEnter={focusOnHover} className={`inline-flex items-center pointer-coarse:min-h-11 ${TEXT_LINK}`}>
                         {label}
                       </a>
                     ))}
                   </div>
-                  <FeaturedBadges className="pt-2" />
                 </section>
               </div>
             ) : null}

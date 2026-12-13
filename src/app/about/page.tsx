@@ -3,12 +3,9 @@ import Link from "next/link";
 import { GAME_FACTS } from "@/components/home/home-data";
 import { LEAD, READ, SiteIntro, SitePage, SiteSection, TEXT_LINK } from "@/components/home/SitePage";
 import enHome from "@/i18n/messages/en/home.json";
-import { CONTACT_EMAIL, DOCS_URL, REPO_URL, SITE_NAME } from "@/lib/site";
+import { DOCS_URL, REPO_URL, SITE_NAME } from "@/lib/site";
 
-// What LibreCorsa is and what signing in is for, as a page that reads the same without running any script: the home
-// page's About tab says the same only once the page runs. It is also the home page link on Google's sign-in consent
-// screen, which Google's review reads this way.
-const DESCRIPTION = "What LibreCorsa is, what is in it, and what signing in is for.";
+const DESCRIPTION = "About Spec Builds Racing, a non-commercial fork of LibreCorsa.";
 
 export const metadata: Metadata = {
   title: "About",
@@ -72,7 +69,8 @@ export default function AboutPage() {
 
       <SiteSection id="maker" title="Who makes it">
         <p className={READ}>
-          {SITE_NAME} is a one-person project. Its code is open source on{" "}
+          {SITE_NAME} is an independent, strictly non-commercial fork of{" "}
+          <a href="https://librecorsa.org" className={TEXT_LINK}>LibreCorsa</a> by Alp Yalay and contributors. Our code is on{" "}
           <a href={REPO_URL} className={TEXT_LINK}>
             GitHub
           </a>
@@ -80,15 +78,8 @@ export default function AboutPage() {
           <a href={DOCS_URL} className={TEXT_LINK}>
             docs
           </a>{" "}
-          explain how it works. For questions, email{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className={TEXT_LINK}>
-            {CONTACT_EMAIL}
-          </a>
-          .
-        </p>
-        <p className={READ}>
-          This site, librecorsa.org, is the only official one. librecorsa.com and other guide sites using the name are run
-          by other people.
+          explain how it works. Contact the{" "}
+          <a href={REPO_URL + "/issues"} className={TEXT_LINK}>Spec Builds Racing maintainers</a> with questions about this fork.
         </p>
         <p className={READ}>
           <Link href="/stats" className={TEXT_LINK}>

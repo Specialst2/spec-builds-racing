@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
+import { REPO_TRACK_IDS } from "../../src/lib/hosted-content";
 import { readFileSync } from "node:fs";
 import { blankPaint, parsePaint, rasterInfo, studioCars, validArtwork } from "../../src/lib/spec-builds/paint";
 import { sanitizeControl } from "../../src/lib/net/wire";
@@ -40,28 +40,33 @@ async function run() {
     assert.equal(sanitizeControl({ type: "appearance", car: "bad", skin: "", design }), null);
   }
   const index = JSON.parse(readFileSync("public/tracks/index.json", "utf8"));
-  for (const id of ["rwanda_official", "rwanda_official_short", "kuwait_motor_town"]) {
+  for (const id of REPO_TRACK_IDS) {
     const entry = index.find((t: { id: string }) => t.id === id);
+    assert.equal(entry.dataUrl, "/tracks/" + id + "/track_data.json");
     const data = JSON.parse(readFileSync("public" + entry.dataUrl, "utf8"));
+    assert.equal(data.metadata.lengthMeters, entry.lengthM);
+    for (const size of [960, 1600]) {
+      const hero = readFileSync("public/tracks/" + id + "/hero-" + size + ".webp");
+      assert.equal(hero.toString("ascii", 8, 12), "WEBP");
+    }
+    assert.ok(readFileSync("public/tracks/" + id + "/NOTICE.txt", "utf8").trim());
     assert.equal(data.turns.length, entry.turns);
     assert.equal(data.sectors.length, 3);
     assert.equal(data.spawnGrid.length, 20);
-    assert.ok(data.samples.length > 1000 && data.checkpoints.length >= 20 && data.cameras.length >= 10);
-    assert.ok(data.pitLane.centerline.length > 4 && data.pitLane.boxes.length > 0);
+    assert.ok(Math.abs(data.samples.length * 5 - entry.lengthM) < 5 && data.checkpoints.length >= 20 && data.cameras.length >= 10);
+    assert.ok(data.pitLane.centerline.length > 4 && data.metadata.pitboxes > 0);
     const model = data.metadata.mesh,
       g = mesh(model.url),
       nodes = new Set(g.nodes.map((n: { name?: string }) => n.name));
-    assert.ok(nodes.has(model.road));
-    for (const url of model.scenery) mesh(url);
-    if (id.startsWith("rwanda")) {
-      const mobile = mesh("/tracks/rwanda_official/rwanda_official.ktx2.de092d00.glb");
-      assert.equal(
-        mobile.asset.extras.ktx2.sourceSha256,
-        createHash("sha256")
-          .update(readFileSync("public" + model.url))
-          .digest("hex"),
-      );
+    for (const collider of model.colliders) assert.ok(nodes.has(collider), id + ": " + collider);
+    if (id === "kuwait_motor_town") {
+      assert.ok(nodes.has(model.road));
+      assert.ok(data.pitLane.boxes.length > 0);
+    } else {
+      const materials = new Set(g.materials.map((m: { name: string }) => m.name));
+      for (const name of model.roadMaterials) assert.ok(materials.has(name), id + ": " + name);
     }
+    for (const url of model.scenery ?? []) mesh(url);
   }
   Object.assign(globalThis, { WebSocketRequestResponsePair: class {} });
   const state = fakeState(),
@@ -92,7 +97,7 @@ async function run() {
   await room.connect("guest", "another123456789", outsider);
   assert.equal(outsider.last()?.t, "password");
   console.log(
-    "PASS three track packages, four paint schemas, wire validation, protected room admission, removal and host reconnect",
+    "PASS " + REPO_TRACK_IDS.size + " track packages, " + studioCars.length + " paint schemas, wire validation, protected room admission, removal and host reconnect",
   );
 }
 run().catch((e) => {

@@ -11,7 +11,7 @@ import {
   TrackSamplePoint,
   TurnMetadata,
 } from "@/types/f1";
-import rawTrackJson from "../../public/tracks/rwanda_official_short/track_data.json";
+import rawTrackJson from "../../public/tracks/kuwait_motor_town/track_data.json";
 import { AI_LINE_WIDTH_SCALE, brakingZoneLevel, computeSpeedProfile, createLc26ProfileCarModel } from "./sim/speed-profile";
 import { resolveSurfaceTable, type SurfaceTable, type SurfaceTableOverrides } from "./sim/track-surfaces";
 import type { SceneryCutBox } from "./scenery-cuts";
@@ -21,18 +21,14 @@ import { correctedDrsZones } from "./drs-zone-fixes";
 import { tracksOwnPlanChecks } from "./sim/ai/plan-tracking";
 
 type BundledTrackJson = typeof rawTrackJson;
-/**
- * Raw `track_data.json` layout shared by every circuit (the bundled circuit's file is the reference schema), less the
- * bundled file's own plan checks for this build (`aiPlansByLine`, typed in `TrackMetaExtras`): read as the schema, its
- * entries would be keys every circuit must have
- */
-export type RawTrackJson = Omit<BundledTrackJson, "metadata"> & { metadata: Omit<BundledTrackJson["metadata"], "aiPlansByLine"> };
+/** Keep the layout schema independent of which optional features the bundled circuit uses. */
+export type RawTrackJson = Omit<BundledTrackJson, "metadata" | "drsZones"> & {
+  metadata: Omit<BundledTrackJson["metadata"], "nightLighting" | "solarSite" | "aiWetPaceMargin">;
+  drsZones: DrsZoneDef[];
+};
 
-/**
- * The circuit that ships inside the bundle and loads first: RISE Motordrome's short lap. The other circuits (its
- * Grand Prix lap among them) are fetched when the player picks one (track-registry.ts).
- */
-export const DEFAULT_TRACK_ID = "rwanda_official_short";
+/** Other layouts load on demand from the track registry. */
+export const DEFAULT_TRACK_ID = "kuwait_motor_town";
 
 /** The bundled circuit's track data (its outline in the circuit browser while another circuit is loaded) */
 export const DEFAULT_TRACK_JSON: RawTrackJson = rawTrackJson;
@@ -210,14 +206,14 @@ export function createTrackSampleBuffer(): TrackSamplePoint {
   };
 }
 
-/** DRS zones of the active circuit (the name predates other circuits), with their corrections (`drs-zone-fixes.ts`) */
-export const RWANDA_DRS_ZONES: DrsZoneDef[] = correctedDrsZones(
+/** DRS zones of the active circuit, with their corrections (`drs-zone-fixes.ts`) */
+export const TRACK_DRS_ZONES: DrsZoneDef[] = correctedDrsZones(
   DEFAULT_TRACK_ID,
   rawTrackJson.metadata.lengthMeters,
   rawTrackJson.drsZones as DrsZoneDef[]
 );
 /** Broadcast cameras of the active circuit */
-export const RWANDA_TV_CAMERAS: TracksideTvCameraDef[] = [...(rawTrackJson.cameras as TracksideTvCameraDef[])];
+export const TRACK_TV_CAMERAS: TracksideTvCameraDef[] = [...(rawTrackJson.cameras as TracksideTvCameraDef[])];
 
 export interface GridSlotDef {
   slot: number;
@@ -230,11 +226,11 @@ export interface GridSlotDef {
   forward: [number, number, number];
 }
 /** Grid slots of the active circuit */
-export const RWANDA_SPAWN_GRID: GridSlotDef[] = [...(rawTrackJson.spawnGrid as GridSlotDef[])];
+export const TRACK_SPAWN_GRID: GridSlotDef[] = [...(rawTrackJson.spawnGrid as GridSlotDef[])];
 
 /**
  * The F1 liveries:
- * - House originals (LibreCorsa, Aurora, Verdant)
+ * - House originals (Spec Builds, Aurora, Verdant)
  * - 2026 Grid: 11 broadcast-grade liveries inspired by the 11-team 2026 grid (100% original teams & fictional sponsors)
  * - Retro: 6 iconic classic-era inspired liveries (1988, 1978, 1993, 2005, 2009, 1999) with fictional retro sponsors
  */
@@ -242,8 +238,8 @@ export const LIVERIES: LiveryConfig[] = [
   // ---- House originals
   {
     id: "librecorsa",
-    name: "LibreCorsa #26",
-    team: "LibreCorsa",
+    name: "Spec Builds #26",
+    team: "Spec Builds",
     primary: "#ccff00",
     secondary: "#11131a",
     accent: "#ff2a3c",
@@ -265,7 +261,7 @@ export const LIVERIES: LiveryConfig[] = [
       numberColor: "#ccff00",
       carbonExposure: 0.85,
       sponsors: {
-        title: "LIBRECORSA",
+        title: "SPEC BUILDS",
         wing: "APEX LABS",
         nose: "VELOX",
         halo: "KRONOS",
@@ -966,7 +962,7 @@ export const LIVERIES: LiveryConfig[] = [
 ];
 
 export const LIVERY_CATEGORY_LABELS: Readonly<Record<Exclude<LiveryCategory, "custom">, string>> = {
-  house: "LibreCorsa",
+  house: "Spec Builds",
   get grid2026() { return tx("game.livery.grid2026"); },
   get retro() { return tx("game.livery.retro"); },
   get mod() { return tx("game.carQuality.mod"); },
@@ -1037,7 +1033,7 @@ export function buildCustomLivery(colors: CustomLiveryColors): LiveryConfig {
       numberColor: clean.accent,
       carbonExposure: 0.75,
       sponsors: {
-        title: "LIBRECORSA",
+        title: "SPEC BUILDS",
         wing: "APEX LABS",
         nose: "VELOX",
         halo: "KRONOS",
@@ -1143,7 +1139,7 @@ export const TURN_METADATA: TurnMetadata[] = turnsOf(rawTrackJson);
 
 function isInDrsZone(t: number): boolean {
   const normT = ((t % 1) + 1) % 1;
-  for (const z of RWANDA_DRS_ZONES) {
+  for (const z of TRACK_DRS_ZONES) {
     if (z.start <= z.end) {
       if (normT >= z.start && normT <= z.end) return true;
     } else {
@@ -1325,9 +1321,9 @@ export function setActiveTrack(id: string, raw: RawTrackJson = rawTrackJson): vo
   ACTIVE_TRACK_ID = id;
   TRACK_TOTAL_LENGTH_M = meta.lengthMeters;
   BASE_ALTITUDE_M = meta.baseAltitudeM ?? 0;
-  refill(RWANDA_DRS_ZONES, drsZones);
-  refill(RWANDA_TV_CAMERAS, cameras);
-  refill(RWANDA_SPAWN_GRID, spawnGrid);
+  refill(TRACK_DRS_ZONES, drsZones);
+  refill(TRACK_TV_CAMERAS, cameras);
+  refill(TRACK_SPAWN_GRID, spawnGrid);
   refill(TURN_METADATA, turns);
   LEFT_HAND_TURNS = new Set(TURN_METADATA.filter((t) => t.direction === "left").map((t) => t.number));
   TURN_NAMES = new Map(TURN_METADATA.map((t) => [t.number, t.name]));
@@ -2337,7 +2333,7 @@ export function getActiveTrackData(numSamples = 1200): BuiltTrackData {
     nightLighting: getActiveTrackMetadata().nightLighting,
     solarSite: getActiveTrackMetadata().solarSite,
     aiWetPaceMargin: getActiveTrackMetadata().aiWetPaceMargin,
-    spawnGrid: [...RWANDA_SPAWN_GRID],
+    spawnGrid: [...TRACK_SPAWN_GRID],
     samples,
     totalLengthM: totalLength,
     spline,
@@ -2389,15 +2385,15 @@ export function findClosestTrackSample(
 }
 
 export function getTracksideTvCameras(): TracksideTvCameraDef[] {
-  return RWANDA_TV_CAMERAS;
+  return TRACK_TV_CAMERAS;
 }
 
 export function getActiveTvCamera(progress01: number): TracksideTvCameraDef {
   const p = ((progress01 % 1) + 1) % 1;
-  for (const cam of RWANDA_TV_CAMERAS) {
+  for (const cam of TRACK_TV_CAMERAS) {
     if (p >= cam.inPoint && p <= cam.outPoint) {
       return cam;
     }
   }
-  return RWANDA_TV_CAMERAS[0];
+  return TRACK_TV_CAMERAS[0];
 }

@@ -46,10 +46,6 @@ const SODIUM = 0xffc27a;
 const WARM_WHITE = 0xfff0d8;
 const COOL_WHITE = 0xf1f4ff;
 
-const RISE: CircuitNightSpec = {
-  mode: "floodlit",
-  lamps: [{ materials: ["Light_Lamp"], color: COOL_WHITE, glowMaterial: true, glow: 6, pool: 0.8, glowSizeM: 4.2 }],
-};
 const WATKINS: CircuitNightSpec = {
   mode: "lamps",
   lamps: [
@@ -67,8 +63,6 @@ const SACHSENRING: CircuitNightSpec = {
 
 /** Circuit id (and layouts sharing its model) to its night lighting */
 const CIRCUIT_NIGHT_SPECS: Readonly<Record<string, CircuitNightSpec>> = {
-  rwanda_official: RISE,
-  rwanda_official_short: RISE,
   speedvegas: {
     mode: "lamps",
     lamps: [{ materials: ["lightpole_emitter"], color: WARM_WHITE, glowMaterial: true, glow: 6, pool: 1, glowSizeM: 3.2 }],

@@ -379,7 +379,7 @@ const BUILT_IN_CARS: readonly CarDefinition[] = [
     badge: "PROTO 26",
     quality: "own",
     credit: QVIST_F1_2026,
-    tyreCredit: { author: "Purple Sector", url: "https://www.patreon.com/cw/PurpleSector" },
+    ...(HOSTED_CONTENT && { tyreCredit: { author: "Purple Sector", url: "https://www.patreon.com/cw/PurpleSector" } }),
     physics: "lc26",
     year: 2026,
     sound: F1_2026_SOUND,
@@ -392,7 +392,7 @@ const BUILT_IN_CARS: readonly CarDefinition[] = [
     badge: "PROTO 25",
     quality: "own",
     credit: SHUNQI_F1_2025,
-    tyreCredit: { author: "Purple Sector", url: "https://www.patreon.com/cw/PurpleSector" },
+    ...(HOSTED_CONTENT && { tyreCredit: { author: "Purple Sector", url: "https://www.patreon.com/cw/PurpleSector" } }),
     // hahmad's Red Bull RB21 (Honda RBPT) sound plays where the hosted files are listed (LC25_SOUND); a plain copy
     // plays the project's own (CREDITS.md)
     ...(HOSTED_CONTENT
@@ -766,7 +766,7 @@ const carThumbDir = (id: CarId): string => {
 export const carThumbUrl = (id: CarId): string => carById(id).thumbUrl ?? `${carThumbDir(id)}/thumb.webp`;
 
 /** Picture of a car wearing a specific procedural livery (`npm run car-thumbs`), beside its default thumb */
-export const carLiveryThumbUrl = (id: CarId, liveryId: string): string => `${carThumbDir(id)}/thumbs/${liveryId}.webp`;
+export const carLiveryThumbUrl = (id: CarId, liveryId: string): string => `${carThumbDir(id)}/thumbs/${liveryId === "librecorsa" ? "spec-builds" : liveryId}.webp`;
 
 /**
  * Picture of a ported car wearing a specific mod skin (`npm run car-thumbs`), beside its default thumb; a mod

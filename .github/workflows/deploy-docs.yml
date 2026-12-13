@@ -10,7 +10,8 @@ on:
     paths:
       - "docs/**"
       - "docs-site/**"
-      - "public/branding/librecorsa-*.svg"
+      - "public/spec-builds/mark.svg"
+      - "public/spec-builds/apple-touch-icon.png"
       - ".github/workflows/deploy-docs.yml"
   workflow_dispatch:
 

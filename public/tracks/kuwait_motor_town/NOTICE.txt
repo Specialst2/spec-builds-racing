@@ -12,7 +12,7 @@ Regional terrain from Mapzen / Tilezen on AWS. SRTM elevation data courtesy of N
 https://github.com/tilezen/joerd/blob/master/docs/attribution.md
 
 Asphalt Track and Asphalt Pit Lane by Dimitrios Savva, Gravel Floor 02 by Dimitrios Savva and Jenelle van Heerden, via Poly Haven (CC0).
-The builder uses the resized and toned copies credited by LibreCorsa in scripts/tracks/rwanda-official/LICENSE.md.
+The resized and toned CC0 scans from LibreCorsa (https://librecorsa.org) are in scripts/tracks/surfaces/.
 https://polyhaven.com/a/asphalt_track
 https://polyhaven.com/a/asphalt_pit_lane
 https://polyhaven.com/a/gravel_floor_02

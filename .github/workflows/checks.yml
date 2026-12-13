@@ -1,6 +1,6 @@
 # The checks a pull request has to pass: the same typecheck and verify suites a push to main runs before it deploys
 # (deploy-pages.yml), plus the static build. A pull request from a fork gets no secrets, and none are needed: a
-# checkout has only RISE Motordrome and the 2026 car, and the suites skip what needs the hosted cars and circuits.
+# checkout includes the licensed Spec Builds tracks and vehicles.
 name: Checks
 
 on:

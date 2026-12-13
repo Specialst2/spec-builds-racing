@@ -261,7 +261,7 @@ console.log('\n== Set-up, placement and hand-over (f12026-car)');
 
 console.log('\n== On the circuit\'s own colliders (autopilot)');
 // The track mesh loads on the page; its colliders cross to the simulation as data, and the car there drives on them
-const root = loadGlbGeometry('public/tracks/rwanda_official/rwanda_official.glb');
+const root = loadGlbGeometry('public/tracks/kuwait_motor_town/kuwait_motor_town.glb');
 for (const [name, vehicle] of [['f12026-car', 'f12026-car'], ['LC26 as it ships', 'lc26']] as const) {
   setLc26OnRigidBody(true);
   const r = rig(vehicle);
@@ -323,7 +323,7 @@ for (const [name, vehicle] of [['f12026-car', 'f12026-car'], ['LC26 as it ships'
   }
 
   if (vehicle === 'lc26') {
-    // The kerbs' blocks (the circuit's surface table, read off the kerb meshes' texture coordinates) are the same under
+    // The kerbs' 2 mm surface ripple is the same under
     // the simulation's car as under the page's: every kerb the track data flags, 0.7 m out from the road's edge
     const here = r.twin.groundQuery!;
     const there = sim.groundQuery!;
@@ -331,7 +331,7 @@ for (const [name, vehicle] of [['f12026-car', 'f12026-car'], ['LC26 as it ships'
     const b = createGroundHit();
     let kerbs = 0;
     let differ = 0;
-    let blocks = 0;
+    let rippled = 0;
     let tallest = 0;
     for (const smp of track.samples) {
       for (const side of [-1, 1]) {
@@ -343,14 +343,13 @@ for (const [name, vehicle] of [['f12026-car', 'f12026-car'], ['LC26 as it ships'
           if (!here.query(x, z, smp.position.y + 3, a) || a.surface !== 'kerb') continue;
           kerbs++;
           if (!there.query(x, z, smp.position.y + 3, b) || b.surface !== 'kerb' || b.height !== a.height) differ++;
-          if (b.props.bumpRise > 0) blocks++;
-          // (the hump alone is a smooth 3 cm; a block's crest stands out against the next sample 10 cm on)
+          if (b.props.bumpHeightM === 0.002 && b.props.bumpLengthM === 0.65 && b.props.bumpRise === 0) rippled++;
           tallest = Math.max(tallest, b.props.bumpHeightM);
         }
       }
     }
-    check("the kerbs' blocks reach the simulation's ground: the same height under both cars at every kerb probed",
-      kerbs > 2000 && differ === 0 && blocks === kerbs && tallest === 0.016, `${kerbs} points, ${differ} differ, blocks of ${(tallest * 1000).toFixed(0)} mm`);
+    check("the kerbs' ripples reach the simulation's ground: the same height under both cars at every kerb probed",
+      kerbs > 2000 && differ === 0 && rippled === kerbs && tallest === 0.002, `${kerbs} points, ${differ} differ, ripples of ${(tallest * 1000).toFixed(0)} mm`);
   }
 }
 

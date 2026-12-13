@@ -117,7 +117,7 @@ const ROUGH_HOLD_S = 0.05;
 const OFFTRACK_TEXTURE_GAIN = 0.4;
 /**
  * Impact pulse (rbrpad `Impact`): the body's vertical jolt, gravity and downforce taken out, from the tyres' total
- * load against the car's weight. Silent below the floor: a clean lap on Rwanda's crests and compressions peaks near
+ * load against the car's weight. Silent below the floor: a clean lap on crests and compressions peaks near
  * 1.1 g, while landings over kerbs and run-off edges reach 1.5-3 g. Only compression counts: a wheel leaving the
  * ground reads as negative heave, and the landing after it is the hit.
  */

@@ -5,7 +5,7 @@
  * - Tall buildings, grandstands, bridges, gantries, and trees on `Track_Model` keep casting shadows.
  * - Custom `mesh.noShadowMeshes` / `mesh.noShadowMaterials` in `track_data.json` merge cleanly, and original glTF
  *   names (`userData.name`) are matched even after duplicate renaming (`_1`).
- * - Non-VIR circuits (`rwanda_official`, `okayama`, `monaco`) are unaffected.
+ * - Non-VIR circuits (`kuwait_motor_town`, `okayama`, `monaco`) are unaffected.
  * - When hosted VIR GLBs exist in `public/tracks/`, checks real triangle counts across all 7 VIR layouts.
  *
  *   npx tsx scripts/verify/verify-shadow-casters.ts
@@ -82,11 +82,11 @@ const VIR_LAYOUTS = [
   );
 
   // Non-VIR circuits keep empty defaults
-  setActiveTrack("rwanda_official_short", DEFAULT_TRACK_JSON);
-  const rwanda = getActiveTrackData(200);
+  setActiveTrack("kuwait_motor_town", DEFAULT_TRACK_JSON);
+  const kuwait = getActiveTrackData(200);
   check(
     "non-VIR default circuit has no shadow exclusions",
-    (rwanda.noShadowMaterials?.length ?? 0) === 0 && (rwanda.noShadowMeshes?.length ?? 0) === 0
+    (kuwait.noShadowMaterials?.length ?? 0) === 0 && (kuwait.noShadowMeshes?.length ?? 0) === 0
   );
   check(
     "trackNoShadowMaterials returns [] for unconfigured circuits",
@@ -184,11 +184,11 @@ const VIR_LAYOUTS = [
   );
 }
 
-// 3. Repository circuit (rwanda_official.glb) regression check
-if (hasFile("public/tracks/rwanda_official/rwanda_official.glb")) {
-  const root = loadGlbGeometry("public/tracks/rwanda_official/rwanda_official.glb");
+// 3. Repository circuit (kuwait_motor_town.glb) regression check
+{
+  const root = loadGlbGeometry("public/tracks/kuwait_motor_town/kuwait_motor_town.glb");
   root.updateMatrixWorld(true);
-  let casters = 0;
+  const casters: string[] = [];
   let tris = 0;
   root.traverse((obj) => {
     let node: THREE.Object3D | null = obj;
@@ -212,12 +212,19 @@ if (hasFile("public/tracks/rwanda_official/rwanda_official.glb")) {
       castExtra: castShadowExtra(obj, root),
     });
     if (cast) {
-      casters++;
+      casters.push(obj.name);
       const g = obj.geometry;
       tris += g.index ? g.index.count / 3 : g.attributes.position.count / 3;
     }
   });
-  check("rwanda_official keeps its shadow casters intact", casters > 50 && tris > 100_000, `${casters} meshes, ${tris.toLocaleString()} tris`);
+  const expected = ["Grandstand canopy", "Grandstand soffit", "Prop_StartLights_0"];
+  casters.sort();
+  check(
+    "Kuwait keeps only the grandstand and start lights casting shadows",
+    casters.length === expected.length && casters.every((name, i) => name === expected[i]),
+    casters.join(", ")
+  );
+  check("Kuwait shadow casters stay within budget", tris > 0 && tris <= 396, `${tris} tris`);
 }
 
 // 4. Hosted VIR GLBs (if present in public/tracks/)

@@ -1,25 +1,24 @@
-# LibreCorsa launcher
+# Spec Builds Racing launcher
 
-The LibreCorsa desktop app: a small native program that runs LibreCorsa online and offline. It serves the live site
-(librecorsa.org) on `127.0.0.1`, keeping on disk every page, car and circuit it fetches, so the game is the live one
-when online and the last one seen when not, with the game's static export bundled beside it (`out/` from
-`npm run build`) for what was never fetched. It serves the player's mod packages too, opens the game in a Chromium
+The Spec Builds Racing desktop app runs the game online and offline. It serves the live site
+(corsa.uptimelabs.dev) on `127.0.0.1`, keeping on disk every page, car and circuit it fetches, so the game is the live one
+when online and the last one seen when not, with the game's static export bundled beside it (`build/spec-builds/` from
+`npm run build:spec`) for what was never fetched. It serves the player's mod packages too, opens the game in a Chromium
 browser as an app window, and quits when that window closes. It converts a circuit or a car copied from another game
 into a mod package, from the game's Mods panel, with nothing for the player to install, and it updates itself from this
-repository's releases. It is written in Go with the standard library only. It replaced an Electron app that opened
-librecorsa.org (`org.librecorsa.desktop`, retired after its last release, desktop-v0.2.3).
+repository's releases. It is written in Go with the standard library only. This independent, non-commercial project is based on [LibreCorsa](https://librecorsa.org).
 
 ## Running it
 
-A release is an app: LibreCorsa.app on macOS, `LibreCorsa.exe` in its folder on Windows, `librecorsa` in its folder on
+A release is an app: SpecBuildsRacing.app on macOS, `SpecBuildsRacing.exe` in its folder on Windows, `spec-builds-racing` in its folder on
 Linux (which puts itself in the app menu on its first start). Opened, it shows the game's window; closing the window
 quits it. Opening it again while it runs opens the game in the running one.
 
 From a terminal, or in a clone:
 
 ```sh
-./librecorsa              # serve and open the game; quits with its window
-./librecorsa --no-browser # serve only, until Ctrl+C; open the printed URL yourself
+./spec-builds-racing              # serve and open the game; quits with its window
+./spec-builds-racing --no-browser # serve only, until Ctrl+C; open the printed URL yourself
 ```
 
 It prints the URL (`http://127.0.0.1:47826/play`). With `--no-browser` it prints the address that opens the game with
@@ -30,12 +29,12 @@ command prompt it prints there, started from Explorer only to the log.
 | Flag           | Default                                         | What it does                                       |
 | -------------- | ----------------------------------------------- | -------------------------------------------------- |
 | `--game <dir>` | `game/` beside the launcher (in the macOS app, `Contents/Resources/game`), else `../out` | The game's static export |
-| `--mods <dir>` | `Documents/LibreCorsa/mods` (created if missing, with a README); in a clone or with `go run`, `../public/mods` | Mod packages, one folder each |
-| `--import <dir>` | `Documents/LibreCorsa/import` (created if missing, with a README); in a clone, `launcher/import` | Circuits and cars to convert |
+| `--mods <dir>` | `Documents/SpecBuildsRacing/mods` (created if missing, with a README); in a clone or with `go run`, `../public/mods` | Mod packages, one folder each |
+| `--import <dir>` | `Documents/SpecBuildsRacing/import` (created if missing, with a README); in a clone, `launcher/import` | Circuits and cars to convert |
 | `--converter <dir>` | `converter/` beside the launcher (in the macOS app, `Contents/Resources/converter`); in a clone, `launcher/dist/converter` | The converter bundle |
-| `--toolchain <dir>` | `<config dir>/LibreCorsa/toolchain` | Where the converter's tools are downloaded |
-| `--site <origin>` | `https://librecorsa.org`; none in a clone       | The live site to mirror ([below](#the-live-site-online-and-offline)); `--site ""` for none |
-| `--cache <dir>` | `<config dir>/LibreCorsa/site`                 | Where the site's files are kept                    |
+| `--toolchain <dir>` | `<config dir>/SpecBuildsRacing/toolchain` | Where the converter's tools are downloaded |
+| `--site <origin>` | `https://corsa.uptimelabs.dev`; none in a clone       | The live site to mirror ([below](#the-live-site-online-and-offline)); `--site ""` for none |
+| `--cache <dir>` | `<config dir>/SpecBuildsRacing/site`                 | Where the site's files are kept                    |
 | `--offline`    | off                                             | Never contact the site: what is kept, else the export |
 | `--port <n>`   | `47826`                                         | Port on 127.0.0.1                                  |
 | `--no-browser` | off                                             | Don't open a browser, and serve until stopped     |
@@ -44,12 +43,12 @@ command prompt it prints there, started from Explorer only to the log.
 
 In a clone, after `npm run build`: `cd launcher && go run . --no-browser` serves `../out` and nothing else (no site,
 so a developer sees their own build), with the packages in `../public/mods` (where `npm run mod -- index` lists them
-for the dev server too). `--site https://librecorsa.org` mirrors the live site over it, as a release does. A clone
+for the dev server too). `--site https://corsa.uptimelabs.dev` mirrors the live site over it, as a release does. A clone
 never updates itself.
 
 ## Where things are
 
-The player's own folders are in **Documents/LibreCorsa** on every system, where people look for them: `mods/` and
+The player's own folders are in **Documents/SpecBuildsRacing** on every system, where people look for them: `mods/` and
 `import/`, made on the first start. Documents is the system's own: Windows' Documents known folder
 (`SHGetKnownFolderPath`, so one moved to OneDrive or a network share is followed), `XDG_DOCUMENTS_DIR` from
 `~/.config/user-dirs.dirs` on Linux (a desktop in another language names it otherwise), else `~/Documents`. The Mods
@@ -58,22 +57,22 @@ panel opens either folder in Finder, Explorer or the file manager ("Open folder"
 The program's own files sit beside it, and are replaced by an update:
 
 ```
-macOS    LibreCorsa.app/Contents/MacOS/librecorsa          the launcher
-                        Contents/Resources/game/           the game's static export (a copy of out/), served when the site can't be
+macOS    SpecBuildsRacing.app/Contents/MacOS/spec-builds-racing          the launcher
+                        Contents/Resources/game/           the game's static export (a copy of build/spec-builds/), served when the site can't be
                         Contents/Resources/converter/      the converter (launcher/converter/build.mjs)
-Windows  LibreCorsa/LibreCorsa.exe, game/, converter/
-Linux    LibreCorsa/librecorsa, game/, converter/, librecorsa.desktop, librecorsa.png
+Windows  SpecBuildsRacing/SpecBuildsRacing.exe, game/, converter/
+Linux    SpecBuildsRacing/spec-builds-racing, game/, converter/, spec-builds-racing.desktop, spec-builds-racing.png
 ```
 
 The converter writes its working copies inside its own folder, so in the macOS app (signed, and read-only when macOS
-runs it from where it was downloaded) it runs from a copy in `<config dir>/LibreCorsa/converter`, made once per release.
+runs it from where it was downloaded) it runs from a copy in `<config dir>/SpecBuildsRacing/converter`, made once per release.
 
-The rest is in the per-user config folder, `<config dir>/LibreCorsa`: `~/Library/Application Support` on macOS,
+The rest is in the per-user config folder, `<config dir>/SpecBuildsRacing`: `~/Library/Application Support` on macOS,
 `%LocalAppData%` on Windows (not the roaming profile: it holds the downloaded circuits and cars), `~/.config` on Linux:
 
 - `browser/`: the browser profile the game runs in, and with it the saves (laps, settings, imported mods). A Snap or
-  Flatpak browser can only write inside its own folder, so with one of those it is `~/snap/<name>/common/LibreCorsa`
-  or `~/.var/app/<id>/config/LibreCorsa`.
+  Flatpak browser can only write inside its own folder, so with one of those it is `~/snap/<name>/common/SpecBuildsRacing`
+  or `~/.var/app/<id>/config/SpecBuildsRacing`.
 - `toolchain/`: the converter's downloaded tools.
 - `site/`: the site's pages, cars and circuits the launcher fetched ([The live site](#the-live-site-online-and-offline)).
 - `update/`: an update downloaded and waiting to be installed.
@@ -116,7 +115,7 @@ the site, which checks the Origin itself.
 
 ## The live site, online and offline
 
-Every page and file outside `/mods/`, `/__launcher…` and `/api/` comes from the site (`--site`, librecorsa.org in a
+Every page and file outside `/mods/`, `/__launcher…` and `/api/` comes from the site (`--site`, corsa.uptimelabs.dev in a
 release), the way the website serves it, hosted cars and circuits included (they live in the site's R2 bucket, which
 `cloudflare/worker.js` serves at the same paths, not in the export). Each is kept in the cache folder, and asked about
 again as `public/sw.js` does in the browser (`mirror.go`):
@@ -141,7 +140,7 @@ network fails, or nothing answers within 6 s, the kept copy is served, else the 
 else the export's 404 page; after a network failure the site isn't asked for 30 s, so offline play doesn't wait on
 every request. `--offline` never asks it.
 
-The cache folder (`<config dir>/LibreCorsa/site`, this user's alone) holds `files/<path>`, the files as served;
+The cache folder (`<config dir>/SpecBuildsRacing/site`, this user's alone) holds `files/<path>`, the files as served;
 `meta/<path>.json`, each one's ETag, Last-Modified and type, with the size and time of the file it describes (a file
 whose record doesn't match isn't served); and `tmp/`, downloads in progress, emptied at start. A page is kept as
 `<path>.html` and `/dir/` as `dir/index.html`. Deleting the folder only means downloading again.
@@ -237,7 +236,7 @@ on the way to it, so a program changed or replaced after it was downloaded is ne
 ready, and the next download replaces it. uv then installs Python 3.14 (it checks each Python build against the
 SHA-256 it carries) and fetches the packages, held to what PyPI had on a pinned date (`UV_EXCLUDE_NEWER`), so their
 dependencies are the same on every machine. Python goes only into that folder: no `python3.14` on the player's
-PATH, nothing in the Windows registry. Everything goes into `<config dir>/LibreCorsa/toolchain` (uv, Node, uv's
+PATH, nothing in the Windows registry. Everything goes into `<config dir>/SpecBuildsRacing/toolchain` (uv, Node, uv's
 cache and its Pythons; about 770 MB once unpacked on macOS), with a `toolchain.json` saying what was set up: a
 release with other pins or other packages sets up again. Deleting the folder takes it all away. On a fast line the
 whole first use takes under a minute. The folder, the downloads and the programs are this user's alone (0700).
@@ -271,7 +270,7 @@ whole first use takes under a minute. The folder, the downloads and the programs
 
 | Endpoint                          | What                                                            |
 | --------------------------------- | --------------------------------------------------------------- |
-| `GET /__launcher`                 | who answers (`{ "app": "librecorsa-launcher", "version": …, "imports": true, "session": <this request holds it> }`) |
+| `GET /__launcher`                 | who answers (`{ "app": "spec-builds-racing-launcher", "version": …, "imports": true, "session": <this request holds it> }`) |
 | `GET /__launcher/open?code=<code>` | sets the session cookie for a good code (once), then on to `/play`  |
 | `GET /__launcher/imports`         | the import folder, each entry's kind, the converter and the toolchain's state, the last job |
 | `POST /__launcher/toolchain`      | start the first-use download (`202`, then poll)                 |
@@ -310,30 +309,32 @@ player installed, and nothing there changes anything.
 
 ## Updates
 
+Before publishing native releases, configure this fork’s own update key, signing service and release secrets. Set the repository variable `SIGNPATH_ORGANIZATION_ID` to the organization that owns the `spec-builds-racing` project. The checked-in upstream verification key belongs to LibreCorsa.
+
 A release publishes, beside its archives, `launcher-latest.json`: its version, and for each platform the archive's
 address, size and SHA-256. Its Ed25519 signature is `launcher-latest.json.sig` (base64), made with the private key in
 the `LAUNCHER_UPDATE_KEY` secret. The public key is `launcher/update-key.pub`, built into the launcher (`build.mjs`:
 `-X main.updatePublicKeys`). The launcher (`update.go`), when online:
 
-1. fetches the manifest and its signature from `https://github.com/librecorsa/librecorsa/releases/latest/download/`
+1. fetches the manifest and its signature from `https://github.com/Specialst2/spec-builds-racing/releases/latest/download/`
    15 s after it starts and every 6 hours (when the latest release isn't a launcher's, it looks the newest
    `launcher-v*` release up in GitHub's list of releases);
 2. checks the signature against its key, then the version: only a newer one goes further (never a downgrade);
 3. downloads its platform's archive, over HTTPS only and only from this repository's releases, and checks its size
    and SHA-256 against the manifest before opening it;
-4. unpacks it into `<config dir>/LibreCorsa/update/staged` with the rules the converter's tools are held to
+4. unpacks it into `<config dir>/SpecBuildsRacing/update/staged` with the rules the converter's tools are held to
    (`update_unpack.go`: folders and regular files only, no link of any kind, no name outside the one folder the
    archive holds, through `os.Root`), and runs the launcher in it with `--version`, which must say the manifest's;
 5. puts it in place at the next start, or when the player presses **Restart to update** on the title screen
    (`update_apply.go`): macOS replaces the app bundle whole, Linux the launcher's folder; Windows renames each thing the
-   release brings (the running `LibreCorsa.exe` too, which can be renamed but not deleted) into
+   release brings (the running `SpecBuildsRacing.exe` too, which can be renamed but not deleted) into
    `.update-old-<time>` in the folder and puts the new one in its place. The new launcher is started and must answer
    on the port with the new version within 45 s; if anything fails, the moves are undone, the old version stays, and
    that version isn't tried again. After "Restart to update" the new launcher keeps the game's window, its browser
    and its session, and the page reloads from it.
 
 The update goes where the launcher is, so it can only update itself where it can write: a release unpacked in a folder
-of the player's, or LibreCorsa.app in /Applications for an administrator. Elsewhere (and run by macOS from where it was
+of the player's, or SpecBuildsRacing.app in /Applications for an administrator. Elsewhere (and run by macOS from where it was
 downloaded, or built without `update-key.pub`), the title screen only says a newer release is out, with a link to it.
 
 `npm run launcher:keygen` makes the key: it writes `launcher/update-key.pub` (commit it) and prints the private key,
@@ -345,7 +346,7 @@ built in while the releases are still signed with the old one.
 
 ```sh
 npm run launcher:build                         # binaries only, into launcher/dist/<os>-<arch>/
-npm run launcher:build -- --bundle             # the app for each platform, packed (needs out/ from npm run build)
+npm run launcher:build -- --bundle             # the app for each platform, packed (needs build/spec-builds/ from npm run build:spec)
 npm run launcher:build -- --only darwin-arm64  # one target
 npm run launcher:build -- --bundle --version 1.2.3
 ```
@@ -359,18 +360,18 @@ writes for the build and removes after. Tests: `cd launcher && go vet ./... && g
 
 | Platform | App                                  | Packed                                                         |
 | -------- | ------------------------------------ | -------------------------------------------------------------- |
-| macOS    | `darwin-<arch>/LibreCorsa.app`: `Info.plist` (`org.librecorsa.launcher`, the version from package.json, `LSUIElement`: no Dock icon or menu, the game's window is the app), `icon.icns` from `launcher/icons` | `LibreCorsa-<version>-mac-<arm64\|x64>.zip`, and `.dmg` on a Mac (hdiutil) |
-| Windows  | `windows-amd64/LibreCorsa/`, its icon from `launcher/icons/icon.ico` | `LibreCorsa-<version>-win-x64.zip`                 |
-| Linux    | `linux-amd64/LibreCorsa/`, with `librecorsa.desktop` and `librecorsa.png` (`launcher/icons/icon.png`) | `LibreCorsa-<version>-linux-x64.tar.gz`      |
+| macOS    | `darwin-<arch>/SpecBuildsRacing.app`: `Info.plist` (`dev.uptimelabs.specbuildsracing.launcher`, the version from package.json, `LSUIElement`: no Dock icon or menu, the game's window is the app), `icon.icns` from `launcher/icons` | `SpecBuildsRacing-<version>-mac-<arm64\|x64>.zip`, and `.dmg` on a Mac (hdiutil) |
+| Windows  | `windows-amd64/SpecBuildsRacing/`, its icon from `launcher/icons/icon.ico` | `SpecBuildsRacing-<version>-win-x64.zip`                 |
+| Linux    | `linux-amd64/SpecBuildsRacing/`, with `spec-builds-racing.desktop` and `spec-builds-racing.png` (`launcher/icons/icon.png`) | `SpecBuildsRacing-<version>-linux-x64.tar.gz`      |
 
 The macOS app is signed ad hoc (`codesign --sign -`) when it is built on a Mac: no Developer ID yet, so macOS asks on
 the first start (`release-notes.md`). Each archive holds the app's one folder, written by `go run ./tools/release pack`
 (folders and regular files only, executables marked), which is what an update unpacks. `--no-archive` lays out
 without packing and `--archive-only` packs what is laid out: the release signs the Windows launcher in between. The
-bundle leaves out source maps, `_headers` and a clone's `out/mods/`.
+bundle leaves out source maps, `_headers` and `_redirects` and test mods.
 
 `.github/workflows/release-launcher.yml` makes a release from a `launcher-v<version>` tag: the export once, each
-platform on its own runner (macOS for the app and the dmg), `LibreCorsa.exe` signed through SignPath (artifact
+platform on its own runner (macOS for the app and the dmg), `SpecBuildsRacing.exe` signed through SignPath (artifact
 configuration `launcher`, the `test-signing` policy on a manual run, `release-signing` once `SIGNPATH_SIGN_RELEASES` is
 `true`), then the manifest written and signed (`go run ./tools/release manifest`, which checks the secret is the
 committed key's other half), and the release published and marked latest. A manual run builds and signs, and publishes

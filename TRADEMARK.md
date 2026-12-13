@@ -7,7 +7,7 @@ LibreCorsa's code is free to use, change and share under its licence (AGPL-3.0-o
 ## What this covers
 
 - The name **LibreCorsa**, and any name close enough to be mistaken for it, such as *Libre Corsa*, *LibreCorsa Pro*, *LibreCorsa 2* or *LibreKorsa*.
-- The LibreCorsa logo, emblem and app icon: the files in [`public/branding/`](public/branding/) and in the [press kit](https://librecorsa.org/press).
+- The LibreCorsa logo, emblem and app icon: the files in [`public/branding/`](https://github.com/librecorsa/librecorsa/tree/main/public/branding) and in the [press kit](https://librecorsa.org/press).
 - The official app names and IDs: the desktop app `LibreCorsa.exe` and the Android app `org.librecorsa.app`.
 
 These are trademarks of Alp Yalay. Neither the code's licence nor the assets' licences give any right to use them: as an additional term under section 7(e) of the AGPL, the licence grants no rights to them under trademark law. This policy is the only permission there is.
@@ -34,7 +34,7 @@ These are trademarks of Alp Yalay. Neither the code's licence nor the assets' li
 Before you publish or host your version for players:
 
 1. **Rename it.** Pick a name that can't be mistaken for LibreCorsa.
-2. **Replace the name and logos.** Replace the logos and icons in [`public/branding/`](public/branding/), and the name in [`src/lib/site.ts`](src/lib/site.ts) (`SITE_NAME`), the web manifest, the desktop app and the Android app ([`android/app/build.gradle`](android/app/build.gradle): `applicationId` and the app names).
+2. **Replace the name and logos.** Replace the logos and icons in [`public/branding/`](https://github.com/librecorsa/librecorsa/tree/main/public/branding), and the name in [`src/lib/site.ts`](src/lib/site.ts) (`SITE_NAME`), the web manifest, the desktop app and the Android app ([`android/app/build.gradle`](android/app/build.gradle): `applicationId` and the app names).
 3. **Keep the notices.** Keep the copyright notices, licences and credits. The AGPL and the asset licences require them, and renaming doesn't remove them.
 
 The cars, circuits and sounds served only from librecorsa.org are not in the repository and are not covered by its licence; see [CREDITS.md](CREDITS.md).

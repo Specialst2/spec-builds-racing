@@ -14,7 +14,6 @@
   "versions": {
     "upstreamCommit": "e2430c333ce34eb9ebe765a93811765e779df6e6",
     "forkBaseCommit": "fa33fe43a600d1502ea0006cb5af89eac0cc5c22",
-    "upstreamShell": "25b0183567ef",
     "beforeForkShell": "33b75ca75d6b",
     "matchedKuwaitBenchShell": "adedfa3bfb0f",
     "fallbackQualifiedFriendsShell": "29dd8d2745e0",
@@ -22,9 +21,7 @@
     "staticEditionValidatedShell": "4b0021f1c970"
   },
   "buildGroupDescriptions": {
-    "upstream": "Original upstream with its stock LC26 and RISE GP. Kuwait exists only in the fork.",
     "before": "Archived customized friends edition as it stood before the performance changes.",
-    "compact": "After compact assets, before final Kuwait grandstand packaging.",
     "batched": "Optimized fork with batched Kuwait grandstand. Physical M5 with Metal and float renderability.",
     "final": "Optimized fork including the restricted-WebGL fallback. The accelerated M5 uses its existing HDR path.",
     "soak": "Started on the accelerated batched build. The warm reload at the end can include the subsequent fallback fix. Other functional checks and CPU suites ran during part of this endurance run.",
@@ -42,67 +39,6 @@
     "sizes": "Viewport in CSS pixels in desktop harness, sampledDrawingSizes in physical rendering-buffer pixels."
   },
   "drivingRuns": [
-    {
-      "rawLocalFile": "kmt-rise-stock.json",
-      "buildGroup": "upstream",
-      "scenario": "solo",
-      "track": "rwanda_official",
-      "car": "lc26",
-      "preset": "low",
-      "width": 1280,
-      "height": 720,
-      "seconds": 31,
-      "options": {
-        "track": "rwanda_official",
-        "scenario": "solo",
-        "preset": "low",
-        "cap": "30",
-        "width": "1280",
-        "height": "720",
-        "force-gpu": ""
-      },
-      "browser": "158.0.8127.88",
-      "sceneStartMs": 2440,
-      "readyMs": 1229,
-      "warmReadyMs": 919,
-      "warm": {
-        "responses": 101,
-        "transferBytes": 17187576,
-        "cached": 49
-      },
-      "rendererMainPercent": 17.88309,
-      "motion": {
-        "topKmh": 280.5287,
-        "poses": 2030
-      },
-      "onePercentLowFps": 29.88643,
-      "frames": 929,
-      "fps": 30.00123,
-      "frameP50": 33.3,
-      "frameP95": 33.4,
-      "frameP99": 33.4,
-      "over50ms": 0,
-      "drawP50": 199,
-      "drawP95": 282,
-      "resources": {
-        "Texture": 92,
-        "Buffer": 1706,
-        "Program": 63
-      },
-      "gpuTimerAvailable": true,
-      "gpuSamples": 48,
-      "gpuP50Ms": 5.98292,
-      "gpuP95Ms": 8.91967,
-      "peakSampledHeapBytes": 281728013,
-      "heapBytes": 136260481,
-      "sameOriginBytes": 29336067,
-      "sampledDrawingSizes": [
-        "1280x720"
-      ],
-      "sampledGovernorLevels": [
-        0
-      ]
-    },
     {
       "rawLocalFile": "kmt-stockfork-high.json",
       "buildGroup": "before",
@@ -269,130 +205,6 @@
       "peakSampledHeapBytes": 145519383,
       "heapBytes": 98667061,
       "sameOriginBytes": 8276912,
-      "overlayVisible": false,
-      "sampledDrawingSizes": [
-        "1280x720"
-      ],
-      "sampledGovernorLevels": [
-        0
-      ]
-    },
-    {
-      "rawLocalFile": "kmt-rise-low-final.json",
-      "buildGroup": "compact",
-      "scenario": "solo",
-      "track": "rwanda_official",
-      "car": "lc26",
-      "preset": "low",
-      "width": 1280,
-      "height": 720,
-      "seconds": 31,
-      "options": {
-        "scenario": "solo",
-        "track": "rwanda_official",
-        "preset": "low",
-        "cap": "30",
-        "width": "1280",
-        "height": "720",
-        "force-gpu": ""
-      },
-      "browser": "158.0.8127.88",
-      "sceneStartMs": 2424,
-      "readyMs": 1168,
-      "warmReadyMs": 923,
-      "warm": {
-        "responses": 103,
-        "transferBytes": 17189274,
-        "cached": 49
-      },
-      "rendererMainPercent": 18.28018,
-      "motion": {
-        "topKmh": 280.51922,
-        "poses": 2031
-      },
-      "onePercentLowFps": 29.88643,
-      "frames": 929,
-      "fps": 30.00123,
-      "frameP50": 33.3,
-      "frameP95": 33.4,
-      "frameP99": 33.4,
-      "over50ms": 0,
-      "drawP50": 199,
-      "drawP95": 282,
-      "resources": {
-        "Texture": 92,
-        "Buffer": 1753,
-        "Program": 63
-      },
-      "gpuTimerAvailable": true,
-      "gpuSamples": 48,
-      "gpuP50Ms": 6.42017,
-      "gpuP95Ms": 10.1925,
-      "peakSampledHeapBytes": 252007022,
-      "heapBytes": 137726179,
-      "sameOriginBytes": 24638637,
-      "overlayVisible": false,
-      "sampledDrawingSizes": [
-        "1280x720"
-      ],
-      "sampledGovernorLevels": [
-        0
-      ]
-    },
-    {
-      "rawLocalFile": "kmt-rise-compact-final.json",
-      "buildGroup": "compact",
-      "scenario": "solo",
-      "track": "rwanda_official",
-      "car": "lc26",
-      "preset": "chromebook",
-      "width": 1280,
-      "height": 720,
-      "seconds": 31,
-      "options": {
-        "scenario": "solo",
-        "track": "rwanda_official",
-        "preset": "chromebook",
-        "cap": "30",
-        "width": "1280",
-        "height": "720",
-        "force-gpu": ""
-      },
-      "browser": "158.0.8127.88",
-      "sceneStartMs": 2439,
-      "readyMs": 1491,
-      "warmReadyMs": 1266,
-      "warm": {
-        "responses": 103,
-        "transferBytes": 13453866,
-        "cached": 49
-      },
-      "rendererMainPercent": 17.32159,
-      "motion": {
-        "topKmh": 280.53505,
-        "poses": 2053
-      },
-      "onePercentLowFps": 29.85966,
-      "frames": 929,
-      "fps": 30.00123,
-      "frameP50": 33.3,
-      "frameP95": 33.4,
-      "frameP99": 33.4,
-      "over50ms": 0,
-      "drawP50": 186,
-      "drawP95": 262,
-      "resources": {
-        "Texture": 87,
-        "Buffer": 1374,
-        "Program": 63
-      },
-      "gpuTimerAvailable": true,
-      "gpuSamples": 48,
-      "gpuP50Ms": 6.22692,
-      "gpuP95Ms": 8.14029,
-      "peakSampledHeapBytes": 250490871,
-      "heapBytes": 134734053,
-      "sameOriginBytes": 20825153,
       "overlayVisible": false,
       "sampledDrawingSizes": [
         "1280x720"
@@ -1528,14 +1340,6 @@
       "compactTexels": 1818624
     },
     {
-      "model": "rise",
-      "fullBytes": 17171884,
-      "compactBytes": 13436476,
-      "resizedImages": 51,
-      "fullTexels": 22650880,
-      "compactTexels": 2879488
-    },
-    {
       "model": "lc26",
       "fullBytes": 2039876,
       "compactBytes": 1961800,
@@ -1983,7 +1787,7 @@
   },
   "automatedVerification": {
     "full": "All 207 verify suite(s) passed in 333.0s, 5 at a time.",
-    "driverLaps": "All 1 verify suite(s) passed.",
     "speedDreamsAudio": "All Speed Dreams car checks passed."
-  }
+  },
+  "scope": "Historical extract of Kuwait Motor Town tests and five model measurements. The full suite summary covers the original build."
 }

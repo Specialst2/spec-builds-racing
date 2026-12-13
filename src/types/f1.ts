@@ -3,10 +3,7 @@ import type * as THREE from "three";
 export type RunoffStyle =
   | "main_straight"
   | "qatar_maroon"
-  | "visit_rwanda_blue"
-  | "hills_yellow_green"
-  | "bugesera_cyan"
-  | "rwandair_blue_yellow";
+  | "hills_yellow_green";
 
 export type AeroSetupPreset = "low_downforce" | "balanced" | "high_downforce";
 
@@ -527,7 +524,7 @@ export interface CarTelemetry {
    * low-passed at 20 Hz (`chassis-g.ts`). Feeds the telemetry packet's `gVert`. Absent on a car that does not measure it
    */
   chassisVerticalG?: number;
-  // 2026 Aerodynamics & Rwanda Altitude
+  // 2026 Aerodynamics & Circuit Altitude
   altitudeM: number; // ~1385m + track elevation (up to 1435m)
   trackElevationM: number; // 0m to 50m
   airDensityKgM3: number; // ~1.04 kg/m^3 at 1400m

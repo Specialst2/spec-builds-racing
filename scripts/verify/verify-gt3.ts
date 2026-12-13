@@ -4,19 +4,19 @@
  *   npx tsx scripts/verify/verify-gt3.ts
  *
  * Straight line, braking, cornering on flat ground, ABS / TC through the simulator adapter, then autopilot laps
- * on the real Rwanda colliders. The ranges are what a GT3 car does, not tuned to these numbers (see `AmgGt3Config`).
+ * on the real Kuwait colliders. The ranges are what a GT3 car does, not tuned to these numbers (see `AmgGt3Config`).
  */
 import { SIM_REALISM_FLAGS } from '../../src/lib/sim/sim-realism';
 import * as THREE from 'three';
-import { getActiveTrackData } from '../../src/lib/track-data';
+import { DEFAULT_TRACK_JSON, getActiveTrackData, planCheckFor, setActiveTrack } from '../../src/lib/track-data';
 import { FlatGroundQuery } from '../../src/lib/sim/f12026-car/TrackColliderQuery';
 import { VehiclePhysics, type VehicleInputs } from '../../src/lib/sim/f12026-car/VehiclePhysics';
 import { AMG_GT3_CONFIG } from '../../src/lib/sim/gt3/AmgGt3Config';
 import { AMG_GT3_PROFILE_CAR, AMG_GT3_SIM_PROFILE, createAmgGt3Sim } from '../../src/lib/sim/gt3/AmgGt3Sim';
 import { BMW_M1_PROCAR_SIM_PROFILE } from '../../src/lib/sim/classic/BmwM1ProcarSim';
-import { planCheckFor } from '../../src/lib/track-data';
 import { brakingGuideFor, computeSpeedProfile, createLc26ProfileCarModel } from '../../src/lib/sim/speed-profile';
 import { F12026CarSim } from '../../src/lib/sim/f12026-car/F12026CarSim';
+import { withCheckedPlan } from './checked-plan-fixture';
 import { loadGlbGeometry } from '../lib/glb-geometry';
 import { createFlatTestTrack } from '../lib/flat-track';
 import { downshiftTakenAt, measureDownshift, measureUpshift } from '../lib/upshift-test';
@@ -77,7 +77,7 @@ console.log('\n== Straight line (flat ground, ρ 1.06)');
   check('0-100 km/h 3.0–4.2 s', t100 > 3.0 && t100 < 4.2, `${fmt(t100)} s`);
   check('0-200 km/h 8.5–12.5 s', t200 > 8.5 && t200 < 12.5, `${fmt(t200)} s`);
   // Drag-limited: 6th (0.96 × 3.4285 on the 0.3525 m rear) runs to ≈320 km/h at the 7900 rpm limiter, past where the
-  // ≈359 kW at the wheels meets the drag in Rwanda's thin air
+  // ≈359 kW at the wheels meets the drag in the thin-air test conditions
   check('Top speed 270–315 km/h (ρ 1.06)', vmax > 270 && vmax < 315, `${fmt(vmax, 1)} km/h`);
   check('Shifted into 6th', car.gear === 6, `gear ${car.gear}`);
 
@@ -277,10 +277,10 @@ console.log("\n== The GT3's own handling, not the F1's");
   check('Light trail braking tightens the line', trail > 1.05, `peak path curvature × ${fmt(trail, 3)} vs coasting in`);
 }
 
-console.log('\n== Autopilot on the Rwanda colliders');
+console.log('\n== Autopilot on the Kuwait colliders');
 {
   const track = getActiveTrackData();
-  const root = loadGlbGeometry('public/tracks/rwanda_official/rwanda_official.glb');
+  const root = loadGlbGeometry('public/tracks/kuwait_motor_town/kuwait_motor_town.glb');
   const lap = (sim: F12026CarSim, pace: number) => {
     sim.resetToStartGrid(true);
     sim.aiAutopilot = true;
@@ -332,14 +332,11 @@ console.log('\n== Autopilot on the Rwanda colliders');
 
   const gt3 = lap(createAmgGt3Sim(track, root), 1);
   const f1 = lap(new F12026CarSim(track, root), 1);
-  // The car now takes its whole load transfer through the tyres (the tyre forces used to act at the roll centre, which
-  // hid ≈9 % of it in a corner): it runs ≈0.3 m wider out of the full-throttle exit at s ≈ 2807 m than the autopilot
-  // was tuned for, with its CG ≈0.15 m past the edge. Until the autopilot is re-tuned on the new physics (its
-  // understeer feed-forward, the GGV tables), the CG may be up to 0.2 m past the edge there.
+  // Keep the full-pace CG on the road, allowing a graze of the kerb edge.
   const edgeTolM = 0.2;
   check('GT3 autopilot full-pace lap stays on the asphalt and its flat kerbs', gt3.done && gt3.pastKerb <= edgeTolM && gt3.offFrames === 0 && gt3.maxSlip < 10,
     `lap ${fmt(gt3.lapS, 1)} s, top ${fmt(gt3.top, 0)} km/h, CG ${fmt(Math.max(0, gt3.beyond), 2)} m past the edge, ${fmt(Math.max(0, gt3.pastKerb), 2)} m past its kerb room (≤ ${edgeTolM}), ${gt3.offFrames} frames off, max body slip ${fmt(gt3.maxSlip, 1)}°`);
-  // The own driver (a car with no checked plan here: the M1 Procar; the R32 races a plan at RISE short) plans its speeds
+  // The own driver (a car with no checked plan here: the M1 Procar) plans its speeds
   // on its path onto the flat kerbs, a quicker lap than on the asphalt alone; a car the field puts on plans here (the AMG)
   // keeps the asphalt base its plan's speeds are scaled against
   {
@@ -351,21 +348,23 @@ console.log('\n== Autopilot on the Rwanda colliders');
     const m1OnPlans = planCheckFor('bmw-m1-procar', 'gt3')?.ok === true;
     const kerbs = lapOf(new F12026CarSim(track, root, BMW_M1_PROCAR_SIM_PROFILE).aiBaseSpeedProfile());
     const asphalt = lapOf(new F12026CarSim(track, root, { ...BMW_M1_PROCAR_SIM_PROFILE, aiOwnKerbShare: 0 }).aiBaseSpeedProfile());
+    setActiveTrack('kuwait_motor_town', withCheckedPlan(DEFAULT_TRACK_JSON, 'amg-gt3', 115));
     const amgOnPlans = planCheckFor('amg-gt3', 'gt3')?.ok === true;
     const amg = createAmgGt3Sim(track, root).aiBaseSpeedProfile();
     const amgAsphalt = new F12026CarSim(track, root, { ...AMG_GT3_SIM_PROFILE, aiOwnKerbShare: 0 }).aiBaseSpeedProfile();
+    setActiveTrack('kuwait_motor_town');
     check('Own driver plans on its path onto the flat kerbs; a car on plans keeps its asphalt base',
       !m1OnPlans && kerbs < asphalt - 0.3 && amgOnPlans && amg === amgAsphalt,
       `M1 Procar (own driver ${!m1OnPlans}) profile lap ${fmt(kerbs, 2)} s on the kerbs vs ${fmt(asphalt, 2)} s on the asphalt; AMG on plans ${amgOnPlans}, base ${amg === amgAsphalt ? 'unchanged' : 'changed'}`);
   }
-  // A GT3 is ~25–35 % slower round a lap than an F1 car
+  // At KMT the GT3 laps about 15 % slower than the F1 car
   const ratio = gt3.lapS / f1.lapS;
-  check('GT3 lap 1.15–1.45 × the f12026-car', ratio > 1.15 && ratio < 1.45, `${fmt(gt3.lapS, 1)} s vs ${fmt(f1.lapS, 1)} s (× ${fmt(ratio, 2)})`);
+  check('GT3 lap 1.14–1.25 × the f12026-car', ratio > 1.14 && ratio < 1.25, `${fmt(gt3.lapS, 1)} s vs ${fmt(f1.lapS, 1)} s (× ${fmt(ratio, 2)})`);
 
   console.log('\n== Barrier hits (missed braking points, Track_Collider_Wall_*)');
   checkBarrierCrashes(check, 'GT3', track, TrackWallQuery.fromTrackRoot(root), () => vehicleCrashCar(createAmgGt3Sim(track, root)));
 
-  // Rejoins (flashback, autopilot / AI rejoin, blow-up recovery) on Rwanda's hills, rolling at 260 km/h (issue #21)
+  // Rejoins (flashback, autopilot / AI rejoin, blow-up recovery) at different elevations, rolling at 260 km/h (issue #21)
   console.log('\n== Placement and blow-up recovery');
   checkPlacementAndRecovery(check, 'GT3', track, () => createAmgGt3Sim(track, root));
 }

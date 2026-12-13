@@ -49,7 +49,7 @@ import {
   getActiveSurfaceTable,
   planCheckFor,
   racingLineFor,
-  RWANDA_DRS_ZONES,
+  TRACK_DRS_ZONES,
   type TrackProjectionResult,
 } from '@/lib/track-data';
 import { SteeringAssist, type SteeringAssistCarState } from '../steering-assist';
@@ -123,15 +123,15 @@ const leastBent = (left: number, right: number) => (Math.abs(left) < Math.abs(ri
 const nearestStep = (steps: readonly number[], v: number): number =>
   steps.reduce((best, x) => (Math.abs(x - v) < Math.abs(best - v) ? x : best), steps[0] ?? v);
 const RAD2DEG = 180 / Math.PI;
-/** Rwanda (≈1400 m ASL) air density: what the braking envelopes below are planned at */
+/** Reference (≈1400 m ASL) air density: what the braking envelopes below are planned at */
 const AIR_DENSITY = 1.06;
 /**
  * The patch's sliding speed through a wet corner near the limit (m/s), where `aiTyreGrip` takes the wet rubber's
- * temperature term: the AMG GT3's tyres over 1 g through RISE's esses on 0.2 mm of water slide at 1.2-1.4 m/s
+ * temperature term: the AMG GT3's tyres over 1 g through the reference esses on 0.2 mm of water slide at 1.2-1.4 m/s
  * (median) and 2.0-2.2 m/s (p90)
  */
 const AI_LIMIT_SLIP_MS = 2;
-/** Standard-atmosphere air density at an altitude (as the LC26's): 1.07 at Rwanda, 1.21 at Silverstone */
+/** Standard-atmosphere air density at an altitude (as the LC26's): 1.07 at 1400 m, 1.21 at Silverstone */
 const airDensityAt = (altitudeM: number) => 1.225 * Math.pow(1 - 2.25577e-5 * altitudeM, 4.25588);
 /** A braking envelope at a circuit's air: the aero part grows with the density it was planned at (1.06) */
 const envelopeAt = (b: BrakingEnvelope, rho: number): BrakingEnvelope => ({ ...b, aeroG: (b.aeroG * rho) / AIR_DENSITY });
@@ -594,7 +594,7 @@ const kerbLimitCache = new WeakMap<GroundQuery, WeakMap<BuiltTrackData, Map<numb
  * the centreline past the track's width every `AI_KERB_STEP_M`, each limit held for ±5 m (a car comes at a kerb at an
  * angle). Null where the ground can't say (no `queryBase`) or no kerb on the circuit can be that tall. It runs where the
  * circuit's surface table caps a kerb's rise (`maxRiseM`) above the car's limit: the converter's modelled kerbs (0.2 m).
- * Where kerbs are flattened to a few cm, or the circuit has no cap of its own (its kerbs as built, RISE's 5 cm edges),
+ * Where kerbs are flattened to a few cm, or the circuit has no cap of its own (its kerbs as built, e.g. 5 cm edges),
  * nothing is probed and nothing changes
  */
 function kerbLimits(track: BuiltTrackData, ground: GroundQuery, maxRiseM: number): KerbLimits | null {
@@ -935,7 +935,7 @@ function autopilotProfile(
   // Banking into the turn (θ) as the circuit's speed profile has it: the tyres' share of the load is g cos θ and
   // gravity carries g sin θ of the turn (Daytona's 31° turns are flat out; planned as flat corners they were not).
   // The first AP_BANK_DEADBAND_RAD of it is left out: a road course's few degrees of camber, read off a scan, are
-  // drainage fall and noise, and the full-pace plan was tuned without them (Rwanda's lap then ran 0.2 m wide).
+  // drainage fall and noise, and the full-pace plan was tuned without them (the reference lap then ran 0.2 m wide).
   const gN = new Float64Array(n);
   const gT = new Float64Array(n);
   for (let i = 0; i < n; i++) {
@@ -945,7 +945,7 @@ function autopilotProfile(
     gT[i] = 9.81 * Math.sin(into);
   }
   // A crest takes load off the tyres: v² κv of the car's weight, κv the road's vertical curvature (1/m, + over a
-  // crest, read over ±20 m and averaged like the path's). Planned as level road, the esses of RISE Motordrome, which
+  // crest, read over ±20 m and averaged like the path's). Planned as level road, the reference track's esses, which
   // turn over a crest, were taken up to 3 m wide of the asphalt at full pace. A dip is planned as level road.
   const crest = new Float64Array(n);
   const vSpan = Math.max(1, Math.round(20 / ds));
@@ -1151,7 +1151,7 @@ const OWN_KERB_SHARE = 1;
 /**
  * On the kerbs the own driver's far wheels stay on the asphalt: its centre no further past the edge than half its track
  * less this (m: half a tyre's width and 0.1 m), two wheels on a kerb as a driver takes it. A plan's room on a kerb
- * running on past the width reached 1.1-1.5 m further at RISE, Spielberg, Watkins Glen and Norisring, all four wheels
+ * running on past the width reached 1.1-1.5 m further at the reference track, Spielberg, Watkins Glen and Norisring, all four wheels
  * over the line, where the own driver's metre or two of tracking error then takes it off the kerb's far side
  */
 const OWN_KERB_FAR_WHEELS_M = 0.25;
@@ -1207,7 +1207,7 @@ function surfaceType(kind: TrackSurfaceKind): SurfaceType {
 
 /** In one of the circuit's own zones (its data), not just on a straight the 2026 flaps open on */
 function inOvertakingZone(progress: number): boolean {
-  for (const z of RWANDA_DRS_ZONES) if (inLapWindow(progress, z.start, z.end)) return true;
+  for (const z of TRACK_DRS_ZONES) if (inLapWindow(progress, z.start, z.end)) return true;
   return false;
 }
 
@@ -1671,7 +1671,7 @@ export class F12026CarSim implements SimulatorCar {
       compound: compoundForSlot(this.config.compoundSlots, this.compound),
       airDensity: airDensityAt(track.baseAltitudeM ?? BASE_ALTITUDE_M),
       ambientC: AMBIENT_C,
-      drsZones: profile.hasDrs ? RWANDA_DRS_ZONES : [],
+      drsZones: profile.hasDrs ? TRACK_DRS_ZONES : [],
       // 2026 Straight Mode opens on every straight; the zones in the circuit's data are only some of them
       straightZones: profile.hasDrs ? straightModeWindows(track) : [],
       locateProgress: (x, z) => {
@@ -1695,7 +1695,7 @@ export class F12026CarSim implements SimulatorCar {
       v.ersBrakeAheadAt = (s) => brakeAheadM(ahead, s, L);
       // The circuit's 2026 energy rules: the FIA's for an event it holds, else derived (`f1-energy-circuits.ts`)
       if (profile.config.ers.regulations === 'f1-2026') {
-        v.ersCircuit = f1EnergyCircuit(track.id ?? '', track.samples, L, straightModeWindows(track), RWANDA_DRS_ZONES);
+        v.ersCircuit = f1EnergyCircuit(track.id ?? '', track.samples, L, straightModeWindows(track), TRACK_DRS_ZONES);
         const c = v.ersCircuit;
         this.overtakeLines = c.detectionM !== null ? { detection: c.detectionM / L, activation: c.activationM !== null ? c.activationM / L : null } : null;
       }
@@ -2326,7 +2326,7 @@ export class F12026CarSim implements SimulatorCar {
     );
   }
 
-  /** Air density at this circuit's altitude (standard atmosphere): 1.07 at Rwanda, 1.21 at a sea-level track */
+  /** Air density at this circuit's altitude (standard atmosphere): 1.07 at 1400 m, 1.21 at a sea-level track */
   private circuitAirDensity(): number {
     return airDensityAt(this.track.baseAltitudeM ?? BASE_ALTITUDE_M);
   }
@@ -2758,7 +2758,7 @@ export class F12026CarSim implements SimulatorCar {
       // Race control's verdict at the detection point, for the HUD (judged only in a race)
       const judged = this.overtakeLines
         ? this.overtake.observeLines(progressBefore, v.trackProgress, this.overtakeLines, this.raceControl)
-        : this.overtake.observe(progressBefore, v.trackProgress, RWANDA_DRS_ZONES, this.raceControl);
+        : this.overtake.observe(progressBefore, v.trackProgress, TRACK_DRS_ZONES, this.raceControl);
       if (judged) {
         this.channels.overtakeDetection = { earned: this.overtake.earned, atMs: this.simTimeMs };
       }
@@ -3057,7 +3057,7 @@ export class F12026CarSim implements SimulatorCar {
     // understeer at speed does not carry it wide of the line
     kappa = (2 * Math.sin(alpha)) / Math.max(5, dl);
     // ... plus a pull back onto the line here and now, on the error and its rate (the pursuit alone let the car run
-    // 2 m past its line and the edge on Daytona's banking exits and into Rwanda's turn 1), capped so a car well off
+    // 2 m past its line and the edge on Daytona's banking exits and into a first turn), capped so a car well off
     // the line rejoins it rather than asking the tyres for a second corner
     {
       const lineNow = this.ownTargetAt(p.s, p.sample);

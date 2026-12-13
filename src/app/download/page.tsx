@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import { HomeDownloads } from "@/components/home/HomeDownloads";
-import { LEAD, SiteIntro, SitePage } from "@/components/home/SitePage";
+import { withBasePath } from "@/lib/base-path";
+import { LEAD, SiteIntro, SitePage, TEXT_LINK } from "@/components/home/SitePage";
 import { SITE_NAME } from "@/lib/site";
 
 const DESCRIPTION =
-  "Download LibreCorsa for Windows, macOS, Linux and Android. The free, open-source 500 Hz racing simulator as a desktop app that plays offline and takes mods, and a fullscreen Android app.";
+  "Upstream LibreCorsa releases for Windows, macOS, Linux and Android. Spec Builds Racing is available in the browser.";
 
 const SHARE_IMAGE = {
   url: "/opengraph-image.jpg",
   width: 1200,
   height: 630,
-  alt: "A LibreCorsa open-wheeler on the start-finish straight of the Rwanda International Circuit",
+  alt: "Kuwait Motor Town in Spec Builds Racing",
 };
 
 export const metadata: Metadata = {
@@ -37,10 +38,10 @@ export const metadata: Metadata = {
 export default function DownloadPage() {
   return (
     <SitePage>
-      <SiteIntro title="Download LibreCorsa">
+      <SiteIntro title="Upstream LibreCorsa downloads">
         <p className={LEAD}>
-          The desktop app plays offline and takes mods. The Android app runs the game full screen. Or skip both and play in
-          your browser.
+          These releases belong to <a href="https://librecorsa.org" className={TEXT_LINK}>LibreCorsa</a>, the original simulator by Alp Yalay.
+          You can <a href={withBasePath("/play")} className={TEXT_LINK}>play Spec Builds Racing in your browser</a>.
         </p>
       </SiteIntro>
 

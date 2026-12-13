@@ -36,7 +36,7 @@ const BRAKE_SHARE = C.chassis.totalMassKg / (C.chassis.totalMassKg + rotatingKg)
  * `scripts/ai/measure-ggv.ts` measures on warm slicks. It holds 0.99–1.01 g from 54 to 306 km/h, flat: the little
  * downforce it has (CL·A 0.16 m²) buys it next to nothing. The plan corners on μ 0.92 (0.92 g) and brakes on μ 1.0 or
  * the brakes' force, ≈ 91 % of the measured 1.10 g at 54 km/h (1.32 at 306), so it never brakes later than the car can
- * stop. Its aero at ρ 1.07, Rwanda's air, as the other cars' plans are: downforce 0.086 v², two thirds of it on the
+ * stop. Its aero at ρ 1.07, thin air at altitude, as the other cars' plans are: downforce 0.086 v², two thirds of it on the
  * rear axle (the wing well behind it, the spoiler half a metre ahead of the front), drag 0.365 v² (CD·A 0.683 m²);
  * brake force and power at the wheels from the car's data.
  */

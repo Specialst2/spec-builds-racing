@@ -5,7 +5,7 @@
  *   npx tsx scripts/verify/verify-mtr-496r.ts
  *
  * At rest, the aero map against speed, straight line, braking and cornering on flat ground, the driver aids through the
- * simulator adapter, the ported body (when this copy has it), then autopilot laps of Rwanda against the GT3's. The
+ * simulator adapter, the ported body (when this copy has it), then autopilot laps of Kuwait against the GT3's. The
  * ranges are what the mod's data gives in Assetto Corsa terms (its wing tables, its gearing, the GT3's grip below it),
  * not tuned to these numbers.
  */
@@ -377,10 +377,10 @@ console.log('\n== Ported body');
   }
 }
 
-console.log('\n== Autopilot round Rwanda against the GT3');
+console.log('\n== Autopilot round Kuwait against the GT3');
 {
   const track = getActiveTrackData();
-  const root = loadGlbGeometry('public/tracks/rwanda_official/rwanda_official.glb');
+  const root = loadGlbGeometry('public/tracks/kuwait_motor_town/kuwait_motor_town.glb');
   const lap = (sim: F12026CarSim) => {
     sim.resetToStartGrid(true);
     sim.aiAutopilot = true;

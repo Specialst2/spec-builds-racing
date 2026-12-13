@@ -41,7 +41,7 @@ const start: RaceStartInfo = {
   laps: 2,
   collisions: "ghost_lap1",
   carClass: "any",
-  trackId: "rwanda_official_short",
+  trackId: "kuwait_motor_town",
   grid: ["host", "me", "other"],
 };
 const roster = [

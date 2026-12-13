@@ -281,7 +281,7 @@ func manifest(args []string) error {
 			}
 		}
 		if target == nil {
-			return fmt.Errorf("%s is not a release archive for %s (LibreCorsa-%s-<platform>.zip/.tar.gz)", name, *version, *version)
+			return fmt.Errorf("%s is not a release archive for %s (SpecBuildsRacing-%s-<platform>.zip/.tar.gz)", name, *version, *version)
 		}
 		f, err := os.Open(file)
 		if err != nil {

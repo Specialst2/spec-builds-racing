@@ -48,7 +48,7 @@ export const DEFAULT_SURFACE_TABLE: Readonly<SurfaceTable> = {
   // contact patch, but a 0.15-0.25 m patch barely smooths a 0.65 m wave (and at speed it comes far above the wheel-hop
   // frequency, so the tyre spring takes all of it): 4 mm still lifts an F1 wheel off for 13-20 % of its kerb time on
   // Sepang and Suzuka (12-18 % for the GT3), against 6-14 % at 2 mm and 5-13 % with no ripple at all. A circuit whose
-  // kerbs are modelled block by block gives them as `bumpRise` blocks instead (RISE Motordrome: 16 mm every 0.8 m)
+  // kerbs are modelled block by block gives them as `bumpRise` blocks instead (e.g. 16 mm every 0.8 m)
   kerb: { friction: 0.96, wetFriction: 0.72, rollingResistance: 0.002, bumpHeightM: 0.002, bumpLengthM: 0.65, bumpRise: 0, vibration: 1, validTrack: true, maxRiseM: Infinity },
   sausage: { friction: 0.85, wetFriction: 0.7, rollingResistance: 0.01, bumpHeightM: 0, bumpLengthM: 0, bumpRise: 0, vibration: 1, validTrack: false, maxRiseM: Infinity },
   // Painted asphalt run-off
@@ -98,7 +98,7 @@ export function resolveSurfaceTable(overrides?: SurfaceTableOverrides | null): S
 
 /**
  * Kerb cross-section: height above the road (m) vs distance outward from the asphalt edge (m). One profile for every
- * circuit: RISE Motordrome's kerbs (scripts/tracks/rwanda-official/bl_track.py), the scan kerbs (scripts/tracks/build_track.py
+ * circuit: the scan kerbs (scripts/tracks/build_track.py
  * KERB_PROFILE_*) and the sample-based contact (track-occupancy.ts). Keep the three in step.
  */
 export const KERB_PROFILE_L = [-0.3, 0.05, 0.45, 0.95, 1.35] as const;

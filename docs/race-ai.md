@@ -78,7 +78,7 @@ npx tsx scripts/verify/verify-ai-plan-defence.ts
 npx tsx scripts/verify/verify-ai-plan-aids.ts
 
 # Full headless race benchmark with results summary
-npm run race:headless -- --track rwanda_official_short --car f12026-car --laps 3 --cars 8 --grid qualifying --damage full
+npm run race:headless -- --track kuwait_motor_town --car f12026-car --laps 3 --cars 8 --grid qualifying --damage full
 
 # Full-distance career drive-plan A/B audit (plan vs. own driver)
 npx tsx scripts/ai/career-plan-audit.ts --combos combos.json --levels medium,high --races 8 --jobs 9 --out audit.jsonl

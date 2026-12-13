@@ -97,7 +97,7 @@ const check = (name: string, ok: boolean, detail = "") => {
 
 // ---- 2. AI-lite physics isolation, stability, and pace parity on graded GLB colliders
 {
-  const trackId = "rwanda_official_short";
+  const trackId = "kuwait_motor_town";
   const dataPath = `public/tracks/${trackId}/track_data.json`;
   if (existsSync(dataPath)) {
     setActiveTrack(trackId, JSON.parse(readFileSync(dataPath, "utf8")) as RawTrackJson);
@@ -127,7 +127,7 @@ const check = (name: string, ok: boolean, detail = "") => {
       if (spd > maxSpeedPeer) maxSpeedPeer = spd;
     }
     const deltaS = Math.abs(player.sMeters - peer.sMeters);
-    check("AI-lite peer stays cleanly on track over 10 s on Rwanda grades", offTrack === 0 && maxSpeedPeer > 200, `offTrack=${offTrack}, vMax=${maxSpeedPeer.toFixed(1)} km/h`);
+    check("AI-lite peer stays cleanly on track over 10 s on Kuwait grades", offTrack === 0 && maxSpeedPeer > 200, `offTrack=${offTrack}, vMax=${maxSpeedPeer.toFixed(1)} km/h`);
     check("AI-lite peer matches full-physics pace parity within 12 m over 10 s", deltaS < 12.0, `player=${player.sMeters.toFixed(1)} m, peer=${peer.sMeters.toFixed(1)} m, Δs=${deltaS.toFixed(2)} m`);
   } else {
     console.log(`SKIP  AI-lite physics parity (${dataPath} missing)`);

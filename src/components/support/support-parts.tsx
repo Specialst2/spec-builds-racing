@@ -8,53 +8,8 @@ import { SiteSection } from "@/components/home/SitePage";
 import { withBasePath } from "@/lib/base-path";
 import type { SupportLink } from "@/lib/modder-support";
 import { getOrCreateDriverKey } from "@/lib/net/driver-key";
-import { SUPPORT_MONTHLY_URL, SUPPORT_URL } from "@/lib/site";
 import { fetchSupporterCode, fetchSupportProgress, type SupporterCode, type SupportProgress } from "@/lib/support-goal";
 import { useStoreBuild } from "@/lib/use-store-build";
-
-/**
- * My own one-off tip link (Buy Me a Coffee), beside monthly support. Never in the Android app, which leaves payment
- * links out for Google Play's rules (store-mode.ts), as the modders' buttons do.
- */
-export function DonateButton({
-  size = "lg",
-  block,
-  variant = "primary",
-  className,
-}: {
-  size?: ButtonSize;
-  block?: boolean;
-  variant?: ButtonVariant;
-  className?: string;
-}) {
-  const store = useStoreBuild();
-  if (store) return null;
-  return (
-    <Button
-      href={SUPPORT_URL}
-      target="_blank"
-      rel="noopener"
-      variant={variant}
-      size={size}
-      block={block}
-      icon={<Icon name="support" />}
-      className={className}
-    >
-      Donate
-    </Button>
-  );
-}
-
-/** Monthly support through the membership levels: the page's main action, beside the one-off donation. Not in the Android app */
-export function MonthlyButton({ size = "lg", className }: { size?: ButtonSize; className?: string }) {
-  const store = useStoreBuild();
-  if (store) return null;
-  return (
-    <Button href={SUPPORT_MONTHLY_URL} target="_blank" rel="noopener" variant="primary" size={size} icon={<Icon name="support" />} className={className}>
-      Support monthly
-    </Button>
-  );
-}
 
 /** The month's total, read once per page: the badge section shows only once the supporter side answers */
 let progressRead: Promise<SupportProgress | null> | null = null;

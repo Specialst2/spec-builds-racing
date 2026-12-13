@@ -15,7 +15,7 @@ import { REPO_URL, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/l
  * `/l/font?kit=…&skey=…` file URLs, so a build depended on what Google happened to return that day.
  */
 // Racing Line type (docs/DESIGN.md §3): Geist for UI text, Geist Mono for labels and data,
-// Chakra Petch (bold italic) for display. The wordmark is drawn as outlines (LibreCorsaLogo), so no Orbitron loads.
+// Chakra Petch (bold italic) for display.
 // Variable fonts: one file serves every weight
 const geist = localFont({
   src: "./fonts/geist-variable.woff2",
@@ -104,8 +104,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-// schema.org description for search results: the site (its name in results), the game and who makes them, linked by
-// id. Naming this site and my accounts here is what tells search engines which LibreCorsa site is the game's own
+// Attribute this fork to its own publisher in search results.
 const AUTHOR = {
   "@type": "Organization",
   "@id": `${SITE_URL}/#author`,

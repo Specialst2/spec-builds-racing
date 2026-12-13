@@ -9,7 +9,7 @@ const SHARE_IMAGE = {
   url: "/opengraph-image.jpg",
   width: 1200,
   height: 630,
-  alt: "A LibreCorsa open-wheeler on the start-finish straight of the Rwanda International Circuit",
+  alt: "Kuwait Motor Town in Spec Builds Racing",
 };
 
 export const metadata: Metadata = {

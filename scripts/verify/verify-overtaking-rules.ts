@@ -19,7 +19,8 @@ import {
 import { FlatGroundQuery } from '../../src/lib/sim/f12026-car/TrackColliderQuery';
 import { VehiclePhysics, type VehicleInputs } from '../../src/lib/sim/f12026-car/VehiclePhysics';
 import { CARS, carOvertakingRules } from '../../src/lib/cars/car-registry';
-import { getActiveTrackData, RWANDA_DRS_ZONES } from '../../src/lib/track-data';
+import { readFileSync } from 'node:fs';
+import { getActiveTrackData, TRACK_DRS_ZONES, setActiveTrack } from '../../src/lib/track-data';
 import { inLapWindow, STRAIGHT_KINK_MIN_RADIUS_M, STRAIGHT_MAX_CURVATURE, STRAIGHT_MIN_M, straightModeWindows } from '../../src/lib/sim/straight-mode-zones';
 import { F12026CarSim } from '../../src/lib/sim/f12026-car/F12026CarSim';
 import { F1Physics2026 } from '../../src/lib/f1-physics-2026';
@@ -204,6 +205,8 @@ check('Both drop the rear downforce', gatedYes.clRear < shut.clRear && straight.
 // ---------------------------------------------------------------------------
 console.log('\n== The circuit\'s straights (2026 Straight Mode)');
 {
+  // Chang has three declared DRS zones in addition to the derived 2026 straights.
+  setActiveTrack('sb_chang', JSON.parse(readFileSync('public/tracks/sb_chang/track_data.json', 'utf8')));
   const track = getActiveTrackData();
   const lap = track.totalLengthM;
   const windows = straightModeWindows(track);
@@ -218,9 +221,9 @@ console.log('\n== The circuit\'s straights (2026 Straight Mode)');
   );
   check(
     'The straights the circuit\'s own zones are on are among them',
-    RWANDA_DRS_ZONES.length > 0 &&
-      RWANDA_DRS_ZONES.every((z) => windows.some((w) => inLapWindow((z.start + ((z.end - z.start + 1) % 1) / 2) % 1, w.start, w.end))),
-    RWANDA_DRS_ZONES.map((z) => `${Math.round(z.start * lap)}-${Math.round(z.end * lap)}`).join(', ')
+    TRACK_DRS_ZONES.length > 0 &&
+      TRACK_DRS_ZONES.every((z) => windows.some((w) => inLapWindow((z.start + ((z.end - z.start + 1) % 1) / 2) % 1, w.start, w.end))),
+    TRACK_DRS_ZONES.map((z) => `${Math.round(z.start * lap)}-${Math.round(z.end * lap)}`).join(', ')
   );
   check('Found once for a circuit', straightModeWindows(track) === windows);
 }

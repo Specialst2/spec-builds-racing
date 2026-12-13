@@ -132,10 +132,7 @@ export interface HomeData {
   coverage: HomeCoverage[];
   /** How many articles and videos the press page lists in all */
   coverageCount: number;
-  /** Where to write to me, e.g. with a mod */
-  contactEmail: string;
   repoUrl: string;
-  supportUrl: string;
   /** Who made the circuits and cars, those who take donations first (modders.ts) */
   modders: import("@/lib/modders").ModderWork[];
   /** Each car's short name and class colour, for the rows of the online board of every car (the Lap times section) */

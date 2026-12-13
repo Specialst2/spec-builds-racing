@@ -38,7 +38,7 @@ const BRAKE_SHARE = C.chassis.totalMassKg / (C.chassis.totalMassKg + rotatingKg)
  * brakes at 1.27–1.74 g, never at the tyres' limit: the 3500 Nm of brake torque sets the stop (1.43 g once the spinning
  * wheels and the engine through third take their share, plus the drag), and at 54 km/h, in first, the engine's inertia
  * through the 15:1 gearing (≈ 375 kg at the road) and its overrun hold it to 1.27 g. The plan corners on μ 1.3 n^−0.2 and
- * brakes on 1.25 or the brakes' force, so it never brakes later than the car can stop. Its aero at ρ 1.07, Rwanda's air,
+ * brakes on 1.25 or the brakes' force, so it never brakes later than the car can stop. Its aero at ρ 1.07, thin air at altitude,
  * as the GT3's and the 496R's plans are: downforce ≈ 1.95 v² (CL·A 3.65–3.70 m² from 100 to 250 km/h), drag 0.54 v²
  * (CD·A 1.0 m²), 56 % of the downforce on the rear axle; power at the wheels from the car's data.
  */
@@ -88,7 +88,7 @@ export const NISSAN_R33_SIM_PROFILE: CarSimProfile = {
   // The autopilot brakes on 85 % of this and corners on 1.1 × that. This car corners harder than it brakes at speed (the
   // brake torque, not the tyres, sets its stop; the downforce keeps adding grip), so the envelope is held under both:
   // 0.85 × it is ≈ 88–92 % of the measured 1.62 / 1.68 / 1.74 g on the brakes at 198 / 234 / 270 km/h (a little more in
-  // Rwanda's thinner air, where the drag helps less), and 1.1 × 0.85 × it 1.36 g at 54 km/h (1.37 measured), falling to
+  // thinner air at altitude, where the drag helps less), and 1.1 × 0.85 × it 1.36 g at 54 km/h (1.37 measured), falling to
   // ≈ 75 % of the measured cornering by 270 km/h
   braking: { lowG: 1.43, aeroG: 0.45, refMs: 75 },
   // As the GT3's [est]; scripts/verify/verify-nissan-r33-jgtc.ts checks the autopilot's laps

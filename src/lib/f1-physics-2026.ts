@@ -50,7 +50,7 @@ import {
   evaluateSampleLateralHeightM,
   getActiveSurfaceTable,
   getActiveTrackData,
-  RWANDA_DRS_ZONES,
+  TRACK_DRS_ZONES,
 } from './track-data';
 import { Lut } from './sim/lut';
 import { type OvertakingRaceControl, type OvertakingRules, OvertakeGrant } from './sim/overtaking-rules';
@@ -1395,7 +1395,7 @@ export class F1Physics2026 {
       this.timeAccumulator = 0;
     }
 
-    this.overtake.observe(progressBefore, this.sMeters / this.track.totalLengthM, RWANDA_DRS_ZONES, this.raceControl);
+    this.overtake.observe(progressBefore, this.sMeters / this.track.totalLengthM, TRACK_DRS_ZONES, this.raceControl);
     this.syncWorldTransform();
     this.recoverStuckAi(dtSeconds);
     const currentSample = this.track.getSampleAtDistance(this.sMeters);

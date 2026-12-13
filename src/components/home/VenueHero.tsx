@@ -19,8 +19,8 @@ export const VENUE_HERO_SIZES = "(min-width: 64rem) 90vw, 100vw";
 
 const FALLBACK_HERO: ResolvedHero = {
   key: "__fallback__",
-  src: withBasePath("/home/hero-1600.webp"),
-  srcSet: [960, 1600, 2560].map((w) => `${withBasePath(`/home/hero-${w}.webp`)} ${w}w`).join(", "),
+  src: withBasePath("/tracks/kuwait_motor_town/hero-1600.webp"),
+  srcSet: [960, 1600].map((w) => `${withBasePath(`/tracks/kuwait_motor_town/hero-${w}.webp`)} ${w}w`).join(", "),
   focalClass: "object-[62%_50%]",
 };
 

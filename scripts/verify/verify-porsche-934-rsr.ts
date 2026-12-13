@@ -8,7 +8,7 @@
  * The config, the engine and its turbo (the boost law at full and part throttle, the spool-up and the run-down), at
  * rest, the suspension geometry, the aero against speed, the launch and straight line, braking (which axle locks first
  * on the data's bias, the pads' fade cold and hot), cornering on both tyre sets, the driver aids, the gear changes, the
- * ported body and its liveries (when this copy has them), then autopilot laps of Rwanda against the GT3's. The ranges
+ * ported body and its liveries (when this copy has them), then autopilot laps of Kuwait against the GT3's. The ranges
  * are what the mod's data gives in Assetto Corsa terms (its tables, gearing, turbo, brake torque and tyre data), not
  * tuned to these numbers.
  */
@@ -398,12 +398,12 @@ console.log('\n== Ported body and liveries');
   }
 }
 
-console.log('\n== Autopilot round Rwanda against the GT3');
+console.log('\n== Autopilot round Kuwait against the GT3');
 {
   const track = getActiveTrackData();
-  const glb = 'public/tracks/rwanda_official/rwanda_official.glb';
+  const glb = 'public/tracks/kuwait_motor_town/kuwait_motor_town.glb';
   if (!hasFile(glb)) {
-    noteSkip('934 Rwanda laps', glb);
+    noteSkip('934 Kuwait laps', glb);
   } else {
     const root = loadGlbGeometry(glb);
     const lap = (sim: F12026CarSim, laps = 2) => {
@@ -441,7 +441,7 @@ console.log('\n== Autopilot round Rwanda against the GT3');
     const m = lap(createPorsche934RsrSim(track, root), 3);
     // It slides on the way into the corners: off the throttle in second at 140–170 km/h, 60 % of the weight at the back
     // and the engine's overrun on the rears step the tail out (up to ≈ 14°), and it catches it on the road
-    check('flying laps complete in 135–150 s, CG within 0.5 m of the edge and its kerb room', m.done && m.lapS > 135 && m.lapS < 150 && Math.max(m.beyond[1], m.beyond[2]) <= 0.5 && m.beyond[0] <= 1 && m.maxSlip < 16,
+    check('flying laps complete in 142–157 s, CG within 0.5 m of the edge and its kerb room', m.done && m.lapS > 142 && m.lapS < 157 && Math.max(m.beyond[1], m.beyond[2]) <= 0.5 && m.beyond[0] <= 1 && m.maxSlip < 16,
       `best ${fmt(m.lapS, 2)} s, top ${fmt(m.top, 0)} km/h, CG ${fmt(Math.max(0, m.beyond[1], m.beyond[2]), 2)} m past the edge and its kerb room (opening lap on cold tyres ${fmt(Math.max(0, m.beyond[0]), 2)}), max body slip ${fmt(m.maxSlip, 1)}°`);
     // Out of the pit lane's 20 °C the slicks and the discs reach the windows the data's grip curves are made for: the
     // slicks full from 80 °C (83 % below 58), the pads from 450 °C (79 % at 250)

@@ -15,7 +15,7 @@ import { PAGES } from "../pages.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = resolve(SITE, "..");
-const REPO_URL = "https://github.com/librecorsa/librecorsa";
+const REPO_URL = "https://github.com/Specialst2/spec-builds-racing";
 
 const CONTENT = join(SITE, "src/content/docs");
 const PUBLIC_FILES = join(SITE, "public/files");
@@ -135,10 +135,9 @@ function splitTitle(text, source) {
 }
 
 const SITE_ASSETS = [
-  ["public/branding/librecorsa-logo.svg", join(BRAND, "librecorsa-logo.svg")],
-  ["public/branding/librecorsa-logo-on-light.svg", join(BRAND, "librecorsa-logo-on-light.svg")],
-  ["public/branding/librecorsa-mark.svg", join(SITE, "public/favicon.svg")],
-  ["public/branding/apple-touch-icon.png", join(SITE, "public/apple-touch-icon.png")],
+  ["public/spec-builds/mark.svg", join(BRAND, "mark.svg")],
+  ["public/spec-builds/mark.svg", join(SITE, "public/favicon.svg")],
+  ["public/spec-builds/apple-touch-icon.png", join(SITE, "public/apple-touch-icon.png")],
   ["src/app/opengraph-image.jpg", join(SITE, "public/opengraph-image.jpg")],
 ];
 

@@ -71,19 +71,19 @@ export interface CareerSeries {
 
 const AMERICAS_SHORT = ["vir_patriot", "watkins_glen_short", "riverside_short", "speedvegas", "vir_south", "bridgehampton", "vir_north"];
 const EUROPE_SHORT = ["sachsenring_short", "spielberg_south", "oschersleben", "norisring", "grobnik", "sachsenring"];
-const ASIA_SHORT = ["rwanda_official_short", "okayama_piper", "barbagallo", "okayama", "chang"];
+const ASIA_SHORT = ["sb_barbagallo", "okayama_piper", "barbagallo", "okayama", "chang"];
 /**
  * The Coupé Cup's calendars: the circuits where a whole grid of Sciroccos races without spins and wall hits piling up.
  * Headless races (`scripts/ai/race-ab.ts`: 7 AI cars and a stand-in, 3 laps, the drive plans the hosted circuits give
  * the car), 8 a circuit at the Medium level's skill (62), then 8 on other seeds at High's (70): on the circuits kept,
  * 0-1 spins and 0-2 wall hits in each 8 (most of them raced on the Scirocco's own driver). Left out with 3-17 spins or
  * 3-39 wall hits in 8: the club circuits Riverside short, Bridgehampton, Watkins Glen short, Spielberg South,
- * Oschersleben, Grobnik, RISE short, Okayama, Okayama Piper, and Norisring and Chang at High, Monaco (9 wall hits),
+ * Oschersleben, Grobnik, Okayama, Okayama Piper, and Norisring and Chang at High, Monaco (9 wall hits),
  * VIR Patriot (34 cars off the track)
  */
 const COUPE_AMERICAS = ["willow_springs", "vir_south", "speedvegas", "riverside", "vir_north", "vir_patriot_reverse"];
 const COUPE_EUROPE = ["sachsenring_short", "spielberg", "sachsenring", "istanbul_park"];
-const COUPE_ASIA = ["barbagallo", "rwanda_official", "qiddiya"];
+const COUPE_ASIA = ["barbagallo", "kuwait_motor_town", "qiddiya"];
 
 export const CAREER_SERIES: readonly CareerSeries[] = [
   // ---- Road: club racing in a road car, by region, a one-make series each: the Liana's, and the Golf-based Scirocco's
@@ -128,7 +128,7 @@ export const CAREER_SERIES: readonly CareerSeries[] = [
         ? ["vir_north", "watkins_glen_short", "riverside", "bridgehampton", "speedvegas", "vir_patriot_reverse", "vir_south"]
         : region === "europe"
           ? ["sachsenring", "spielberg_south", "oschersleben", "norisring", "grobnik", "sachsenring_short"]
-          : ["okayama", "barbagallo", "rwanda_official_short", "chang", "okayama_piper"],
+          : ["okayama", "barbagallo", "sb_barbagallo", "chang", "okayama_piper"],
     raceKm: 60,
     grid: 8,
     skill: 80,
@@ -155,7 +155,7 @@ export const CAREER_SERIES: readonly CareerSeries[] = [
     discipline: "road",
     tier: 2,
     cars: ["mtr-496r"],
-    calendar: ["vir", "oschersleben", "spielberg_south", "okayama", "rwanda_official_short", "watkins_glen_short", "grobnik"],
+    calendar: ["vir", "oschersleben", "spielberg_south", "okayama", "sb_barbagallo", "watkins_glen_short", "grobnik"],
     raceKm: 80,
     grid: 10,
     skill: 80,
@@ -175,7 +175,7 @@ export const CAREER_SERIES: readonly CareerSeries[] = [
         ? ["vir", "watkins_glen", "riverside", "vir_grand_east", "bridgehampton", "vir_grand_west"]
         : region === "europe"
           ? ["spielberg", "sachsenring", "istanbul_park", "norisring", "grobnik", "le_mans_82", "oschersleben"]
-          : ["chang", "okayama", "rwanda_official", "barbagallo", "qiddiya"],
+          : ["chang", "okayama", "kuwait_motor_town", "barbagallo", "qiddiya"],
     raceKm: 120,
     grid: 10,
     // Above the ladder's step of 4: at 82 the leader planned on 0.95-0.97 of the grip the AMG drives cleanly, 2-4 % off
@@ -192,7 +192,7 @@ export const CAREER_SERIES: readonly CareerSeries[] = [
     discipline: "road",
     tier: 4,
     cars: ["lc-lmdh"],
-    calendar: ["le_mans_82", "spielberg", "watkins_glen", "chang", "istanbul_park", "vir_grand_west", "rwanda_official", "qiddiya"],
+    calendar: ["le_mans_82", "spielberg", "watkins_glen", "chang", "istanbul_park", "vir_grand_west", "kuwait_motor_town", "qiddiya"],
     raceKm: 240,
     grid: 10,
     // Not below the GT3 series it follows (88). 90 against 86 over 69 headless races (Spielberg, Chang, Istanbul): fewer
@@ -209,7 +209,7 @@ export const CAREER_SERIES: readonly CareerSeries[] = [
     discipline: "road",
     tier: 5,
     cars: ["lc26"],
-    calendar: ["rwanda_official", "spielberg", "istanbul_park", "monaco", "chang", "qiddiya", "watkins_glen", "sachsenring", "vir_grand_east", "okayama"],
+    calendar: ["kuwait_motor_town", "spielberg", "istanbul_park", "monaco", "chang", "qiddiya", "watkins_glen", "sachsenring", "vir_grand_east", "okayama"],
     raceKm: 305,
     grid: 12,
     skill: 90,

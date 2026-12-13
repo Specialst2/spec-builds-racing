@@ -205,7 +205,7 @@ const M = LC26_ERS.modes;
  * buy where the car is for the control unit to deploy it, and under which it harvests flat out (superclipping) once
  * the cut is done. A team's own and not public [est: shaped on the 2026 cars' speed traces, full power off the
  * corners and the speed flattening and falling flat out at the end of the long straights; tuned: over laps of Qiddiya,
- * Spielberg, Monaco, Rwanda and the Sachsenring, quicker than without any management, the charge cycling and never
+ * Spielberg, Monaco and the Sachsenring, quicker than without any management, the charge cycling and never
  * empty under power, a few seconds' superclipping a lap as the FIA aimed for from Miami]. `socFloor` is not read under
  * the 2026 rules
  */

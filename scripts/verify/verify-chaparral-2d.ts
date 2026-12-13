@@ -7,7 +7,7 @@
  *
  * Per car: the config, the engine, at rest, the suspension geometry, the aero against speed, the converter's launch,
  * straight line, braking and cornering on flat ground, the driver aids, the gear changes, the livery parts of the
- * ported body (when this copy has it), then autopilot laps of Rwanda against the GT3's. The ranges are what the mod's
+ * ported body (when this copy has it), then autopilot laps of Kuwait against the GT3's. The ranges are what the mod's
  * data gives in Assetto Corsa terms (its tables, gearing, brake torque and tyre data), not tuned to these numbers.
  */
 import * as THREE from 'three';
@@ -83,7 +83,7 @@ interface CarCase {
   /** Peak lateral g at 100 and 200 km/h */
   lat100: [number, number];
   lat200: [number, number];
-  /** Rwanda autopilot lap (s), and how far past the edge its CG may run on the flying lap (m) */
+  /** Kuwait autopilot lap (s), and how far past the edge its CG may run on the flying lap (m) */
   lap: [number, number];
   edgeM: number;
   skins: readonly { id: string; variant?: string }[];
@@ -428,12 +428,12 @@ for (const K of CARS) {
     }
   }
 
-  console.log('\n== Autopilot round Rwanda against the GT3');
+  console.log('\n== Autopilot round Kuwait against the GT3');
   {
     const track = getActiveTrackData();
-    const glb = 'public/tracks/rwanda_official/rwanda_official.glb';
+    const glb = 'public/tracks/kuwait_motor_town/kuwait_motor_town.glb';
     if (!hasFile(glb)) {
-      noteSkip(`${label} Rwanda laps`, glb);
+      noteSkip(`${label} Kuwait laps`, glb);
     } else {
       const root = loadGlbGeometry(glb);
       const lap = (sim: F12026CarSim) => {

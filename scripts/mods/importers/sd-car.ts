@@ -581,7 +581,7 @@ ${PACKAGE_USAGE}
   },
 };
 
-/** The bundled circuit (RISE Motordrome's short lap) for the autopilot's lap */
+/** The bundled circuit (Kuwait Motor Town) for the autopilot's lap */
 function bundledCircuit(): { track: ReturnType<typeof getActiveTrackData>; root: ReturnType<typeof loadGlbGeometry> } | undefined {
   const track = getActiveTrackData(1200);
   const file = track.meshUrl && join(REPO_ROOT, "public", track.meshUrl.replace(/^\//, ""));

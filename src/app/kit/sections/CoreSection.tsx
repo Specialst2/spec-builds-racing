@@ -696,7 +696,7 @@ function FeedbackGroup({ onToast }: { onToast: (message: string, tone: ToastTone
             <Meter label="Brake" value={0.4} tone="bad" />
             <Meter label="ERS" value={0.66} tone="info" />
             <Meter label="Fuel" value={0.12} tone="warn" detail="4.1 L" />
-            <Meter stacked label="RISE Motordrome, Short layout" value={0.62} tone="info" detail="12.3 h, 45 sessions" />
+            <Meter stacked label="Kuwait Motor Town, Grand Prix circuit" value={0.62} tone="info" detail="12.3 h, 45 sessions" />
             <Disclosure moreLabel="More telemetry" lessLabel="Less telemetry" count={2} forceCursor>
               <Meter label="Clutch" value={0} tone="neutral" />
               <Meter label="Battery" value={0.8} tone="best" />

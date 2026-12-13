@@ -7,7 +7,7 @@
  * What the regulations fix (dimensions, the power curve, the gearbox's rules), the car at rest and at its top speed on
  * the engine's 500 Hz tick, the aero against speed, straight line and braking, the regulated power at the driveshafts,
  * the hybrid's energy bookkeeping, the gearbox and its limiter, cornering, the driver aids, the telemetry the sound
- * plays from, the registry's entry, autopilot laps of RISE Motordrome and the body's GLB against the chassis.
+ * plays from, the registry's entry, autopilot laps of Kuwait Motor Town and the body's GLB against the chassis.
  * The ranges are what the car's own data should give (power against drag and mass, grip against load) and the class's
  * published speed-trap figures, not lap times of a real car: none of the circuits with a published benchmark lap is in
  * the track registry.
@@ -873,10 +873,10 @@ console.log('\n== Registry: listed, on its own body and sound');
     `limiter ${LC_LMDH_SOUND.limiterRpm} rpm`);
 }
 
-console.log('\n== Autopilot round RISE Motordrome against the other prototype');
+console.log('\n== Autopilot round Kuwait Motor Town against the other prototype');
 {
   const track = getActiveTrackData();
-  const root = loadGlbGeometry('public/tracks/rwanda_official/rwanda_official.glb');
+  const root = loadGlbGeometry('public/tracks/kuwait_motor_town/kuwait_motor_town.glb');
   const lap = (sim: F12026CarSim) => {
     sim.resetToStartGrid(true);
     sim.aiAutopilot = true;

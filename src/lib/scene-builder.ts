@@ -56,8 +56,6 @@ export interface BuiltCircuitScene {
   trackRoot: Promise<THREE.Object3D>;
 }
 
-// RISE Motordrome: one glTF exported from the Blender build (public/tracks/rwanda_official/rwanda_official.glb), with
-// the scenery of its Assetto Corsa release added by scripts/tracks/rwanda-official/ac_merge.mjs (the same naming).
 // Node naming contract: Track_* (racing surfaces, barriers), Track_Collider_* (invisible physics proxies,
 // extras.collider = true), Terrain, Lake, Env_* (vegetation, canopies) and Prop_* (buildings, stands, gantry).
 // The other circuits (scripts/tracks/build_track.py) wrap a converted scan in `Track_Model` and append hidden
@@ -72,7 +70,6 @@ const DECAL_NODES: Record<string, number> = {
   Track_Runoff_Decals: -2,
   Track_Kerbs: -1,
   Track_Kerbs_Visual: -1,
-  // RISE Motordrome's kerb blocks lie 5 mm over the hump the cars drive on (scripts/tracks/rwanda-official/bl_kerbs.py)
   Track_Kerb_Blocks: -2,
   Track_Runoff_Paint: -1,
 };
@@ -80,7 +77,7 @@ const DECAL_NODES: Record<string, number> = {
  * Diffuse roughness (EON diffuse BRDF, three r187+) for the circuits' concrete by material name. Rough surfaces
  * back-scatter: with the low golden-hour sun behind the camera sunlit concrete reads brighter, and looking into the
  * sun a little darker, where Lambert shading looks the same from every side. Only materials named per surface
- * match (Rwanda's Pit_Apron_Concrete, Motegi's *CONCRETE*); the scanned circuits share one atlas material and keep
+ * match (Motegi's *CONCRETE*); the scanned circuits share one atlas material and keep
  * plain Lambert.
  *
  * The terrain grass stays Lambert on purpose: the rough lobe flattens the shading across slopes, so the ground's
@@ -614,11 +611,7 @@ function getRunoffAtlasUVRange(style: RunoffStyle): [number, number] {
     case "qatar_maroon":
     case "main_straight":
       return [0.008, 0.242];
-    case "visit_rwanda_blue":
-    case "rwandair_blue_yellow":
-      return [0.258, 0.492];
     case "hills_yellow_green":
-    case "bugesera_cyan":
     default:
       return [0.508, 0.742];
   }

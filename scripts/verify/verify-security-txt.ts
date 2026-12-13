@@ -1,11 +1,11 @@
 /**
  * /.well-known/security.txt (src/lib/security-txt.ts) against RFC 9116: the required fields once each, an Expires
- * under a year ahead that a deploy renews, https everywhere and the canonical address on librecorsa.org.
+ * under a year ahead that a deploy renews, https everywhere and the canonical address on the configured origin.
  *
  *   npx tsx scripts/verify/verify-security-txt.ts
  */
 import { SECURITY_TXT_VALID_DAYS, securityTxt } from '../../src/lib/security-txt';
-import { CONTACT_EMAIL, SECURITY_REPORT_URL, SITE_URL } from '../../src/lib/site';
+import { SECURITY_REPORT_URL, SITE_URL } from '../../src/lib/site';
 
 const failures: string[] = [];
 const check = (name: string, ok: boolean, detail = '') => {
@@ -26,8 +26,8 @@ const all = (name: string) => fields.filter(([k]) => k === name).map(([, v]) => 
 
 check('every line is "Field: value"', fields.every(([k, v]) => /^[A-Za-z-]+$/.test(k) && v.length > 0));
 check('ends with a newline', text.endsWith('\n'));
-check('the advisory form is a contact', all('Contact').includes(SECURITY_REPORT_URL));
-check('the contact address is a mailto contact', all('Contact').includes(`mailto:${CONTACT_EMAIL}`));
+check('the fork reporting guide is a contact', all('Contact').includes(SECURITY_REPORT_URL));
+check('reports go only to the fork', all('Contact').length === 1 && SECURITY_REPORT_URL.startsWith('https://github.com/Specialst2/spec-builds-racing/'));
 check('every web address is https', fields.every(([k, v]) => (k === 'Contact' && v.startsWith('mailto:')) || !/^[a-z]+:/.test(v) || v.startsWith('https://')));
 
 const expires = all('Expires');

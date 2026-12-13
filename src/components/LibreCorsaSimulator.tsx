@@ -20,11 +20,6 @@ import { TrackEnvironment } from "@/lib/sim/track-environment";
 import { installErrorLog } from "@/lib/diagnostics/error-log";
 import { collectReportFacts } from "@/lib/diagnostics/report-facts";
 import type { ReportFacts } from "@/lib/diagnostics/report-details";
-import { carMaker, circuitMaker } from "@/lib/modders";
-import { isStoreBuild } from "@/lib/store-mode";
-import { SPEC_BUILDS_RELEASE } from "@/lib/hosted-content";
-import { isRegular, markShown, markThanked, OWN_KEY, OWN_MAKER, promptFor, readPromptState, recordDriveDay, writePromptState, type PromptItem } from "@/lib/support-prompt";
-import { withBasePath } from "@/lib/base-path";
 import {
   getMultiplayerManager,
   isVehicleAllowed,
@@ -122,7 +117,7 @@ import { SeatPanel } from "@/components/hud/SeatPanel";
 import { TripleScreenPrompt } from "@/components/hud/TripleScreenPrompt";
 import { centreFrame, setUiFrame, UI_FRAME_ID, type UiFrame } from "@/lib/display/ui-frame";
 import { physicalVerticalFovDeg, screenRig, tripleFits } from "@/lib/display/screen-layout";
-import { accountActions, getAccountState, useAccountState } from "@/lib/account/account-store";
+import { accountActions, useAccountState } from "@/lib/account/account-store";
 
 const DEFAULT_ASSIST_PRESET: AssistPreset = DEFAULT_PLAYER_SETTINGS.assistPreset;
 /** A lap record's car: records are per vehicle model, named after its first car */
@@ -2356,72 +2351,21 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
     handleJoinRace();
   }, [handleBackToLobby, handleJoinRace]);
 
-  // The note after a drive (support-prompt.ts): how long this circuit and car were driven, and, back on the main
-  // menu after a real drive, who made them, for the makers who take donations
-  const [supportNote, setSupportNote] = useState<PromptItem[] | null>(null);
-  const driveTime = useRef<{ pair: string; ms: number; since: number | null }>({ pair: "", ms: 0, since: null });
-  const lastPhase = useRef(phase);
+  // Track time driven in each circuit and car for the driver statistics.
+  const driveTime = useRef<{ pair: string; since: number | null }>({ pair: "", since: null });
   useEffect(() => {
     const pair = `${trackId}|${carId}`;
     const d = driveTime.current;
     const now = performance.now();
     if (d.since !== null) {
       const sliceMs = now - d.since;
-      d.ms += sliceMs;
       // And to the driver's totals (driver-stats.ts), in the car and circuit it was driven in
       const [drivenTrack, drivenCar] = d.pair.split("|");
       recordDrivingTime(sliceMs / 1000, drivenCar || carId, drivenTrack || trackId);
     }
     d.since = phase === "driving" && !paused ? now : null;
-    if (d.pair !== pair) {
-      d.pair = pair;
-      d.ms = 0;
-    }
+    d.pair = pair;
   }, [phase, paused, trackId, carId]);
-  useEffect(() => {
-    const was = lastPhase.current;
-    lastPhase.current = phase;
-    if (phase === "driving") setSupportNote(null);
-    if (phase !== "title" || was !== "driving" || isStoreBuild()) return;
-    // A room or a race entry takes the title's place: a note written as shown there would never have been seen
-    if (roomLobby !== null || inScheduledRace) return;
-    const items: PromptItem[] = [];
-    const circuit = circuitMaker(trackId);
-    const track = getTrackInfo(trackId);
-    if (circuit?.support) items.push({ key: `circuit:${track.name}`, kind: "circuit", title: track.name, maker: circuit.name, role: circuit.role, support: circuit.support });
-    const car = carMaker(carId);
-    if (car.support) items.push({ key: `car:${carId}`, kind: "car", title: carById(carId).title, maker: car.name, role: car.role, support: car.support });
-    let store: Storage | null = null;
-    try {
-      store = window.localStorage;
-    } catch {
-      store = null;
-    }
-    const now = Date.now();
-    const read = readPromptState(store);
-    const state = recordDriveDay(read, driveTime.current.ms, now);
-    // My own line, under the modders', for regular players (support-prompt.ts): it opens the support page
-    const own: PromptItem | null = !SPEC_BUILDS_RELEASE && isRegular(state, getAccountState().account !== null)
-      ? { key: OWN_KEY, kind: "game", title: OWN_MAKER, maker: OWN_MAKER, role: "Game", support: { url: withBasePath("/support"), via: OWN_MAKER } }
-      : null;
-    const note = promptFor(items, driveTime.current.ms, state, now, own);
-    if (!note) {
-      if (state !== read) writePromptState(store, state);
-      return;
-    }
-    writePromptState(store, markShown(state, note, now));
-    setSupportNote(note);
-    // Read when the phase changes, with the circuit and car of that moment
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase]);
-  const closeSupportNote = useCallback(() => setSupportNote(null), []);
-  const supportThanked = useCallback((maker: string) => {
-    try {
-      writePromptState(window.localStorage, markThanked(readPromptState(window.localStorage), maker));
-    } catch {
-      // Storage blocked: the maker may be named again some week
-    }
-  }, []);
 
   /** The bug report's facts, read when it opens; from the pause menu with where the car is (`fromDrive`) */
   const reportFacts = (fromDrive: boolean): ReportFacts => {
@@ -2855,9 +2799,6 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({ trackI
         <TitleMenu
           {...menuProps}
           // The note after a drive: on the main menu only, never over a room or a race entry
-          supportNote={roomLobby === null && !inScheduledRace ? supportNote : null}
-          onCloseSupportNote={closeSupportNote}
-          onSupportThanked={supportThanked}
           onCycleCamera={cycleCamera}
           initialRoomCode={inviteRoom ?? ""}
           // The scheduled race's car rule: its lobby is not passed as a room's, but its car browser refuses the same cars

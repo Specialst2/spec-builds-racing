@@ -618,7 +618,7 @@ async function main(): Promise<void> {
       try {
         await db
           .prepare(
-            "INSERT INTO driver_awards (name_key, badge_type, event_id, physics, note, awarded_at, awarded_by, driver_name, track_id, vehicle, lap_time_ms) VALUES ('impostor', 'weekly_gold', '2026-W46', 'v1', '', 999999, 'auto', 'Impostor', 'rwanda_official', 'lc26', 60000)",
+            "INSERT INTO driver_awards (name_key, badge_type, event_id, physics, note, awarded_at, awarded_by, driver_name, track_id, vehicle, lap_time_ms) VALUES ('impostor', 'weekly_gold', '2026-W46', 'v1', '', 999999, 'auto', 'Impostor', 'kuwait_motor_town', 'lc26', 60000)",
           )
           .run();
       } catch {
@@ -632,11 +632,11 @@ async function main(): Promise<void> {
     {
       const raceDb = fakeD1(FULL);
       const raceEvent = "2026-W45";
-      const racePhys = lapPhysicsVersion("lc26", "rwanda_official");
-      const cheatId = await addLap(raceDb, { name: "Cheater", track: "rwanda_official", vehicle: "lc26", physics: racePhys, ms: 61_000, event: raceEvent, created: 1 });
-      await addLap(raceDb, { name: "Alice", track: "rwanda_official", vehicle: "lc26", physics: racePhys, ms: 70_000, event: raceEvent, created: 2 });
-      await addLap(raceDb, { name: "Bob", track: "rwanda_official", vehicle: "lc26", physics: racePhys, ms: 71_000, event: raceEvent, created: 3 });
-      await addLap(raceDb, { name: "Carol", track: "rwanda_official", vehicle: "lc26", physics: racePhys, ms: 72_000, event: raceEvent, created: 4 });
+      const racePhys = lapPhysicsVersion("lc26", "kuwait_motor_town");
+      const cheatId = await addLap(raceDb, { name: "Cheater", track: "kuwait_motor_town", vehicle: "lc26", physics: racePhys, ms: 61_000, event: raceEvent, created: 1 });
+      await addLap(raceDb, { name: "Alice", track: "kuwait_motor_town", vehicle: "lc26", physics: racePhys, ms: 70_000, event: raceEvent, created: 2 });
+      await addLap(raceDb, { name: "Bob", track: "kuwait_motor_town", vehicle: "lc26", physics: racePhys, ms: 71_000, event: raceEvent, created: 3 });
+      await addLap(raceDb, { name: "Carol", track: "kuwait_motor_town", vehicle: "lc26", physics: racePhys, ms: 72_000, event: raceEvent, created: 4 });
       let releaseReader!: () => void;
       let readerPaused!: () => void;
       const paused = new Promise<void>((r) => {

@@ -6,7 +6,7 @@ import { REPO_TRACK_IDS } from '../../src/lib/hosted-content';
 import { createGroundHit, TrackColliderQuery } from '../../src/lib/sim/f12026-car/TrackColliderQuery';
 import { resolveSurfaceTable } from '../../src/lib/sim/track-surfaces';
 import { DEFAULT_SESSION_CONDITIONS, WeatherState, type SolarSite } from '../../src/lib/sim/weather';
-import { getActiveTrackData, setActiveTrack, type RawTrackJson } from '../../src/lib/track-data';
+import { DEFAULT_TRACK_ID, getActiveTrackData, setActiveTrack, type RawTrackJson } from '../../src/lib/track-data';
 import { TRACKS } from '../../src/lib/track-registry';
 
 const id = 'kuwait_motor_town';
@@ -15,7 +15,9 @@ const raw = JSON.parse(readFileSync(`${dir}/track_data.json`, 'utf8')) as RawTra
 const meta = raw.metadata as typeof raw.metadata & { solarSite: SolarSite };
 const length = meta.lengthMeters;
 assert.equal(TRACKS.find(t => t.id === id)?.lengthM, 5609);
-assert(REPO_TRACK_IDS.has(id) && REPO_TRACK_IDS.has('rwanda_official') && REPO_TRACK_IDS.has('rwanda_official_short'));
+assert(REPO_TRACK_IDS.has(id));
+assert.equal(DEFAULT_TRACK_ID, id);
+assert.equal(TRACKS[0].id, DEFAULT_TRACK_ID);
 assert.deepEqual(raw.turns.map(t => t.number), Array.from({length: 20}, (_, i) => i + 1));
 assert(raw.turns.every((turn, i) => i === 0 || turn.sApprox > raw.turns[i - 1].sApprox));
 assert.equal(length, 5609);

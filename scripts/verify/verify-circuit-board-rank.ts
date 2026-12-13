@@ -68,7 +68,7 @@ const makePage = (
 
 async function main() {
   const trackA = "willow_springs";
-  const trackB = "rwanda_official_short";
+  const trackB = "kuwait_motor_town";
 
   await check("formatCircuitBoardRank matches OnlineBoard P<pos> of <total> wording", () => {
     assert.equal(formatCircuitBoardRank({ pos: 1, total: 1 }), "P1 of 1");

@@ -1,8 +1,8 @@
 /**
- * Placement and blow-up recovery checks for the f12026-car vehicle model (f12026-car, AMG GT3) on the Rwanda colliders.
+ * Placement and blow-up recovery checks for the f12026-car vehicle model (f12026-car, AMG GT3) on the selected circuit's colliders.
  *
  * Every rejoin goes through `VehiclePhysics.reset`: a car put back at a pose, the autopilot's stuck rejoin, the AI's rejoin, and the
- * recovery of a car whose state blew up. On Rwanda's 10–14 % hills a car placed level, rolling at speed, used to be
+ * recovery of a car whose state blew up. On 10–14 % hills a car placed level, rolling at speed, used to be
  * pitched over by its own springs and driven tyres before it was released (issue #21: "the car just starts flying"),
  * and a car whose state had gone non-finite could never be put back, so it stayed NaN for the rest of the session.
  */
@@ -30,7 +30,7 @@ export function checkPlacementAndRecovery(check: Check, label: string, track: Bu
   const L = track.totalLengthM;
   const fps = 60;
 
-  // Rolling placements round the lap, and the steepest grades (Rwanda climbs at up to ≈14 %)
+  // Rolling placements round the lap, and the steepest grades
   const steep = [...track.samples].sort((a, b) => Math.abs(b.tangent.y) - Math.abs(a.tangent.y)).slice(0, 12).map((s) => s.s);
   const spots = [...Array.from({ length: Math.floor(L / 100) }, (_, i) => i * 100), ...steep];
   let worstSeat = 1;

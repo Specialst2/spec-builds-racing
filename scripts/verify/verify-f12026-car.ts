@@ -3,12 +3,13 @@
  *
  *   npx tsx scripts/verify/verify-f12026-car.ts
  *
- * Loads the real track colliders from public/tracks/rwanda_official/rwanda_official.glb (geometry + node extras only,
+ * Loads the real track colliders from public/tracks/kuwait_motor_town/kuwait_motor_town.glb (geometry + node extras only,
  * no textures), then runs config, collider, static, straight-line, braking, cornering, DRS, ERS and
  * full-lap checks.
  */
 import * as THREE from 'three';
-import { getActiveTrackData, RWANDA_DRS_ZONES, RWANDA_SPAWN_GRID } from '../../src/lib/track-data';
+import { readFileSync } from 'node:fs';
+import { getActiveTrackData, setActiveTrack, TRACK_DRS_ZONES, TRACK_SPAWN_GRID } from '../../src/lib/track-data';
 import { Lut } from '../../src/lib/sim/lut';
 import { F12026_CAR_CONFIG, type CarPhysicsConfig } from '../../src/lib/sim/f12026-car/F12026CarConfig';
 import {
@@ -44,7 +45,7 @@ const check = (name: string, ok: boolean, detail: string) => {
   if (!ok) failures.push(name);
 };
 const fmt = (v: number, d = 2) => v.toFixed(d);
-const RWANDA_AIR_DENSITY = 1.06;
+const TEST_AIR_DENSITY = 1.06;
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -53,7 +54,7 @@ const RWANDA_AIR_DENSITY = 1.06;
 const DT = 1 / 120;
 
 function makeCar(ground: GroundQuery, extra: Partial<ConstructorParameters<typeof VehiclePhysics>[0]> = {}) {
-  return new VehiclePhysics({ ground, airDensity: RWANDA_AIR_DENSITY, ...extra });
+  return new VehiclePhysics({ ground, airDensity: TEST_AIR_DENSITY, ...extra });
 }
 
 function run(car: VehiclePhysics, seconds: number, drive: (car: VehiclePhysics, t: number) => VehicleInputs, stop?: (car: VehiclePhysics, t: number) => boolean): number {
@@ -132,15 +133,15 @@ console.log('\n== f12026-car config');
 // 2. Track colliders
 // ---------------------------------------------------------------------------
 
-console.log('\n== Track colliders (rwanda_official.glb)');
-const trackRoot = loadGlbGeometry('public/tracks/rwanda_official/rwanda_official.glb');
+console.log('\n== Track colliders (kuwait_motor_town.glb)');
+const trackRoot = loadGlbGeometry('public/tracks/kuwait_motor_town/kuwait_motor_town.glb');
 const t0 = performance.now();
 const colliders = TrackColliderQuery.fromTrackRoot(trackRoot);
 console.log(`      built ${colliders.triangleCount} triangles in ${fmt(performance.now() - t0, 0)} ms`);
 const track = getActiveTrackData();
 {
   const hit = createGroundHit();
-  const slot = RWANDA_SPAWN_GRID[0];
+  const slot = TRACK_SPAWN_GRID[0];
   const ok = colliders.query(slot.position[0], slot.position[2], slot.position[1] + 2, hit);
   check('Grid slot 1 is on the road collider', ok && hit.surface === 'road' && hit.grip === 1 && Math.abs(hit.height - slot.position[1]) < 0.3, `${hit.surface} grip ${hit.grip} y ${fmt(hit.height)} vs ${fmt(slot.position[1])} (${hit.source})`);
 
@@ -168,8 +169,8 @@ const track = getActiveTrackData();
   // The tyres ride the kerbs and sausages as modelled: probed at their own vertices, the ground is the mesh's height
   // (less the kerb ripple), not a capped stand-in
   const v = new THREE.Vector3();
-  for (const [name, surface] of [['Track_Kerbs', 'kerb'], ['Track_Kerbs_Sausage', 'sausage']] as const) {
-    if (surface === 'sausage' && !trackRoot.getObjectByName(name)) continue; // (a circuit without sausage kerbs)
+  for (const name of ['Track_Kerb_Left0', 'Track_Kerb_Left1', 'Track_Kerb_Right0', 'Track_Kerb_Right1']) {
+    const surface = 'kerb';
     let probed = 0;
     let onSurface = 0;
     let maxBelowMm = 0;
@@ -201,9 +202,9 @@ const track = getActiveTrackData();
 // 3. Static on the real track
 // ---------------------------------------------------------------------------
 
-console.log('\n== Static (grid slot 1, Rwanda colliders)');
+console.log('\n== Static (grid slot 1, Kuwait colliders)');
 {
-  const slot = RWANDA_SPAWN_GRID[0];
+  const slot = TRACK_SPAWN_GRID[0];
   const car = makeCar(colliders);
   car.reset(slot.position[0], slot.position[2], slot.yawRad);
   const W = car.wheels;
@@ -464,20 +465,20 @@ console.log('\n== DRS / suspension type / ERS modes');
 }
 
 // ---------------------------------------------------------------------------
-// 7. A lap of Rwanda on the colliders (pure-pursuit driver on the centreline)
+// 7. A lap of Kuwait on the colliders (pure-pursuit driver on the centreline)
 // ---------------------------------------------------------------------------
 
-console.log('\n== Lap on the Rwanda colliders');
+console.log('\n== Lap on the Kuwait colliders');
 {
   const L = track.totalLengthM;
-  let hintS = RWANDA_SPAWN_GRID[0].s;
+  let hintS = TRACK_SPAWN_GRID[0].s;
   const progress = (x: number, z: number) => {
     const p = track.projectWorldToTrack(x, z, hintS);
     hintS = p.s;
     return p.s / L;
   };
-  const car = makeCar(colliders, { drsZones: RWANDA_DRS_ZONES, locateProgress: progress });
-  const slot = RWANDA_SPAWN_GRID[0];
+  const car = makeCar(colliders, { drsZones: TRACK_DRS_ZONES, locateProgress: progress });
+  const slot = TRACK_SPAWN_GRID[0];
   car.reset(slot.position[0], slot.position[2], slot.yawRad);
   const ex = new THREE.Vector3();
   const ez = new THREE.Vector3();
@@ -751,12 +752,14 @@ const crossesWall = (walls: WallQuery, ax: number, az: number, bx: number, bz: n
   }
 }
 {
-  // Every surface a car can reach (out to the barriers) is free of steps; only the sausage kerbs stand proud.
+  // KMT has raised pit-lane edges where the lane separates from the runoff at the first and last turns.
+  // Keep the 6 cm limit elsewhere, including the full racing surface and the pit entrance and exit.
   // Probed every metre along the lap and every 25 cm across, stopping 30 cm short of a wall.
   const walls = TrackWallQuery.fromTrackRoot(trackRoot);
   const hit = createGroundHit();
   const nearWalls = new Int32Array(64);
   let steps = 0;
+  let pitEdges = 0;
   let probes = 0;
   let worst = 0;
   let worstAt = '—';
@@ -772,7 +775,13 @@ const crossesWall = (walls: WallQuery, ax: number, az: number, bx: number, bz: n
         if (walls.near(x, z, 0.3, nearWalls) > 0 || !colliders.query(x, z, smp.position.y + 5, hit)) break;
         probes++;
         const step = Math.abs(hit.height - prevH);
-        if (hit.surface !== 'sausage' && prevSurface !== 'sausage' && step > 0.06) {
+        const byPits = (s >= 464 && s <= 487) || (s >= 5405 && s <= 5433);
+        const pitEdge = byPits && side === 1 && lat > smp.width / 2 && (
+          (hit.surface === 'pitlane' && ['gravel', 'runoff'].includes(prevSurface)) ||
+          (prevSurface === 'pitlane' && ['gravel', 'runoff'].includes(hit.surface))
+        );
+        if (pitEdge && step > 0.06) pitEdges++;
+        if (hit.surface !== 'sausage' && prevSurface !== 'sausage' && step > (pitEdge ? 0.19 : 0.06)) {
           steps++;
           if (step > worst) {
             worst = step;
@@ -804,13 +813,13 @@ const crossesWall = (walls: WallQuery, ax: number, az: number, bx: number, bz: n
   }
   check('Full grip everywhere between the track edges', lowGrip === 0, `${edgeProbes} probes, ${lowGrip} off-asphalt${lowGrip ? `, first at ${lowGripAt}` : ''}`);
   check(
-    'No steps on any reachable surface (> 6 cm, sausage kerbs aside)',
-    steps === 0 && probes > 100000,
-    `${probes} probes, ${steps} steps${steps ? `, worst ${fmt(worst * 100, 0)} cm at ${worstAt}` : ''}`
+    'No steps over 6 cm (raised pit-lane edges bounded to 19 cm)',
+    steps === 0 && pitEdges <= 58 && probes > 100000,
+    `${probes} probes, ${pitEdges} raised pit edges, ${steps} steps${steps ? `, worst ${fmt(worst * 100, 0)} cm at ${worstAt}` : ''}`
   );
 }
 {
-  // Rwanda colliders: aim at the left barrier of a straight at 20° and 160 km/h
+  // Kuwait colliders: aim at the left barrier of a straight at 20° and 160 km/h
   const walls = TrackWallQuery.fromTrackRoot(trackRoot);
   console.log(`      ${walls.segmentCount} wall segments`);
   let pick = track.samples[0];
@@ -850,7 +859,7 @@ const crossesWall = (walls: WallQuery, ax: number, az: number, bx: number, bz: n
     }
   );
   check(
-    'Rwanda barrier: impact, no pass-through',
+    'Kuwait barrier: impact, no pass-through',
     impacts.length > 0 && !crossed && finite(car),
     `s ${fmt(pick.s, 0)} m, wall ${fmt(pick.wallLeftM ?? Number.NaN, 1)} m left, ${impacts.length ? `${fmt(impacts[0], 1)} m/s impact` : 'no impact'}, min lateral ${fmt(minLat, 1)} m`
   );
@@ -859,7 +868,7 @@ const crossesWall = (walls: WallQuery, ax: number, az: number, bx: number, bz: n
 }
 
 console.log('\n== Placement and blow-up recovery');
-// Rejoins (flashback, autopilot / AI rejoin, blow-up recovery) on Rwanda's hills, rolling at 260 km/h (issue #21)
+// Rejoins (flashback, autopilot / AI rejoin, blow-up recovery) at different elevations, rolling at 260 km/h (issue #21)
 checkPlacementAndRecovery(check, 'f12026-car', track, () => new F12026CarSim(track, trackRoot));
 
 // ---------------------------------------------------------------------------
@@ -869,7 +878,7 @@ checkPlacementAndRecovery(check, 'f12026-car', track, () => new F12026CarSim(tra
 console.log('\n== F12026CarSim (simulator adapter)');
 {
   const sim = new F12026CarSim(track, trackRoot);
-  const slot = RWANDA_SPAWN_GRID[0];
+  const slot = TRACK_SPAWN_GRID[0];
   check(
     'Grid slot 0: track coordinates',
     Math.abs(sim.sMeters - slot.s) < 2 && Math.abs(sim.lateralOffsetM - slot.lateral) < 0.3 && sim.onTrackColliders,
@@ -885,7 +894,6 @@ console.log('\n== F12026CarSim (simulator adapter)');
     `lateral ${fmt(sim.lateralOffsetM, 2)}, s ${fmt(sim.sMeters, 2)}`
   );
   sim.resetToStartGrid(true);
-  // (as fast as the car can be out of the last corner: the hairpin is 350 m before the line here)
   check('Flying start', sim.telemetry.speedKmh > 150 && sim.telemetry.speedKmh < 271 && sim.telemetry.gear >= 4, `${fmt(sim.telemetry.speedKmh, 0)} km/h gear ${sim.telemetry.gear}`);
   sim.aiAutopilot = true;
   let t = 0;
@@ -928,14 +936,7 @@ console.log('\n== F12026CarSim (simulator adapter)');
   }
   // At full pace (this car's own limit) it still keeps the car on the asphalt, in every assist preset
   for (const preset of ['assisted', 'pro'] as const) {
-    /**
-     * How far the CG may stand past the asphalt's edge (m): a graze of the line, far inside the track limits. 0.15 m (was
-     * 0.05): the F1's steering compliance, the road texture and the wheels' gyroscopic roll couple (≈ 10 % more load
-     * transfer at speed) each move the full-pace line out of the fast s ≈ 4000 corner, where it had 1 cm to spare; the
-     * autopilot's targets are the circuit's speed profile, not this car's, so it runs ≈ 0.1 m wider there. 0.25 m (was
-     * 0.15): the short lap's line now comes from a driven lap, which takes the left kerb into turn 10 (s ≈ 4140, the
-     * line 0.7 m off the edge); at full pace the car's inside wheels ride that kerb and the CG stands 0.22 m past the edge
-     */
+    // The CG may graze the edge at full pace but must stay inside track limits.
     const AUTOPILOT_EDGE_TOLERANCE_M = 0.25;
     const fast = new F12026CarSim(track, trackRoot);
     fast.assistPreset = preset;
@@ -970,10 +971,26 @@ console.log('\n== F12026CarSim (simulator adapter)');
     );
   }
   check(
-    'Engineering channels mapped',
-    ch.drsOpenEvents > 0 && ch.AERO_BALANCE > 20 && ch.AERO_BALANCE < 60 && ch.AERO_HEIGHT > 0 && ch.drsDetection !== null,
+    'Engineering channels mapped, no DRS on a circuit without zones',
+    ch.drsOpenEvents === 0 && ch.AERO_BALANCE > 20 && ch.AERO_BALANCE < 60 && ch.AERO_HEIGHT > 0 && ch.drsDetection === null,
     `AERO_BALANCE ${fmt(ch.AERO_BALANCE, 1)} %, AERO_HEIGHT ${fmt(ch.AERO_HEIGHT * 1000, 0)} mm, ${ch.drsOpenEvents} CHANGED_DRS_OPEN, last detection ${ch.drsDetection?.zone}`
   );
+}
+
+// Chang has declared DRS zones. Check the engineering channels during a full lap there.
+{
+  setActiveTrack('sb_chang', JSON.parse(readFileSync('public/tracks/sb_chang/track_data.json', 'utf8')));
+  const chang = getActiveTrackData();
+  const sim = new F12026CarSim(chang, loadGlbGeometry('public' + chang.meshUrl));
+  sim.resetToStartGrid(true);
+  sim.aiAutopilot = true;
+  const startLap = sim.telemetry.lapCount;
+  for (let t = 0; t < 240 && sim.telemetry.lapCount === startLap; t += 1 / 60) sim.step(1 / 60, {});
+  const ch = sim.telemetry.f12026!;
+  check('Chang: engineering channels report DRS opening and detection',
+    sim.telemetry.lapCount > startLap && ch.drsOpenEvents > 0 && ch.drsDetection !== null,
+    String(ch.drsOpenEvents) + ' opening events, last detection ' + ch.drsDetection?.zone);
+  setActiveTrack('kuwait_motor_town');
 }
 
 // High-speed stability (sea-level pad, aids off): a quick turn-in to the limit at 250 km/h must not spin the car, which

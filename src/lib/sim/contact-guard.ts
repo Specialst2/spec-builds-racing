@@ -26,7 +26,7 @@ import { HAZARD_FLOOR_SHARE } from './ai-racecraft';
 export const SLOW_MS = 9;
 /**
  * Standing, for a car whose own speed here is `ownMs` (own-pace.ts): under `SLOW_MS`, or in a corner it takes slowly
- * under the AI field's hazard share of that (a road car's 10.6 m/s hairpin at RISE: 5.8 m/s). It was 9 m/s whatever
+ * under the AI field's hazard share of that (a road car's 10.6 m/s hairpin on the reference layout: 5.8 m/s). It was 9 m/s whatever
  * the car, and a road car at its normal pace through a hairpin stood, was passed through and flagged. Unknown: SLOW_MS
  */
 export const slowMsFor = (ownMs?: number): number =>

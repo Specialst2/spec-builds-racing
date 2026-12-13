@@ -1,4 +1,4 @@
-Circuits and cars to convert for LibreCorsa
+Circuits and cars to convert for Spec Builds Racing
 ==========================================
 
 Copy a circuit's or a car's folder from another game here, then open the game's Mods panel: it lists each folder

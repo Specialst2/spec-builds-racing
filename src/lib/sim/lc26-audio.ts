@@ -1,5 +1,5 @@
 /**
- * Multi-grid car sound bank for Web Audio (`/lc26/audio/` and `/gt3/audio/`).
+ * Multi-grid car sound bank for Web Audio (`/cars/lc25/audio/` and `/gt3/audio/`).
  *
  * Engine, turbo and transmission loops are sampled across fixed parameter grids
  * (rpm × throttle, boost, drivetrain_speed), so crossfading neighbouring grid points with
@@ -12,7 +12,7 @@
 
 import { withBasePath } from '@/lib/base-path';
 
-export const LC26_AUDIO_DIR = '/lc26/audio/';
+export const LC26_AUDIO_DIR = '/cars/lc25/audio/';
 
 interface LoopEntry {
   file: string;

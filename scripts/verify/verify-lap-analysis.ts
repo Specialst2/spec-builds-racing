@@ -99,7 +99,7 @@ check("real track samples yield actual non-third sector splits", () => {
   const splits = sectorSplitsFromSamples(track.samples, timedLen);
   assert.ok(splits !== null, "bundled track has valid sector splits");
   assert.ok(splits[0] > 0 && splits[1] > splits[0] && splits[1] < timedLen);
-  // Bundled rwanda_official_short ends S1 around 1379 m (~25.8 %), not a fixed third (~1780 m)
+  // Kuwait Motor Town ends S1 around 1550 m (27.6 % of the 5609 m lap)
   assert.ok(Math.abs(splits[0] - timedLen / 3) > 150, `expected real split away from 1/3, got ${splits[0]} / ${timedLen}`);
   assert.ok(TURN_METADATA.length > 0, "bundled track exposes turn metadata");
 });

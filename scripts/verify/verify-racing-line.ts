@@ -121,21 +121,21 @@ if (fs.existsSync(LE_MANS_PATH)) {
 }
 
 // 2. Always-available bundled circuit checks (CI-safe): slope, wet grip, F1 2026 wet fallback, and wet hysteresis
-const rawRwanda = JSON.parse(fs.readFileSync('public/tracks/rwanda_official/track_data.json', 'utf8'));
-setActiveTrack('rwanda_official', rawRwanda);
-const rwanda: BuiltTrackData = getActiveTrackData(1200);
+const rawKuwait = JSON.parse(fs.readFileSync('public/tracks/kuwait_motor_town/track_data.json', 'utf8'));
+setActiveTrack('kuwait_motor_town', rawKuwait);
+const kuwait: BuiltTrackData = getActiveTrackData(1200);
 
 // Downhill slope lowers braking envelope vs flat vs uphill
-const flatSamples = rwanda.samples.map((s) => ({ ...s, slopeSin: 0 }));
-const downSamples = rwanda.samples.map((s) => ({ ...s, slopeSin: -0.1 }));
-const upSamples = rwanda.samples.map((s) => ({ ...s, slopeSin: 0.1 }));
+const flatSamples = kuwait.samples.map((s) => ({ ...s, slopeSin: 0 }));
+const downSamples = kuwait.samples.map((s) => ({ ...s, slopeSin: -0.1 }));
+const upSamples = kuwait.samples.map((s) => ({ ...s, slopeSin: 0.1 }));
 const pFlat = computeSpeedProfile(flatSamples, LC_LMDH_PROFILE_CAR, 'gt3', { crests: true });
 const pDown = computeSpeedProfile(downSamples, LC_LMDH_PROFILE_CAR, 'gt3', { crests: true });
 const pUp = computeSpeedProfile(upSamples, LC_LMDH_PROFILE_CAR, 'gt3', { crests: true });
-// Pick the strongest braking point on Rwanda
+// Pick the strongest braking point on Kuwait
 let brakeIdx = 0;
 let maxSpread = -1;
-for (let i = 0; i < rwanda.samples.length; i++) {
+for (let i = 0; i < kuwait.samples.length; i++) {
   const spread = pUp.brakeEnvelopeMs[i] - pDown.brakeEnvelopeMs[i];
   if (pFlat.brakeEnvelopeMs[i] > 25 && spread > maxSpread) {
     maxSpread = spread;
@@ -149,7 +149,7 @@ check(
 );
 
 // Wet weather shifts brakingGuide slower for BOTH profile-backed cars (LC-LMDH) AND F1 2026 fallback
-const lmdh = createLcLmdhSim(rwanda, null);
+const lmdh = createLcLmdhSim(kuwait, null);
 const dryLmdhMin = Math.min(...lmdh.brakingGuide.speedMs) * 3.6;
 lmdh.setWeatherSample({ waterMm: 1.5, lineWaterMm: 1.5, wetness: 0.9, ambientC: 18, rain: 0.7 });
 const wetLmdhMin = Math.min(...lmdh.brakingGuide.speedMs) * 3.6;
@@ -173,7 +173,7 @@ for (let i = 0; i < 40; i++) {
 }
 check('Wet brakingGuide uses lap-wide water + hysteresis (zero thrashing)', swaps === 0, `swaps=${swaps}`);
 
-const f1 = new F12026CarSim(rwanda, null);
+const f1 = new F12026CarSim(kuwait, null);
 const dryF1Min = Math.min(...f1.brakingGuide.speedMs) * 3.6;
 f1.setWeatherSample({ waterMm: 2.0, lineWaterMm: 2.0, wetness: 0.95, ambientC: 18, rain: 0.9 });
 const wetF1Min = Math.min(...f1.brakingGuide.speedMs) * 3.6;

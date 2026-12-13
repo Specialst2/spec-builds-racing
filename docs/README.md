@@ -1,8 +1,8 @@
-# LibreCorsa Documentation
+# Spec Builds Racing documentation
 
-LibreCorsa is a free, open-source racing simulator that runs directly in your browser at [librecorsa.org](https://librecorsa.org/). These docs cover everything from setting up a wheel and racing online to porting hardware or content and inspecting the physics engine.
+[Spec Builds Racing](https://corsa.uptimelabs.dev/play) is a strictly non-commercial fork of [LibreCorsa](https://librecorsa.org) by Alp Yalay and contributors. Start with the [project overview](../README.md) for the current release, circuits and cars.
 
-Everything here is maintained alongside the source code and published at [docs.librecorsa.org](https://docs.librecorsa.org/) directly from the repository's `docs/` directory.
+These guides include inherited documentation. References to the [original project’s documentation](https://docs.librecorsa.org/), services and downloads describe LibreCorsa. Availability in Spec Builds Racing varies by edition.
 
 ## Start here
 
