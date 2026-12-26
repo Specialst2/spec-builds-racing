@@ -1,27 +1,14 @@
 name: Claude review
 
-# Claude reads every push through the API, billed to the account that owns the API key (the Claude Code GitHub Action
-# would bill plan usage instead). The review goes to the run summary, and to a commit comment when it finds something.
-# It never fails a push for what it finds. Needs the repository secret ANTHROPIC_API_KEY; without it the job passes
-# and says so. The script holds the full list of files it leaves out; the list below only saves starting a runner.
+# Review only a manually selected revision range. Results stay in the run summary.
 on:
-  push:
-    branches: ['**']
-    paths-ignore:
-      - '**/*.md'
-      - '**/*.png'
-      - '**/*.jpg'
-      - '**/*.webp'
-      - '**/*.wav'
-      - '**/*.ogg'
-      - '**/*.glb'
-      - '**/*.meta'
-      - '**/*.unity'
-      - '**/*.prefab'
-      - '**/*.asset'
-      - 'src/lib/home/whats-new.json'
   workflow_dispatch:
     inputs:
+      send_to_anthropic:
+        description: 'Send this diff and commit messages to Anthropic for review'
+        type: boolean
+        required: true
+        default: false
       base:
         description: 'Commit to compare against (default: the parent on main, the fork point on a branch)'
         required: false
@@ -32,16 +19,14 @@ on:
         description: 'More files to leave out, as glob patterns separated by commas (e.g. src/lib/cars/lc26/**)'
         required: false
 
-# GitHub asks for write access to post a commit comment. The job changes no files, and only the review step
-# is handed the token.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   review:
-    if: github.actor != 'dependabot[bot]'
+    if: github.event_name == 'workflow_dispatch' && inputs.send_to_anthropic && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
-    # A large push is read in several requests, four at a time
+    # A large diff is read in several requests, four at a time
     timeout-minutes: 45
     steps:
       - name: Check for the API key
@@ -52,21 +37,20 @@ jobs:
           if [ -n "$ANTHROPIC_API_KEY" ]; then
             echo "present=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::ANTHROPIC_API_KEY is not set for this repository, so the push was not reviewed."
+            echo "::notice::ANTHROPIC_API_KEY is not set for this repository, so the selected changes were not reviewed."
           fi
 
-      # All history, so the push can be compared with the tip it replaced; file contents are fetched only as needed.
+      # Fetch history at checkout so private diffs need no token in the review step.
       - name: Checkout
         if: steps.key.outputs.present == 'true'
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          filter: blob:none
           persist-credentials: false
 
       - name: Setup Python
         if: steps.key.outputs.present == 'true'
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
 
@@ -78,12 +62,10 @@ jobs:
         if: steps.key.outputs.present == 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          GITHUB_TOKEN: ${{ github.token }}
-          REVIEW_BEFORE: ${{ github.event.before }}
           REVIEW_BASE: ${{ github.event.inputs.base }}
           REVIEW_HEAD: ${{ github.event.inputs.head }}
           REVIEW_EXCLUDE: ${{ github.event.inputs.exclude }}
           REVIEW_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           REVIEW_MODEL: claude-fable-5-2
           REVIEW_EFFORT: high
-        run: python .github/scripts/claude_review.py
+        run: python .github/scripts/claude_review.py --send-to-anthropic

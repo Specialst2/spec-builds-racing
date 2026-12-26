@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Review the commits of one push with Claude.
-
-Run by .github/workflows/claude-review.yml. The review goes to the run summary, and to a commit comment when it has
-findings. Findings never fail the run; only a rejected API key, model or request does. A large push is read in parts,
-a few files to a request, and the parts' findings make one review.
+"""Review a selected range only with explicit consent. Write the result to the run summary.
 
 Local check, no API call:  python .github/scripts/claude_review.py --dry-run --base <sha> --head <sha>
 """
@@ -17,8 +13,6 @@ import re
 import subprocess
 import sys
 import types
-import urllib.error
-import urllib.request
 
 ZERO_SHA = "0" * 40
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
@@ -33,12 +27,13 @@ MAX_FILE_CHARS = int(os.environ.get("REVIEW_MAX_FILE_CHARS") or 300_000)
 BATCH_CHARS = int(os.environ.get("REVIEW_BATCH_CHARS") or 150_000)
 PARALLEL_REQUESTS = 4
 CONTEXT_LINES = 12
-COMMENT_LIMIT = 60_000  # GitHub cuts a comment off at 65536 characters.
 NOTES_FILE = ".github/claude-review.md"  # Optional: what a reviewer of this repo should know.
 
 # Changed files that are never sent: prose, art, sound, models, binaries, Unity's serialized scenes, lock files.
 EXCLUDE = [
     "**/*.md",
+    "**/.env*", "**/.dev.vars*", "**/.npmrc", "**/*.pem", "**/*.key", "**/*.p12", "**/*.pfx", "**/*.jks",
+    "**/*.keystore", "**/id_rsa", "**/id_ed25519",
     "**/*.png", "**/*.jpg", "**/*.jpeg", "**/*.gif", "**/*.webp", "**/*.bmp", "**/*.tga", "**/*.psd", "**/*.ico",
     "**/*.svg", "**/*.aseprite", "**/*.exr", "**/*.hdr", "**/*.ktx2", "**/*.dds",
     "**/*.wav", "**/*.ogg", "**/*.mp3", "**/*.flac", "**/*.mp4", "**/*.webm", "**/*.mov",
@@ -53,8 +48,8 @@ EXCLUDE = [
 ]
 
 SYSTEM_PROMPT = """\
-You are reviewing one push to a git repository for the developers who maintain it. Your review is posted as a comment \
-on the commit and they read it between other work, so it earns its place only when it points at something real.
+You are reviewing a selected diff for the developers who maintain the repository. The review appears in the run \
+summary, so focus on concrete issues in the change.
 
 Report defects this change introduces or exposes: wrong behaviour, crashes, data loss or save corruption, races, \
 resource leaks, security problems, and code that does not do what its commit message says. A finding needs a file and \
@@ -296,37 +291,6 @@ def write_summary(text: str) -> None:
             handle.write(text + "\n")
 
 
-def post_commit_comment(repo: str, sha: str, body: str) -> None:
-    token = os.environ.get("GITHUB_TOKEN")
-    if not token:
-        annotate("warning", "GITHUB_TOKEN is not set, so the review was not posted as a commit comment.")
-        return
-    if len(body) > COMMENT_LIMIT:
-        run = f"{os.environ.get('GITHUB_SERVER_URL')}/{repo}/actions/runs/{os.environ.get('GITHUB_RUN_ID')}"
-        body = body[:COMMENT_LIMIT] + f"\n\n(cut for length; the whole review is in [the run summary]({run}))"
-    request = urllib.request.Request(
-        f"{os.environ.get('GITHUB_API_URL', 'https://api.github.com')}/repos/{repo}/commits/{sha}/comments",
-        data=json.dumps({"body": body}).encode("utf-8"),
-        method="POST",
-        headers={
-            "Authorization": f"Bearer {token}",
-            "Accept": "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28",
-            "Content-Type": "application/json",
-            "User-Agent": "claude-review",
-        },
-    )
-    try:
-        with urllib.request.urlopen(request, timeout=30):
-            pass
-    except urllib.error.HTTPError as error:
-        detail = error.read().decode("utf-8", "replace")[:300]
-        annotate("warning", f"The commit comment was not posted (HTTP {error.code}: {detail}). "
-                            "The review is in the run summary.")
-    except urllib.error.URLError as error:
-        annotate("warning", f"The commit comment was not posted ({error.reason}). The review is in the run summary.")
-
-
 # ---- main -----------------------------------------------------------------------------------------------------------
 
 def main() -> int:
@@ -336,7 +300,9 @@ def main() -> int:
     parser.add_argument("--before", default=os.environ.get("REVIEW_BEFORE", ""), help="the branch tip before the push")
     parser.add_argument("--branch", default=os.environ.get("GITHUB_REF_NAME", ""))
     parser.add_argument("--default-branch", default=os.environ.get("REVIEW_DEFAULT_BRANCH") or "main")
-    parser.add_argument("--dry-run", action="store_true", help="stop before the API call and show what would be sent")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--send-to-anthropic", action="store_true", help="send the selected changes to Anthropic")
+    mode.add_argument("--dry-run", action="store_true", help="stop before the API call and show what would be sent")
     args = parser.parse_args()
 
     repo = os.environ.get("GITHUB_REPOSITORY", "local/repo")
@@ -433,8 +399,6 @@ def main() -> int:
     review = render({"summary": "\n\n".join(summaries), "findings": findings}, repo=repo, head=head, model=model,
                     usage=usage, kept=kept, dropped=dropped, unread=unread, base_reason=base_reason)
     write_summary(review)
-    if findings:
-        post_commit_comment(repo, head, review)
     return 1 if rejected else 0
 
 if __name__ == "__main__":
